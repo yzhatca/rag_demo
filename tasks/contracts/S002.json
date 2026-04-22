@@ -1,0 +1,24 @@
+{
+  "story_id": "S002",
+  "phase_id": "PHASE-0",
+  "title": "Create local development and quality gate starter",
+  "goal": "Provide local developer bootstrap assets and repository-level quality validation.",
+  "in_scope": [
+    "Create .env.example",
+    "Create quality gate script",
+    "Create local development runbook",
+    "Create docker compose and SQL starter"
+  ],
+  "out_of_scope": [
+    "Provision a real production environment",
+    "Set up cloud secrets management"
+  ],
+  "acceptance_criteria": [
+    "Runbook references all local prerequisites",
+    "Quality gate script validates critical repository assets",
+    "Database schema starter reflects architecture tables"
+  ],
+  "quality_gates": ["python quality gate", "schema validation"],
+  "requires_evaluator": false
+}
+

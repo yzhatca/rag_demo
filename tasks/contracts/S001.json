@@ -1,0 +1,23 @@
+{
+  "story_id": "S001",
+  "phase_id": "PHASE-0",
+  "title": "Bootstrap repository governance and documentation",
+  "goal": "Create foundational docs, project structure, and planning artifacts for a harness-first RAG platform.",
+  "in_scope": [
+    "Create architecture, product spec, acceptance tests, and coding standards docs",
+    "Create AGENTS.md and GEMINI.md",
+    "Create tasks/prd.json and starter contracts"
+  ],
+  "out_of_scope": [
+    "Implement production connector logic",
+    "Implement production retrieval logic"
+  ],
+  "acceptance_criteria": [
+    "All required docs exist and are internally consistent",
+    "PRD and contracts reference the same story ids",
+    "Repository layout supports future harness and runtime work"
+  ],
+  "quality_gates": ["schema validation", "repository structure tests"],
+  "requires_evaluator": false
+}
+

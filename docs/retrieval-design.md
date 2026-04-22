@@ -1,0 +1,230 @@
+# Retrieval Design
+
+## Summary
+
+This document defines the implementation baseline for `S005` and `S006`.
+
+Version one uses `LangGraph` as the product runtime orchestrator for both ingestion and querying, but keeps the baseline query path deterministic:
+
+- fixed ingestion graph
+- fixed deterministic query graph branch
+- future hybrid mode through a `LangGraph` router plus a bounded `ReAct` branch
+
+The current POC source strategy is `Google Drive only`.
+
+## Runtime Model
+
+### Ingestion graph
+
+The ingestion graph owns the fixed sequence:
+
+1. `list_source_documents`
+2. `detect_changes`
+3. `fetch_document`
+4. `parse_document`
+5. `normalize_document`
+6. `chunk_document`
+7. `embed_chunks`
+8. `upsert_index`
+9. `record_ingestion_result`
+
+### Query graph
+
+The query graph owns the fixed sequence:
+
+1. `normalize_query`
+2. `classify_query_complexity`
+3. `resolve_filters`
+4. `route_query`
+5. `run_deterministic_path` or `run_agentic_path`
+6. `grounded_answer`
+7. `format_response`
+8. `record_query_trace`
+
+Version one delivery focuses on the deterministic branch first.
+
+## Version-one Source Strategy
+
+- source connector: `Google Drive`
+- source account: personal Google Drive account for local POC testing
+- future enterprise migration: `SharePoint`
+
+No other repository source is required in v1.
+
+## Fixed Baseline Pipeline
+
+The v1 baseline is:
+
+`connector -> fetch -> parse -> normalize -> chunk -> embed -> pgvector upsert -> retrieve -> grounded answer`
+
+### Out of baseline
+
+- semantic/adaptive chunking
+- required-by-default reranking
+- web search
+- open-ended tool use
+- app-defined ACL overlay
+
+## Core Interfaces
+
+### `RepositoryConnector`
+
+- `list_documents()`
+- `fetch_document(document_id)`
+- `get_document_metadata(document_id)`
+- `get_sync_cursor()`
+
+### `DocumentParser`
+
+- parse raw bytes into normalized content
+- preserve structure needed for section-aware chunking
+
+### `ChunkRecord`
+
+- `chunk_id`
+- `document_id`
+- `version_id`
+- `chunk_text`
+- `section_path`
+- `page_or_sheet_ref`
+- `token_count`
+- `content_hash`
+- `metadata`
+
+### `RetrievalRequest`
+
+- `question`
+- `mode`
+- `filters`
+- `top_k`
+- `access_context`
+
+### `RetrievalHit`
+
+- `document_id`
+- `chunk_id`
+- `score`
+- `metadata`
+- `authorization_status`
+
+### `AnswerEvidence`
+
+- grounded chunk text
+- document identity
+- chunk identity
+- citation-ready metadata
+
+## Chunking Baseline
+
+Version one chunking is `section-aware token windows`.
+
+### Rules
+
+- preserve document structure first
+- split content by structural unit when available
+- apply stable token windows inside each structural unit
+- keep section, page, or sheet references on every chunk
+- keep chunking deterministic for reproducibility and eval stability
+
+### Not in v1
+
+- semantic chunk splitting
+- model-adaptive chunk sizing
+- query-time dynamic rechunking
+
+## Metadata Responsibilities
+
+### Document-level metadata
+
+Documents must retain enough metadata for:
+
+- source traceability
+- retrieval filters
+- operator debugging
+- future permission linkage
+
+Expected examples include:
+
+- source system
+- external id
+- title
+- document type
+- source path or folder context
+- source permissions reference
+- content or version status
+
+### Chunk-level metadata
+
+Chunks must retain enough metadata for:
+
+- citations
+- evidence drilldown
+- retrieval filtering support
+- future authorization linkage
+
+Expected examples include:
+
+- section path
+- page or sheet reference
+- token count
+- content hash
+- inherited source context
+
+## Database Mapping
+
+The current schema already maps the baseline design into:
+
+- `documents`
+- `document_versions`
+- `chunks`
+- `chunk_embeddings`
+
+The existing schema stores metadata on both `documents` and `chunks`, which should remain true in v1 because retrieval, citations, and future permission enforcement all depend on that metadata.
+
+## Deterministic Query Flow
+
+The deterministic path follows this sequence:
+
+1. normalize the query
+2. rewrite the query for retrieval clarity
+3. resolve metadata filters
+4. apply authorization filtering rules
+5. execute vector retrieval
+6. select top-k evidence
+7. assemble citations
+8. synthesize a grounded answer
+9. return `answer`, `route`, `confidence`, `citations`, and `trace_summary`
+
+### Deterministic answer rules
+
+- no evidence means no strong answer
+- citations must bind to `document_id + chunk_id`
+- answer text must stay grounded in retrieved evidence
+
+## Future Hybrid Mode
+
+Hybrid mode is a later extension, not the v1 baseline.
+
+The future shape is:
+
+- `LangGraph` router
+- deterministic branch for simple requests
+- bounded `ReAct` branch for complex requests
+
+The bounded `ReAct` branch remains constrained by the runtime tool catalog and read-only safety rules.
+
+## End-to-end Query Sequence
+
+For `POST /queries`:
+
+1. receive the request payload
+2. build a `RetrievalRequest`
+3. resolve access context and filters
+4. route to deterministic or agentic execution
+5. retrieve authorized evidence
+6. build a grounded answer
+7. assemble citations
+8. format the response
+9. record the query trace
+
+The returned `QueryResponse` must always preserve traceability from answer to cited chunk.

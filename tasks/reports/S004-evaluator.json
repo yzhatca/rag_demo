@@ -1,0 +1,34 @@
+{
+  "command": [
+    "python",
+    "scripts/mock_ai_worker.py",
+    "--role",
+    "evaluator",
+    "--input-mode",
+    "stdin-json"
+  ],
+  "description": "Explicit command supplied on the command line.",
+  "exit_code": 0,
+  "input_mode": "stdin-json",
+  "mode": "command",
+  "output": {
+    "contract_acceptance_criteria": [
+      "Graph builder functions exist for ingestion, query, and harness flows",
+      "Node names match the architecture document",
+      "Import errors point users to install missing dependencies"
+    ],
+    "findings": [],
+    "generator_summary": "Worker `codex-generator` finished with exit code 0.",
+    "risk_level": "low",
+    "skipped_gates": [],
+    "story_id": "S004",
+    "verdict": "PASS"
+  },
+  "output_mode": "json",
+  "status": "completed",
+  "stderr_tail": "",
+  "stdout_tail": "{\"story_id\": \"S004\", \"verdict\": \"PASS\", \"risk_level\": \"low\", \"findings\": [], \"skipped_gates\": [], \"generator_summary\": \"Worker `codex-generator` finished with exit code 0.\", \"contract_acceptance_criteria\": [\"Graph builder functions exist for ingestion, query, and harness flows\", \"Node names match the architecture document\", \"Import errors point users to install missing dependencies\"]}",
+  "summary": "Worker `gemini-evaluator` finished with exit code 0.",
+  "timestamp": "2026-04-22T02:48:50.919504+00:00",
+  "worker": "gemini-evaluator"
+}

@@ -1,0 +1,32 @@
+{
+  "story_id": "S008",
+  "phase_id": "PHASE-3",
+  "title": "Implement eval pipeline and feature flag operations",
+  "goal": "Add mechanical evaluation feedback and release controls for deterministic and agentic features.",
+  "in_scope": [
+    "Add retrieval evals",
+    "Add answer and end-to-end golden evals",
+    "Persist feature flag defaults and ownership"
+  ],
+  "out_of_scope": [
+    "Production alerting integrations",
+    "Automatic merge to main"
+  ],
+  "acceptance_criteria": [
+    "Eval runs can be recorded and queried",
+    "Feature flags are persisted with owner and description",
+    "Quality gates can consume eval outcomes"
+  ],
+  "design_inputs": [
+    "docs/security-authz.md",
+    "docs/retrieval-design.md",
+    "docs/tools-catalog.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/agentic-path-and-eval-pipeline",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": ["eval tests", "schema tests", "evaluator review"],
+  "requires_evaluator": true
+}

@@ -1,0 +1,32 @@
+{
+  "command": null,
+  "exit_code": null,
+  "mode": "manual",
+  "output": {
+    "acceptance_criteria": [
+      "API contracts match docs/architecture.md",
+      "Routes expose deterministic and agentic mode controls",
+      "Responses include citations, confidence, route, and trace summary"
+    ],
+    "goal": "Create starter API routes and request/response models that reflect the architecture plan.",
+    "phase_id": "PHASE-1",
+    "quality_gates": [
+      "python compile",
+      "repository structure tests"
+    ],
+    "recommended_subtasks": [
+      "Define query, ingestion, documents, eval, and health endpoints",
+      "Define API request and response models",
+      "Define AI-friendly error envelope model"
+    ],
+    "requires_evaluator": false,
+    "story_id": "S003",
+    "title": "Scaffold FastAPI runtime and product API contracts"
+  },
+  "status": "completed",
+  "stderr_tail": "",
+  "stdout_tail": "",
+  "summary": "Prepared a structured plan for S003.",
+  "timestamp": "2026-04-22T02:30:07.401592+00:00",
+  "worker": "codex-planner"
+}

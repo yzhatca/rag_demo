@@ -1,0 +1,14 @@
+"""API router composition."""
+
+from fastapi import APIRouter
+
+from apps.backend.app.api.routes import documents, evals, health, ingestion, queries
+
+
+api_router = APIRouter()
+api_router.include_router(health.router, tags=["health"])
+api_router.include_router(queries.router, tags=["queries"])
+api_router.include_router(ingestion.router, tags=["ingestion"])
+api_router.include_router(documents.router, tags=["documents"])
+api_router.include_router(evals.router, tags=["evals"])
+

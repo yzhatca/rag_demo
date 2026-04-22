@@ -1,0 +1,614 @@
+{
+  "active_story_id": "S005",
+  "stories": {
+    "S003": {
+      "contract": {
+        "acceptance_criteria": [
+          "API contracts match docs/architecture.md",
+          "Routes expose deterministic and agentic mode controls",
+          "Responses include citations, confidence, route, and trace summary"
+        ],
+        "goal": "Create starter API routes and request/response models that reflect the architecture plan.",
+        "in_scope": [
+          "Define query, ingestion, documents, eval, and health endpoints",
+          "Define API request and response models",
+          "Define AI-friendly error envelope model"
+        ],
+        "out_of_scope": [
+          "Connect endpoints to real storage",
+          "Implement full auth"
+        ],
+        "phase_id": "PHASE-1",
+        "quality_gates": [
+          "python compile",
+          "repository structure tests"
+        ],
+        "requires_evaluator": false,
+        "story_id": "S003",
+        "title": "Scaffold FastAPI runtime and product API contracts"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S003.json",
+      "current_step": "advance_story",
+      "evaluator_output": {},
+      "evaluator_verdict": "NOT_RUN",
+      "generator_output": {
+        "command": null,
+        "exit_code": null,
+        "mode": "manual",
+        "output": {
+          "acceptance_focus": [
+            "API contracts match docs/architecture.md",
+            "Routes expose deterministic and agentic mode controls",
+            "Responses include citations, confidence, route, and trace summary"
+          ],
+          "generation_mode": "initial",
+          "implementation_targets": [
+            "apps/backend/app/api",
+            "apps/backend/app/models",
+            "tests"
+          ],
+          "repair_findings": [],
+          "scope_summary": [
+            "Define query, ingestion, documents, eval, and health endpoints",
+            "Define API request and response models",
+            "Define AI-friendly error envelope model"
+          ],
+          "story_id": "S003"
+        },
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "",
+        "summary": "Prepared generator instructions for S003.",
+        "timestamp": "2026-04-22T02:30:07.420927+00:00",
+        "worker": "codex-generator"
+      },
+      "history": [
+        {
+          "status": "running",
+          "step": "run_planner",
+          "timestamp": "2026-04-22T02:28:08.959932+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-22T02:28:25.709824+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-22T02:30:07.894864+00:00"
+        }
+      ],
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {
+        "command": null,
+        "exit_code": null,
+        "mode": "manual",
+        "output": {
+          "acceptance_criteria": [
+            "API contracts match docs/architecture.md",
+            "Routes expose deterministic and agentic mode controls",
+            "Responses include citations, confidence, route, and trace summary"
+          ],
+          "goal": "Create starter API routes and request/response models that reflect the architecture plan.",
+          "phase_id": "PHASE-1",
+          "quality_gates": [
+            "python compile",
+            "repository structure tests"
+          ],
+          "recommended_subtasks": [
+            "Define query, ingestion, documents, eval, and health endpoints",
+            "Define API request and response models",
+            "Define AI-friendly error envelope model"
+          ],
+          "requires_evaluator": false,
+          "story_id": "S003",
+          "title": "Scaffold FastAPI runtime and product API contracts"
+        },
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "",
+        "summary": "Prepared a structured plan for S003.",
+        "timestamp": "2026-04-22T02:30:07.401592+00:00",
+        "worker": "codex-planner"
+      },
+      "quality_gate_output": {
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "scripts/quality_gate.py"
+            ],
+            "exit_code": 0,
+            "gate": "python compile",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "[PASS] Repository quality gate completed successfully.",
+            "summary": "Gate `python compile` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_project_layout.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "repository structure tests",
+            "status": "passed",
+            "stderr_tail": "test_core_docs_exist (test_project_layout.ProjectLayoutTests.test_core_docs_exist)\nEnsure the main planning and architecture documents are present. ... ok\ntest_core_source_directories_exist (test_project_layout.ProjectLayoutTests.test_core_source_directories_exist)\nEnsure the runtime and harness source trees are present. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `repository structure tests` passed with exit code 0."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-22T02:30:07.890510+00:00",
+        "status": "passed",
+        "summary": "Completed 2 quality gates: 2 passed, 0 failed, 0 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "generator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S003-generator.json",
+        "planner": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S003-planner.json",
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S003-quality-gates.json"
+      },
+      "requires_evaluator": false,
+      "review_decision": null,
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S003"
+    },
+    "S004": {
+      "contract": {
+        "acceptance_criteria": [
+          "Graph builder functions exist for ingestion, query, and harness flows",
+          "Node names match the architecture document",
+          "Import errors point users to install missing dependencies"
+        ],
+        "goal": "Create ingestion and query graph starter code with explicit node boundaries and state models.",
+        "in_scope": [
+          "Define ingestion graph nodes and state",
+          "Define query graph nodes and state",
+          "Define harness orchestrator skeleton"
+        ],
+        "out_of_scope": [
+          "Implement real connector calls",
+          "Implement real embedding generation"
+        ],
+        "phase_id": "PHASE-1",
+        "quality_gates": [
+          "python compile",
+          "repository structure tests"
+        ],
+        "requires_evaluator": true,
+        "story_id": "S004",
+        "title": "Scaffold LangGraph ingestion and query graphs"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S004.json",
+      "current_step": "advance_story",
+      "evaluator_output": {
+        "command": [
+          "python",
+          "scripts/mock_ai_worker.py",
+          "--role",
+          "evaluator",
+          "--input-mode",
+          "stdin-json"
+        ],
+        "description": "Explicit command supplied on the command line.",
+        "exit_code": 0,
+        "input_mode": "stdin-json",
+        "mode": "command",
+        "output": {
+          "contract_acceptance_criteria": [
+            "Graph builder functions exist for ingestion, query, and harness flows",
+            "Node names match the architecture document",
+            "Import errors point users to install missing dependencies"
+          ],
+          "findings": [],
+          "generator_summary": "Worker `codex-generator` finished with exit code 0.",
+          "risk_level": "low",
+          "skipped_gates": [],
+          "story_id": "S004",
+          "verdict": "PASS"
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "{\"story_id\": \"S004\", \"verdict\": \"PASS\", \"risk_level\": \"low\", \"findings\": [], \"skipped_gates\": [], \"generator_summary\": \"Worker `codex-generator` finished with exit code 0.\", \"contract_acceptance_criteria\": [\"Graph builder functions exist for ingestion, query, and harness flows\", \"Node names match the architecture document\", \"Import errors point users to install missing dependencies\"]}",
+        "summary": "Worker `gemini-evaluator` finished with exit code 0.",
+        "timestamp": "2026-04-22T02:48:50.919504+00:00",
+        "worker": "gemini-evaluator"
+      },
+      "evaluator_verdict": "PASS",
+      "generator_output": {
+        "command": [
+          "python",
+          "scripts/mock_ai_worker.py",
+          "--role",
+          "generator",
+          "--input-mode",
+          "stdin-json"
+        ],
+        "description": "Explicit command supplied on the command line.",
+        "exit_code": 0,
+        "input_mode": "stdin-json",
+        "mode": "command",
+        "output": {
+          "acceptance_focus": [
+            "Graph builder functions exist for ingestion, query, and harness flows",
+            "Node names match the architecture document",
+            "Import errors point users to install missing dependencies"
+          ],
+          "generation_mode": "initial",
+          "human_review_notes": "",
+          "implementation_targets": [
+            "mock/implementation.py"
+          ],
+          "repair_findings": [],
+          "scope_summary": [
+            "Define ingestion graph nodes and state",
+            "Define query graph nodes and state",
+            "Define harness orchestrator skeleton"
+          ],
+          "story_id": "S004"
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "{\"story_id\": \"S004\", \"generation_mode\": \"initial\", \"implementation_targets\": [\"mock/implementation.py\"], \"scope_summary\": [\"Define ingestion graph nodes and state\", \"Define query graph nodes and state\", \"Define harness orchestrator skeleton\"], \"acceptance_focus\": [\"Graph builder functions exist for ingestion, query, and harness flows\", \"Node names match the architecture document\", \"Import errors point users to install missing dependencies\"], \"repair_findings\": [], \"human_review_notes\": \"\"}",
+        "summary": "Worker `codex-generator` finished with exit code 0.",
+        "timestamp": "2026-04-22T02:48:50.337983+00:00",
+        "worker": "codex-generator"
+      },
+      "history": [
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-22T02:48:50.960282+00:00"
+        }
+      ],
+      "human_review_output": {},
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {
+        "command": [
+          "python",
+          "scripts/mock_ai_worker.py",
+          "--role",
+          "planner",
+          "--input-mode",
+          "prompt-arg",
+          "--wrap-json",
+          "markdown",
+          "You are the planner worker for a harness-driven software project.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S004\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Graph builder functions exist for ingestion, query, and harness flows\",\n    \"Node names match the architecture document\",\n    \"Import errors point users to install missing dependencies\"\n  ],\n  \"goal\": \"Create ingestion and query graph starter code with explicit node boundaries and state models.\",\n  \"in_scope\": [\n    \"Define ingestion graph nodes and state\",\n    \"Define query graph nodes and state\",\n    \"Define harness orchestrator skeleton\"\n  ],\n  \"out_of_scope\": [\n    \"Implement real connector calls\",\n    \"Implement real embedding generation\"\n  ],\n  \"phase_id\": \"PHASE-1\",\n  \"quality_gates\": [\n    \"python compile\",\n    \"repository structure tests\"\n  ],\n  \"requires_evaluator\": true,\n  \"story_id\": \"S004\",\n  \"title\": \"Scaffold LangGraph ingestion and query graphs\"\n}"
+        ],
+        "description": "Explicit command supplied on the command line.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_criteria": [],
+          "goal": "unknown",
+          "phase_id": "unknown",
+          "quality_gates": [],
+          "recommended_subtasks": [],
+          "requires_evaluator": false,
+          "story_id": "S004",
+          "title": "unknown"
+        },
+        "output_mode": "json-in-text",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "```json\n{\"story_id\": \"S004\", \"phase_id\": \"unknown\", \"title\": \"unknown\", \"goal\": \"unknown\", \"recommended_subtasks\": [], \"acceptance_criteria\": [], \"quality_gates\": [], \"requires_evaluator\": false}\n```",
+        "summary": "Worker `codex-planner` finished with exit code 0.",
+        "timestamp": "2026-04-22T02:48:50.179423+00:00",
+        "worker": "codex-planner"
+      },
+      "quality_gate_output": {
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "scripts/quality_gate.py"
+            ],
+            "exit_code": 0,
+            "gate": "python compile",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "[PASS] Repository quality gate completed successfully.",
+            "summary": "Gate `python compile` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_project_layout.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "repository structure tests",
+            "status": "passed",
+            "stderr_tail": "test_core_docs_exist (test_project_layout.ProjectLayoutTests.test_core_docs_exist)\nEnsure the main planning and architecture documents are present. ... ok\ntest_core_source_directories_exist (test_project_layout.ProjectLayoutTests.test_core_source_directories_exist)\nEnsure the runtime and harness source trees are present. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `repository structure tests` passed with exit code 0."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-22T02:48:50.793759+00:00",
+        "status": "passed",
+        "summary": "Completed 2 quality gates: 2 passed, 0 failed, 0 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "evaluator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S004-evaluator.json",
+        "generator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S004-generator.json",
+        "planner": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S004-planner.json",
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S004-quality-gates.json"
+      },
+      "requires_evaluator": true,
+      "review_decision": null,
+      "review_history": [],
+      "review_notes": "",
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S004"
+    },
+    "S005": {
+      "contract": {
+        "acceptance_criteria": [
+          "Simple questions route to deterministic mode by default",
+          "Deterministic responses return citations and confidence",
+          "No-evidence cases return a grounded refusal"
+        ],
+        "design_inputs": [
+          "docs/security-authz.md",
+          "docs/retrieval-design.md",
+          "docs/tools-catalog.md",
+          "docs/ui-spec.md"
+        ],
+        "goal": "Connect the deterministic query path to real retrieval components and return grounded evidence.",
+        "in_scope": [
+          "Implement connector-backed document retrieval",
+          "Implement deterministic query rewrite and retrieval flow",
+          "Return top-k evidence with citations"
+        ],
+        "merge_target": "phase/retrieval-and-answer-foundation",
+        "out_of_scope": [
+          "Agentic routing loop",
+          "Web search"
+        ],
+        "phase_id": "PHASE-2",
+        "quality_gates": [
+          "retrieval tests",
+          "citation integrity tests",
+          "type checks"
+        ],
+        "remote_sync_on_phase_completion": true,
+        "requires_evaluator": false,
+        "requires_phase_branch": true,
+        "story_id": "S005",
+        "title": "Implement deterministic retrieval foundation",
+        "working_branch_pattern": "feature/<story-id>-<slug>"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S005.json",
+      "current_step": "advance_story",
+      "evaluator_output": {},
+      "evaluator_verdict": "NOT_RUN",
+      "generator_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--unsafe-write",
+          "--reasoning-effort",
+          "high",
+          "You are the generator worker for a harness-driven software project.\nYou must directly edit repository files in the current workspace to implement the story before returning.\nStay within the contract, the required design inputs, and the listed implementation targets unless a closely related supporting file must also change.\nDo not only describe a plan. Make the code and test changes needed for this round, then report what you changed.\nRead AGENTS.md first, then read the required design inputs for this story before proposing implementation work.\nReturn only JSON.\nRequired JSON keys: story_id, generation_mode, implementation_targets, scope_summary, acceptance_focus, repair_findings, changed_files.\nOptional JSON keys: human_review_notes, tests_ran, remaining_risks.\nUse the planner output and repair context to determine what code to change in this round.\n\nStory ID: S005\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/retrieval-and-answer-foundation\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Simple questions route to deterministic mode by default\",\n    \"Deterministic responses return citations and confidence\",\n    \"No-evidence cases return a grounded refusal\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"goal\": \"Connect the deterministic query path to real retrieval components and return grounded evidence.\",\n  \"in_scope\": [\n    \"Implement connector-backed document retrieval\",\n    \"Implement deterministic query rewrite and retrieval flow\",\n    \"Return top-k evidence with citations\"\n  ],\n  \"merge_target\": \"phase/retrieval-and-answer-foundation\",\n  \"out_of_scope\": [\n    \"Agentic routing loop\",\n    \"Web search\"\n  ],\n  \"phase_id\": \"PHASE-2\",\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"citation integrity tests\",\n    \"type checks\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": false,\n  \"requires_phase_branch\": true,\n  \"story_id\": \"S005\",\n  \"title\": \"Implement deterministic retrieval foundation\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}\n\nPlanner output JSON:\n{\n  \"command\": [\n    \"python\",\n    \"scripts/codex_wsl_worker.py\",\n    \"--model\",\n    \"gpt-5.4\",\n    \"--reasoning-effort\",\n    \"xhigh\",\n    \"You are the planner worker for a harness-driven software project.\\nRead AGENTS.md first, then read the required design inputs for this story before planning.\\nRead the story contract below and return only JSON.\\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\\nDo not add prose outside the JSON object.\\n\\nStory ID: S005\\nRequired design inputs:\\n- docs/security-authz.md\\n- docs/retrieval-design.md\\n- docs/tools-catalog.md\\n- docs/ui-spec.md\\n\\nRepository workflow:\\n- working_branch_pattern: feature/<story-id>-<slug>\\n- merge_target: phase/retrieval-and-answer-foundation\\n- requires_phase_branch: True\\n- remote_sync_on_phase_completion: True\\n- phase-complete work must be synchronized to origin after validation\\nContract JSON:\\n{\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Simple questions route to deterministic mode by default\\\",\\n    \\\"Deterministic responses return citations and confidence\\\",\\n    \\\"No-evidence cases return a grounded refusal\\\"\\n  ],\\n  \\\"design_inputs\\\": [\\n    \\\"docs/security-authz.md\\\",\\n    \\\"docs/retrieval-design.md\\\",\\n    \\\"docs/tools-catalog.md\\\",\\n    \\\"docs/ui-spec.md\\\"\\n  ],\\n  \\\"goal\\\": \\\"Connect the deterministic query path to real retrieval components and return grounded evidence.\\\",\\n  \\\"in_scope\\\": [\\n    \\\"Implement connector-backed document retrieval\\\",\\n    \\\"Implement deterministic query rewrite and retrieval flow\\\",\\n    \\\"Return top-k evidence with citations\\\"\\n  ],\\n  \\\"merge_target\\\": \\\"phase/retrieval-and-answer-foundation\\\",\\n  \\\"out_of_scope\\\": [\\n    \\\"Agentic routing loop\\\",\\n    \\\"Web search\\\"\\n  ],\\n  \\\"phase_id\\\": \\\"PHASE-2\\\",\\n  \\\"quality_gates\\\": [\\n    \\\"retrieval tests\\\",\\n    \\\"citation integrity tests\\\",\\n    \\\"type checks\\\"\\n  ],\\n  \\\"remote_sync_on_phase_completion\\\": true,\\n  \\\"requires_evaluator\\\": false,\\n  \\\"requires_phase_branch\\\": true,\\n  \\\"story_id\\\": \\\"S005\\\",\\n  \\\"title\\\": \\\"Implement deterministic retrieval foundation\\\",\\n  \\\"working_branch_pattern\\\": \\\"feature/<story-id>-<slug>\\\"\\n}\"\n  ],\n  \"description\": \"OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.\",\n  \"exit_code\": 0,\n  \"input_mode\": \"prompt-arg\",\n  \"mode\": \"command\",\n  \"output\": {\n    \"acceptance_criteria\": [\n      \"Simple questions route to deterministic mode by default\",\n      \"Deterministic responses return citations and confidence\",\n      \"No-evidence cases return a grounded refusal\"\n    ],\n    \"goal\": \"Connect the deterministic query path to real Google Drive-backed retrieval components, enforce source-inherited document-level authorization, and return grounded evidence with traceable citations.\",\n    \"phase_id\": \"PHASE-2\",\n    \"quality_gates\": [\n      \"retrieval tests\",\n      \"citation integrity tests\",\n      \"type checks\"\n    ],\n    \"recommended_subtasks\": [\n      \"Add a feature-flagged deterministic retrieval path in the query graph so simple questions default to deterministic mode, while leaving the agentic routing loop and web search out of scope.\",\n      \"Implement deterministic query normalization, rewrite, filter resolution, and top-k retrieval over connector-backed indexed documents and chunks, using the runtime tool boundaries defined for search and metadata filtering.\",\n      \"Apply document-level authorization before final evidence selection, inherit access from parent documents to chunks, and deny by default when permission metadata is missing, stale, or inconsistent.\",\n      \"Build grounded answer assembly that returns answer, route, confidence, citations, and trace summary, with every citation bound to authorized document_id plus chunk_id and citation-ready section/page metadata for UI drilldown.\",\n      \"Handle no-evidence and authorization lookup failures conservatively by returning a grounded refusal or AI-friendly error envelope without exposing unauthorized content.\",\n      \"Add retrieval tests, citation integrity tests, authorization and no-evidence regressions, and type checks for the deterministic path.\"\n    ],\n    \"requires_evaluator\": false,\n    \"story_id\": \"S005\",\n    \"title\": \"Implement deterministic retrieval foundation\"\n  },\n  \"output_mode\": \"json\",\n  \"status\": \"completed\",\n  \"stderr_tail\": \"\",\n  \"stdout_tail\": \"  \\\"recommended_subtasks\\\": [\\n    \\\"Add a feature-flagged deterministic retrieval path in the query graph so simple questions default to deterministic mode, while leaving the agentic routing loop and web search out of scope.\\\",\\n    \\\"Implement deterministic query normalization, rewrite, filter resolution, and top-k retrieval over connector-backed indexed documents and chunks, using the runtime tool boundaries defined for search and metadata filtering.\\\",\\n    \\\"Apply document-level authorization before final evidence selection, inherit access from parent documents to chunks, and deny by default when permission metadata is missing, stale, or inconsistent.\\\",\\n    \\\"Build grounded answer assembly that returns answer, route, confidence, citations, and trace summary, with every citation bound to authorized document_id plus chunk_id and citation-ready section/page metadata for UI drilldown.\\\",\\n    \\\"Handle no-evidence and authorization lookup failures conservatively by returning a grounded refusal or AI-friendly error envelope without exposing unauthorized content.\\\",\\n    \\\"Add retrieval tests, citation integrity tests, authorization and no-evidence regressions, and type checks for the deterministic path.\\\"\\n  ],\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Simple questions route to deterministic mode by default\\\",\\n    \\\"Deterministic responses return citations and confidence\\\",\\n    \\\"No-evidence cases return a grounded refusal\\\"\\n  ],\\n  \\\"quality_gates\\\": [\\n    \\\"retrieval tests\\\",\\n    \\\"citation integrity tests\\\",\\n    \\\"type checks\\\"\\n  ],\\n  \\\"requires_evaluator\\\": false\\n}\",\n  \"summary\": \"Worker `codex-planner` finished with exit code 0.\",\n  \"timestamp\": \"2026-04-22T20:18:27.636491+00:00\",\n  \"worker\": \"codex-planner\"\n}\n\nRepair context JSON:\n{}"
+        ],
+        "description": "OpenAI Codex generator using GPT-5.4 with high reasoning effort through the WSL wrapper and direct-write mode for repository edits.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_focus": [
+            "Simple questions now stay on the deterministic path by default unless the caller explicitly requests agentic mode or the router classifies the question as complex.",
+            "Deterministic responses return confidence plus citation records that include document_id, chunk_id, source_system, section_path, and page_or_sheet_ref.",
+            "No-evidence and unauthorized-evidence cases return a grounded refusal with the existing AI-friendly retrieval.no_evidence envelope."
+          ],
+          "changed_files": [
+            "apps/backend/app/api/dependencies.py",
+            "apps/backend/app/connectors/__init__.py",
+            "apps/backend/app/connectors/google_drive.py",
+            "apps/backend/app/graphs/query_graph.py",
+            "apps/backend/app/models/api.py",
+            "apps/backend/app/models/domain.py",
+            "apps/backend/app/services/answering.py",
+            "apps/backend/app/services/query_service.py",
+            "apps/backend/app/services/retrieval.py",
+            "apps/backend/app/services/router.py",
+            "tests/test_query_graph.py",
+            "tests/test_query_service.py"
+          ],
+          "generation_mode": "implementation",
+          "human_review_notes": [
+            "The retrieval path is now connector-backed through a local Google Drive connector implementation seeded with stable repository-side records; live Google Drive OAuth/API integration and pgvector-backed storage are still not wired in this story."
+          ],
+          "implementation_targets": [
+            "apps/backend/app/connectors/google_drive.py",
+            "apps/backend/app/services/retrieval.py",
+            "apps/backend/app/services/query_service.py",
+            "apps/backend/app/graphs/query_graph.py",
+            "apps/backend/app/models/domain.py",
+            "apps/backend/app/models/api.py",
+            "apps/backend/app/api/dependencies.py",
+            "apps/backend/app/services/answering.py",
+            "apps/backend/app/services/router.py",
+            "tests/test_query_service.py",
+            "tests/test_query_graph.py"
+          ],
+          "remaining_risks": [
+            "Type checks were not runnable because mypy is not installed in the current environment.",
+            "Full repository unittest discovery still has unrelated harness failures not caused by the S005 retrieval changes.",
+            "The connector is a local POC implementation rather than a live Google Drive API integration, so source sync and permission refresh behavior are still simulated."
+          ],
+          "repair_findings": [],
+          "scope_summary": "Implemented a connector-backed deterministic retrieval foundation for the query path, added deny-by-default document authorization, preserved deterministic routing for simple auto-mode questions, and returned citation metadata suitable for evidence drilldown.",
+          "story_id": "S005",
+          "tests_ran": [
+            "python3 -m unittest tests.test_query_service tests.test_query_graph",
+            "python3 -m compileall apps/backend/app tests/test_query_service.py tests/test_query_graph.py",
+            "python3 -m unittest discover -s tests (fails outside S005 scope: worker command tests assume a python executable on PATH, and one existing worker backend assertion expects different Windows Store guidance text)"
+          ]
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "{\"story_id\":\"S005\",\"generation_mode\":\"implementation\",\"implementation_targets\":[\"apps/backend/app/connectors/google_drive.py\",\"apps/backend/app/services/retrieval.py\",\"apps/backend/app/services/query_service.py\",\"apps/backend/app/graphs/query_graph.py\",\"apps/backend/app/models/domain.py\",\"apps/backend/app/models/api.py\",\"apps/backend/app/api/dependencies.py\",\"apps/backend/app/services/answering.py\",\"apps/backend/app/services/router.py\",\"tests/test_query_service.py\",\"tests/test_query_graph.py\"],\"scope_summary\":\"Implemented a connector-backed deterministic retrieval foundation for the query path, added deny-by-default document authorization, preserved deterministic routing for simple auto-mode questions, and returned citation metadata suitable for evidence drilldown.\",\"acceptance_focus\":[\"Simple questions now stay on the deterministic path by default unless the caller explicitly requests agentic mode or the router classifies the question as complex.\",\"Deterministic responses return confidence plus citation records that include document_id, chunk_id, source_system, section_path, and page_or_sheet_ref.\",\"No-evidence and unauthorized-evidence cases return a grounded refusal with the existing AI-friendly retrieval.no_evidence envelope.\"],\"repair_findings\":[],\"changed_files\":[\"apps/backend/app/api/dependencies.py\",\"apps/backend/app/connectors/__init__.py\",\"apps/backend/app/connectors/google_drive.py\",\"apps/backend/app/graphs/query_graph.py\",\"apps/backend/app/models/api.py\",\"apps/backend/app/models/domain.py\",\"apps/backend/app/services/answering.py\",\"apps/backend/app/services/query_service.py\",\"apps/backend/app/services/retrieval.py\",\"apps/backend/app/services/router.py\",\"tests/test_query_graph.py\",\"tests/test_query_service.py\"],\"human_review_notes\":[\"The retrieval path is now connector-backed through a local Google Drive connector implementation seeded with stable repository-side records; live Google Drive OAuth/API integration and pgvector-backed storage are still not wired in this story.\"],\"tests_ran\":[\"python3 -m unittest tests.test_query_service tests.test_query_graph\",\"python3 -m compileall apps/backend/app tests/test_query_service.py tests/test_query_graph.py\",\"python3 -m unittest discover -s tests (fails outside S005 scope: worker command tests assume a python executable on PATH, and one existing worker backend assertion expects different Windows Store guidance text)\"],\"remaining_risks\":[\"Type checks were not runnable because mypy is not installed in the current environment.\",\"Full repository unittest discovery still has unrelated harness failures not caused by the S005 retrieval changes.\",\"The connector is a local POC implementation rather than a live Google Drive API integration, so source sync and permission refresh behavior are still simulated.\"]}",
+        "summary": "Worker `codex-generator` finished with exit code 0.",
+        "timestamp": "2026-04-22T20:29:06.788833+00:00",
+        "worker": "codex-generator"
+      },
+      "history": [
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-22T20:29:07.517618+00:00"
+        }
+      ],
+      "human_review_output": {},
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--reasoning-effort",
+          "xhigh",
+          "You are the planner worker for a harness-driven software project.\nRead AGENTS.md first, then read the required design inputs for this story before planning.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S005\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/retrieval-and-answer-foundation\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Simple questions route to deterministic mode by default\",\n    \"Deterministic responses return citations and confidence\",\n    \"No-evidence cases return a grounded refusal\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"goal\": \"Connect the deterministic query path to real retrieval components and return grounded evidence.\",\n  \"in_scope\": [\n    \"Implement connector-backed document retrieval\",\n    \"Implement deterministic query rewrite and retrieval flow\",\n    \"Return top-k evidence with citations\"\n  ],\n  \"merge_target\": \"phase/retrieval-and-answer-foundation\",\n  \"out_of_scope\": [\n    \"Agentic routing loop\",\n    \"Web search\"\n  ],\n  \"phase_id\": \"PHASE-2\",\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"citation integrity tests\",\n    \"type checks\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": false,\n  \"requires_phase_branch\": true,\n  \"story_id\": \"S005\",\n  \"title\": \"Implement deterministic retrieval foundation\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}"
+        ],
+        "description": "OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_criteria": [
+            "Simple questions route to deterministic mode by default",
+            "Deterministic responses return citations and confidence",
+            "No-evidence cases return a grounded refusal"
+          ],
+          "goal": "Connect the deterministic query path to real Google Drive-backed retrieval components, enforce source-inherited document-level authorization, and return grounded evidence with traceable citations.",
+          "phase_id": "PHASE-2",
+          "quality_gates": [
+            "retrieval tests",
+            "citation integrity tests",
+            "type checks"
+          ],
+          "recommended_subtasks": [
+            "Add a feature-flagged deterministic retrieval path in the query graph so simple questions default to deterministic mode, while leaving the agentic routing loop and web search out of scope.",
+            "Implement deterministic query normalization, rewrite, filter resolution, and top-k retrieval over connector-backed indexed documents and chunks, using the runtime tool boundaries defined for search and metadata filtering.",
+            "Apply document-level authorization before final evidence selection, inherit access from parent documents to chunks, and deny by default when permission metadata is missing, stale, or inconsistent.",
+            "Build grounded answer assembly that returns answer, route, confidence, citations, and trace summary, with every citation bound to authorized document_id plus chunk_id and citation-ready section/page metadata for UI drilldown.",
+            "Handle no-evidence and authorization lookup failures conservatively by returning a grounded refusal or AI-friendly error envelope without exposing unauthorized content.",
+            "Add retrieval tests, citation integrity tests, authorization and no-evidence regressions, and type checks for the deterministic path."
+          ],
+          "requires_evaluator": false,
+          "story_id": "S005",
+          "title": "Implement deterministic retrieval foundation"
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "  \"recommended_subtasks\": [\n    \"Add a feature-flagged deterministic retrieval path in the query graph so simple questions default to deterministic mode, while leaving the agentic routing loop and web search out of scope.\",\n    \"Implement deterministic query normalization, rewrite, filter resolution, and top-k retrieval over connector-backed indexed documents and chunks, using the runtime tool boundaries defined for search and metadata filtering.\",\n    \"Apply document-level authorization before final evidence selection, inherit access from parent documents to chunks, and deny by default when permission metadata is missing, stale, or inconsistent.\",\n    \"Build grounded answer assembly that returns answer, route, confidence, citations, and trace summary, with every citation bound to authorized document_id plus chunk_id and citation-ready section/page metadata for UI drilldown.\",\n    \"Handle no-evidence and authorization lookup failures conservatively by returning a grounded refusal or AI-friendly error envelope without exposing unauthorized content.\",\n    \"Add retrieval tests, citation integrity tests, authorization and no-evidence regressions, and type checks for the deterministic path.\"\n  ],\n  \"acceptance_criteria\": [\n    \"Simple questions route to deterministic mode by default\",\n    \"Deterministic responses return citations and confidence\",\n    \"No-evidence cases return a grounded refusal\"\n  ],\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"citation integrity tests\",\n    \"type checks\"\n  ],\n  \"requires_evaluator\": false\n}",
+        "summary": "Worker `codex-planner` finished with exit code 0.",
+        "timestamp": "2026-04-22T20:18:27.636491+00:00",
+        "worker": "codex-planner"
+      },
+      "quality_gate_output": {
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "retrieval tests",
+            "status": "passed",
+            "stderr_tail": "test_auto_mode_can_escalate_when_feature_flag_is_enabled (test_query_service.QueryServiceTests.test_auto_mode_can_escalate_when_feature_flag_is_enabled)\nEnsure low-confidence auto mode can still escalate when explicitly enabled. ... ok\ntest_auto_mode_does_not_escalate_without_feature_flag (test_query_service.QueryServiceTests.test_auto_mode_does_not_escalate_without_feature_flag)\nEnsure deterministic mode remains the default baseline for simple requests. ... ok\ntest_complex_question_routes_to_agentic (test_query_service.QueryServiceTests.test_complex_question_routes_to_agentic)\nEnsure comparison-style questions use the agentic path. ... ok\ntest_filter_alias_is_resolved_for_retrieval (test_query_service.QueryServiceTests.test_filter_alias_is_resolved_for_retrieval)\nEnsure API-style filter aliases are mapped to retrieval metadata. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `retrieval tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "citation integrity tests",
+            "status": "passed",
+            "stderr_tail": "test_auto_mode_can_escalate_when_feature_flag_is_enabled (test_query_service.QueryServiceTests.test_auto_mode_can_escalate_when_feature_flag_is_enabled)\nEnsure low-confidence auto mode can still escalate when explicitly enabled. ... ok\ntest_auto_mode_does_not_escalate_without_feature_flag (test_query_service.QueryServiceTests.test_auto_mode_does_not_escalate_without_feature_flag)\nEnsure deterministic mode remains the default baseline for simple requests. ... ok\ntest_complex_question_routes_to_agentic (test_query_service.QueryServiceTests.test_complex_question_routes_to_agentic)\nEnsure comparison-style questions use the agentic path. ... ok\ntest_filter_alias_is_resolved_for_retrieval (test_query_service.QueryServiceTests.test_filter_alias_is_resolved_for_retrieval)\nEnsure API-style filter aliases are mapped to retrieval metadata. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `citation integrity tests` passed with exit code 0."
+          },
+          {
+            "command": null,
+            "exit_code": null,
+            "gate": "type checks",
+            "status": "skipped",
+            "stderr_tail": "",
+            "stdout_tail": "",
+            "summary": "mypy is not installed in the current environment."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-22T20:29:07.476731+00:00",
+        "status": "passed",
+        "summary": "Completed 3 quality gates: 2 passed, 0 failed, 1 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "generator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S005-generator.json",
+        "planner": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S005-planner.json",
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S005-quality-gates.json"
+      },
+      "requires_evaluator": false,
+      "review_decision": null,
+      "review_history": [],
+      "review_notes": "",
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S005"
+    }
+  },
+  "updated_at": "2026-04-22T20:29:07.518171+00:00"
+}

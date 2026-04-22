@@ -1,0 +1,32 @@
+{
+  "story_id": "S005",
+  "phase_id": "PHASE-2",
+  "title": "Implement deterministic retrieval foundation",
+  "goal": "Connect the deterministic query path to real retrieval components and return grounded evidence.",
+  "in_scope": [
+    "Implement connector-backed document retrieval",
+    "Implement deterministic query rewrite and retrieval flow",
+    "Return top-k evidence with citations"
+  ],
+  "out_of_scope": [
+    "Agentic routing loop",
+    "Web search"
+  ],
+  "acceptance_criteria": [
+    "Simple questions route to deterministic mode by default",
+    "Deterministic responses return citations and confidence",
+    "No-evidence cases return a grounded refusal"
+  ],
+  "design_inputs": [
+    "docs/security-authz.md",
+    "docs/retrieval-design.md",
+    "docs/tools-catalog.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/retrieval-and-answer-foundation",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": ["retrieval tests", "citation integrity tests", "type checks"],
+  "requires_evaluator": false
+}

@@ -1,0 +1,71 @@
+{
+  "project_id": "rag-harness-platform",
+  "project_name": "Knowledge Base Harness Engineering",
+  "last_updated": "2026-04-22",
+  "goal": "Build a harness-first RAG platform with LangGraph orchestration, FastAPI APIs, and Postgres/pgvector storage.",
+  "phases": [
+    {
+      "id": "PHASE-0",
+      "name": "Repository bootstrap and governance",
+      "status": "completed",
+      "phase_branch": "phase/repository-bootstrap-and-governance",
+      "merge_target": "main",
+      "remote_sync_required": true,
+      "remote_sync_target": "origin",
+      "branch_policy": "phase_integration_with_story_branches",
+      "stories": ["S001", "S002"],
+      "success_criteria": [
+        "Core documentation is committed",
+        "Starter contracts exist",
+        "Quality gate script validates repository structure"
+      ]
+    },
+    {
+      "id": "PHASE-1",
+      "name": "Product runtime skeleton",
+      "status": "completed",
+      "phase_branch": "phase/product-runtime-skeleton",
+      "merge_target": "main",
+      "remote_sync_required": true,
+      "remote_sync_target": "origin",
+      "branch_policy": "phase_integration_with_story_branches",
+      "stories": ["S003", "S004"],
+      "success_criteria": [
+        "Ingestion graph skeleton exists",
+        "Query graph skeleton exists",
+        "FastAPI routes expose target API contracts"
+      ]
+    },
+    {
+      "id": "PHASE-2",
+      "name": "Retrieval and answer foundation",
+      "status": "in_progress",
+      "phase_branch": "phase/retrieval-and-answer-foundation",
+      "merge_target": "main",
+      "remote_sync_required": true,
+      "remote_sync_target": "origin",
+      "branch_policy": "phase_integration_with_story_branches",
+      "stories": ["S005", "S006"],
+      "success_criteria": [
+        "Deterministic retrieval works end to end",
+        "Grounded answer generation returns traceable citations"
+      ]
+    },
+    {
+      "id": "PHASE-3",
+      "name": "Agentic path and eval pipeline",
+      "status": "planned",
+      "phase_branch": "phase/agentic-path-and-eval-pipeline",
+      "merge_target": "main",
+      "remote_sync_required": true,
+      "remote_sync_target": "origin",
+      "branch_policy": "phase_integration_with_story_branches",
+      "stories": ["S007", "S008"],
+      "success_criteria": [
+        "Bounded ReAct loop is wired",
+        "Retrieval and answer eval suites are runnable"
+      ]
+    }
+  ],
+  "quality_gates": ["ruff check", "ruff format --check", "mypy", "pytest", "schema validation"]
+}

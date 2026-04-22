@@ -1,0 +1,40 @@
+{
+  "command": [
+    "python",
+    "scripts/mock_ai_worker.py",
+    "--role",
+    "generator",
+    "--input-mode",
+    "stdin-json"
+  ],
+  "description": "Explicit command supplied on the command line.",
+  "exit_code": 0,
+  "input_mode": "stdin-json",
+  "mode": "command",
+  "output": {
+    "acceptance_focus": [
+      "Graph builder functions exist for ingestion, query, and harness flows",
+      "Node names match the architecture document",
+      "Import errors point users to install missing dependencies"
+    ],
+    "generation_mode": "initial",
+    "human_review_notes": "",
+    "implementation_targets": [
+      "mock/implementation.py"
+    ],
+    "repair_findings": [],
+    "scope_summary": [
+      "Define ingestion graph nodes and state",
+      "Define query graph nodes and state",
+      "Define harness orchestrator skeleton"
+    ],
+    "story_id": "S004"
+  },
+  "output_mode": "json",
+  "status": "completed",
+  "stderr_tail": "",
+  "stdout_tail": "{\"story_id\": \"S004\", \"generation_mode\": \"initial\", \"implementation_targets\": [\"mock/implementation.py\"], \"scope_summary\": [\"Define ingestion graph nodes and state\", \"Define query graph nodes and state\", \"Define harness orchestrator skeleton\"], \"acceptance_focus\": [\"Graph builder functions exist for ingestion, query, and harness flows\", \"Node names match the architecture document\", \"Import errors point users to install missing dependencies\"], \"repair_findings\": [], \"human_review_notes\": \"\"}",
+  "summary": "Worker `codex-generator` finished with exit code 0.",
+  "timestamp": "2026-04-22T02:48:50.337983+00:00",
+  "worker": "codex-generator"
+}

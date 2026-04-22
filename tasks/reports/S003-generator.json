@@ -1,0 +1,31 @@
+{
+  "command": null,
+  "exit_code": null,
+  "mode": "manual",
+  "output": {
+    "acceptance_focus": [
+      "API contracts match docs/architecture.md",
+      "Routes expose deterministic and agentic mode controls",
+      "Responses include citations, confidence, route, and trace summary"
+    ],
+    "generation_mode": "initial",
+    "implementation_targets": [
+      "apps/backend/app/api",
+      "apps/backend/app/models",
+      "tests"
+    ],
+    "repair_findings": [],
+    "scope_summary": [
+      "Define query, ingestion, documents, eval, and health endpoints",
+      "Define API request and response models",
+      "Define AI-friendly error envelope model"
+    ],
+    "story_id": "S003"
+  },
+  "status": "completed",
+  "stderr_tail": "",
+  "stdout_tail": "",
+  "summary": "Prepared generator instructions for S003.",
+  "timestamp": "2026-04-22T02:30:07.420927+00:00",
+  "worker": "codex-generator"
+}

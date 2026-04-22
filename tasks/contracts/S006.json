@@ -1,0 +1,32 @@
+{
+  "story_id": "S006",
+  "phase_id": "PHASE-2",
+  "title": "Implement grounded answering and response formatting",
+  "goal": "Ensure answers are derived only from evidence and expose a stable API contract.",
+  "in_scope": [
+    "Implement grounded answer builder",
+    "Bind citations to document and chunk ids",
+    "Finalize query response formatting"
+  ],
+  "out_of_scope": [
+    "Freeform reasoning trace exposure",
+    "Agentic tool planning"
+  ],
+  "acceptance_criteria": [
+    "Grounded answers do not hallucinate beyond supplied evidence",
+    "Responses expose answer, route, confidence, citations, and trace summary",
+    "AI-friendly error envelopes are returned on failure"
+  ],
+  "design_inputs": [
+    "docs/security-authz.md",
+    "docs/retrieval-design.md",
+    "docs/tools-catalog.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/retrieval-and-answer-foundation",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": ["response contract tests", "error envelope tests", "type checks"],
+  "requires_evaluator": false
+}

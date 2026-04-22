@@ -1,0 +1,39 @@
+{
+  "gates": [
+    {
+      "command": [
+        "C:\\Python314\\python.exe",
+        "scripts/quality_gate.py"
+      ],
+      "exit_code": 0,
+      "gate": "python compile",
+      "status": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "[PASS] Repository quality gate completed successfully.",
+      "summary": "Gate `python compile` passed with exit code 0."
+    },
+    {
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_project_layout.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "gate": "repository structure tests",
+      "status": "passed",
+      "stderr_tail": "test_core_docs_exist (test_project_layout.ProjectLayoutTests.test_core_docs_exist)\nEnsure the main planning and architecture documents are present. ... ok\ntest_core_source_directories_exist (test_project_layout.ProjectLayoutTests.test_core_source_directories_exist)\nEnsure the runtime and harness source trees are present. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK",
+      "stdout_tail": "",
+      "summary": "Gate `repository structure tests` passed with exit code 0."
+    }
+  ],
+  "passed": true,
+  "started_at": "2026-04-22T02:48:50.793759+00:00",
+  "status": "passed",
+  "summary": "Completed 2 quality gates: 2 passed, 0 failed, 0 skipped."
+}

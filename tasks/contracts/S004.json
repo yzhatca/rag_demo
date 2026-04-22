@@ -1,0 +1,23 @@
+{
+  "story_id": "S004",
+  "phase_id": "PHASE-1",
+  "title": "Scaffold LangGraph ingestion and query graphs",
+  "goal": "Create ingestion and query graph starter code with explicit node boundaries and state models.",
+  "in_scope": [
+    "Define ingestion graph nodes and state",
+    "Define query graph nodes and state",
+    "Define harness orchestrator skeleton"
+  ],
+  "out_of_scope": [
+    "Implement real connector calls",
+    "Implement real embedding generation"
+  ],
+  "acceptance_criteria": [
+    "Graph builder functions exist for ingestion, query, and harness flows",
+    "Node names match the architecture document",
+    "Import errors point users to install missing dependencies"
+  ],
+  "quality_gates": ["python compile", "repository structure tests"],
+  "requires_evaluator": true
+}
+

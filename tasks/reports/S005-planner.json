@@ -1,0 +1,47 @@
+{
+  "command": [
+    "python",
+    "scripts/codex_wsl_worker.py",
+    "--model",
+    "gpt-5.4",
+    "--reasoning-effort",
+    "xhigh",
+    "You are the planner worker for a harness-driven software project.\nRead AGENTS.md first, then read the required design inputs for this story before planning.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S005\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/retrieval-and-answer-foundation\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Simple questions route to deterministic mode by default\",\n    \"Deterministic responses return citations and confidence\",\n    \"No-evidence cases return a grounded refusal\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"goal\": \"Connect the deterministic query path to real retrieval components and return grounded evidence.\",\n  \"in_scope\": [\n    \"Implement connector-backed document retrieval\",\n    \"Implement deterministic query rewrite and retrieval flow\",\n    \"Return top-k evidence with citations\"\n  ],\n  \"merge_target\": \"phase/retrieval-and-answer-foundation\",\n  \"out_of_scope\": [\n    \"Agentic routing loop\",\n    \"Web search\"\n  ],\n  \"phase_id\": \"PHASE-2\",\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"citation integrity tests\",\n    \"type checks\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": false,\n  \"requires_phase_branch\": true,\n  \"story_id\": \"S005\",\n  \"title\": \"Implement deterministic retrieval foundation\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}"
+  ],
+  "description": "OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.",
+  "exit_code": 0,
+  "input_mode": "prompt-arg",
+  "mode": "command",
+  "output": {
+    "acceptance_criteria": [
+      "Simple questions route to deterministic mode by default",
+      "Deterministic responses return citations and confidence",
+      "No-evidence cases return a grounded refusal"
+    ],
+    "goal": "Connect the deterministic query path to real Google Drive-backed retrieval components, enforce source-inherited document-level authorization, and return grounded evidence with traceable citations.",
+    "phase_id": "PHASE-2",
+    "quality_gates": [
+      "retrieval tests",
+      "citation integrity tests",
+      "type checks"
+    ],
+    "recommended_subtasks": [
+      "Add a feature-flagged deterministic retrieval path in the query graph so simple questions default to deterministic mode, while leaving the agentic routing loop and web search out of scope.",
+      "Implement deterministic query normalization, rewrite, filter resolution, and top-k retrieval over connector-backed indexed documents and chunks, using the runtime tool boundaries defined for search and metadata filtering.",
+      "Apply document-level authorization before final evidence selection, inherit access from parent documents to chunks, and deny by default when permission metadata is missing, stale, or inconsistent.",
+      "Build grounded answer assembly that returns answer, route, confidence, citations, and trace summary, with every citation bound to authorized document_id plus chunk_id and citation-ready section/page metadata for UI drilldown.",
+      "Handle no-evidence and authorization lookup failures conservatively by returning a grounded refusal or AI-friendly error envelope without exposing unauthorized content.",
+      "Add retrieval tests, citation integrity tests, authorization and no-evidence regressions, and type checks for the deterministic path."
+    ],
+    "requires_evaluator": false,
+    "story_id": "S005",
+    "title": "Implement deterministic retrieval foundation"
+  },
+  "output_mode": "json",
+  "status": "completed",
+  "stderr_tail": "",
+  "stdout_tail": "  \"recommended_subtasks\": [\n    \"Add a feature-flagged deterministic retrieval path in the query graph so simple questions default to deterministic mode, while leaving the agentic routing loop and web search out of scope.\",\n    \"Implement deterministic query normalization, rewrite, filter resolution, and top-k retrieval over connector-backed indexed documents and chunks, using the runtime tool boundaries defined for search and metadata filtering.\",\n    \"Apply document-level authorization before final evidence selection, inherit access from parent documents to chunks, and deny by default when permission metadata is missing, stale, or inconsistent.\",\n    \"Build grounded answer assembly that returns answer, route, confidence, citations, and trace summary, with every citation bound to authorized document_id plus chunk_id and citation-ready section/page metadata for UI drilldown.\",\n    \"Handle no-evidence and authorization lookup failures conservatively by returning a grounded refusal or AI-friendly error envelope without exposing unauthorized content.\",\n    \"Add retrieval tests, citation integrity tests, authorization and no-evidence regressions, and type checks for the deterministic path.\"\n  ],\n  \"acceptance_criteria\": [\n    \"Simple questions route to deterministic mode by default\",\n    \"Deterministic responses return citations and confidence\",\n    \"No-evidence cases return a grounded refusal\"\n  ],\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"citation integrity tests\",\n    \"type checks\"\n  ],\n  \"requires_evaluator\": false\n}",
+  "summary": "Worker `codex-planner` finished with exit code 0.",
+  "timestamp": "2026-04-22T20:18:27.636491+00:00",
+  "worker": "codex-planner"
+}

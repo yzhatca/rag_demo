@@ -1,0 +1,28 @@
+{
+  "workers": {
+    "planner": {
+      "backend_id": "codex-wsl",
+      "enabled": false,
+      "description": "Example planner configuration using Codex via WSL with GPT-5.4 and xhigh reasoning effort.",
+      "input_mode": "prompt-arg",
+      "output_mode": "json",
+      "command": ["python", "scripts/codex_wsl_worker.py", "--model", "gpt-5.4", "--reasoning-effort", "xhigh"]
+    },
+    "generator": {
+      "backend_id": "codex-wsl",
+      "enabled": false,
+      "description": "Example generator configuration using Codex via WSL with GPT-5.4, high reasoning effort, and direct-write mode for repository edits.",
+      "input_mode": "prompt-arg",
+      "output_mode": "json",
+      "command": ["python", "scripts/codex_wsl_worker.py", "--model", "gpt-5.4", "--unsafe-write", "--reasoning-effort", "high"]
+    },
+    "evaluator": {
+      "backend_id": "gemini-npx",
+      "enabled": false,
+      "description": "Example evaluator configuration using Gemini CLI with Gemini 3.1 Pro Preview when that model is available to the signed-in account.",
+      "input_mode": "prompt-arg",
+      "output_mode": "json-in-text",
+      "command": ["npx.cmd", "-y", "@google/gemini-cli", "--model", "gemini-3.1-pro-preview", "--output-format", "json", "-p"]
+    }
+  }
+}

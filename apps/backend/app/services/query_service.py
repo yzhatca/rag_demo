@@ -1,0 +1,229 @@
+"""Starter query orchestration service."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from apps.backend.app.models.domain import (
+    ChunkEvidence,
+    QueryExecutionResult,
+    QueryInput,
+    QueryMode,
+    QueryRoute,
+    RouteDecision,
+    UserAccessContext,
+)
+from apps.backend.app.services.answering import GroundedAnswerBuilder
+from apps.backend.app.services.query_processing import decompose_complex_question, normalize_whitespace, rewrite_query
+from apps.backend.app.services.retrieval import Retriever
+from apps.backend.app.services.router import HybridQueryRouter
+
+
+@dataclass(slots=True)
+class QueryService:
+    """Run the starter deterministic and agentic query flows."""
+
+    router: HybridQueryRouter
+    retriever: Retriever
+    answer_builder: GroundedAnswerBuilder
+    agentic_step_limit: int = 4
+    enable_auto_agentic_escalation: bool = False
+
+    def run_query(self, request: QueryInput) -> QueryExecutionResult:
+        """Execute a query through the starter runtime.
+
+        Args:
+            request: The validated domain request to execute.
+
+        Returns:
+            QueryExecutionResult: Structured response data suitable for the API layer.
+        """
+
+        normalized_question = self.normalize_query(question=request.question)
+        resolved_filters = self.resolve_filters(filters=request.filters)
+        access_context = self.resolve_access_context(request=request)
+        route_decision = self.router.decide_route(
+            question=normalized_question,
+            mode=request.mode,
+            filters=resolved_filters,
+        )
+        evidence: list[ChunkEvidence] = []
+        if route_decision.route == QueryRoute.DETERMINISTIC:
+            evidence = self.run_deterministic_retrieval(
+                question=normalized_question,
+                filters=resolved_filters,
+                top_k=request.top_k,
+                access_context=access_context,
+            )
+            if self.should_escalate_to_agentic(evidence=evidence, mode=request.mode):
+                route_decision = RouteDecision(
+                    route=QueryRoute.AGENTIC,
+                    reason="Deterministic retrieval confidence was low, so the query escalated to the agentic path.",
+                    confidence=0.6,
+                )
+        if route_decision.route == QueryRoute.AGENTIC:
+            evidence = self.run_agentic_retrieval(
+                question=normalized_question,
+                filters=resolved_filters,
+                top_k=request.top_k,
+                access_context=access_context,
+            )
+        answer, confidence, errors, answer_trace = self.answer_builder.answer(
+            question=normalized_question,
+            evidence=evidence,
+            route=route_decision.route,
+        )
+        trace_summary = (
+            f"route={route_decision.route.value}; reason={route_decision.reason}; "
+            f"router_confidence={route_decision.confidence:.2f}; "
+            f"retrieval_query={rewrite_query(normalized_question)}; "
+            f"filters={resolved_filters}; access_tenant={access_context.tenant_id}; {answer_trace}"
+        )
+        return QueryExecutionResult(
+            answer=answer,
+            route=route_decision.route,
+            route_reason=route_decision.reason,
+            confidence=confidence,
+            citations=evidence,
+            trace_summary=trace_summary if request.include_trace_summary else "",
+            errors=errors,
+        )
+
+    def normalize_query(self, question: str) -> str:
+        """Normalize a user question for routing and retrieval.
+
+        Args:
+            question: The original user question.
+
+        Returns:
+            str: A trimmed and normalized string suitable for routing and search.
+        """
+
+        return normalize_whitespace(question)
+
+    def resolve_filters(self, filters: dict[str, object]) -> dict[str, object]:
+        """Normalize caller-provided filters.
+
+        Args:
+            filters: Raw filter input from the request model.
+
+        Returns:
+            dict[str, object]: Normalized filters for the retrieval layer.
+        """
+
+        aliases = {"sourceSystem": "source", "documentType": "doc_type", "topicName": "topic"}
+        resolved_filters: dict[str, object] = {}
+        for key, value in filters.items():
+            resolved_filters[aliases.get(str(key), str(key))] = value
+        return resolved_filters
+
+    def resolve_access_context(self, request: QueryInput) -> UserAccessContext:
+        """Resolve the source authorization context for a query.
+
+        Args:
+            request: The query request that may carry an explicit access context.
+
+        Returns:
+            UserAccessContext: The resolved source authorization context.
+        """
+
+        if request.access_context is not None:
+            return request.access_context
+        return UserAccessContext(
+            user_id="user:local-operator",
+            source_principals=["principal:local-operator"],
+            source_groups=["group:all-users"],
+            tenant_id="tenant:local-poc",
+        )
+
+    def run_deterministic_retrieval(
+        self,
+        question: str,
+        filters: dict[str, object],
+        top_k: int,
+        access_context: UserAccessContext,
+    ) -> list[ChunkEvidence]:
+        """Run the deterministic retrieval path.
+
+        Args:
+            question: The normalized question text.
+            filters: Normalized metadata filters.
+            top_k: Maximum number of chunks to return.
+            access_context: The source authorization context for the request.
+
+        Returns:
+            list[ChunkEvidence]: Ranked evidence for direct answer synthesis.
+        """
+
+        rewritten_question = rewrite_query(question)
+        return self.retriever.search(
+            query=rewritten_question,
+            filters=filters,
+            top_k=top_k,
+            access_context=access_context,
+        )
+
+    def run_agentic_retrieval(
+        self,
+        question: str,
+        filters: dict[str, object],
+        top_k: int,
+        access_context: UserAccessContext,
+    ) -> list[ChunkEvidence]:
+        """Run the bounded agentic retrieval path.
+
+        Args:
+            question: The normalized question text.
+            filters: Normalized metadata filters.
+            top_k: Maximum number of final chunks to return.
+            access_context: The source authorization context for the request.
+
+        Returns:
+            list[ChunkEvidence]: Aggregated evidence from a bounded multi-step loop.
+        """
+
+        subqueries = self.decompose_question(question=question)
+        aggregated: dict[str, ChunkEvidence] = {}
+        for subquery in subqueries[: self.agentic_step_limit]:
+            step_results = self.retriever.search(
+                query=subquery,
+                filters=filters,
+                top_k=top_k,
+                access_context=access_context,
+            )
+            for item in step_results:
+                existing_item = aggregated.get(item.chunk_id)
+                if existing_item is None or item.score > existing_item.score:
+                    aggregated[item.chunk_id] = item
+        return sorted(aggregated.values(), key=lambda item: item.score, reverse=True)[:top_k]
+
+    def decompose_question(self, question: str) -> list[str]:
+        """Split a complex question into bounded retrieval steps.
+
+        Args:
+            question: The normalized question text.
+
+        Returns:
+            list[str]: A bounded list of subqueries for the agentic path.
+        """
+
+        return decompose_complex_question(question=question)
+
+    def should_escalate_to_agentic(self, evidence: list[ChunkEvidence], mode: QueryMode) -> bool:
+        """Determine whether deterministic retrieval should escalate to the agentic path.
+
+        Args:
+            evidence: Evidence returned by the deterministic path.
+            mode: The request mode, used to honor explicit caller overrides.
+
+        Returns:
+            bool: True when the service should retry with the agentic path.
+        """
+
+        if not self.enable_auto_agentic_escalation:
+            return False
+        if mode != QueryMode.AUTO:
+            return False
+        if not evidence:
+            return True
+        return evidence[0].score < 0.6

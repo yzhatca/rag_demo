@@ -1,0 +1,34 @@
+# Progress
+
+## Current Status
+
+- `PHASE-0` completed
+- `PHASE-1` completed
+- `PHASE-2` in progress
+- Starter docs, contracts, SQL, and FastAPI/LangGraph scaffolding are in place
+- Deterministic retrieval is now connector-backed through the local Google Drive POC connector, with grounded answers returning richer citation metadata
+- The query graph now has deterministic and agentic smoke coverage
+- The development harness now has a runnable LangGraph orchestrator, loop-state persistence, structured reports, and CLI runners
+- Command-backed workers now support explicit input and output modes, wrapped JSON parsing, and a mock backend for local validation
+- The generator worker now runs as a direct code-edit worker through `codex-wsl` and records changed files, executed checks, and remaining risks in its structured output
+- Human review now writes structured review reports and can resume a repair round with review notes
+- The harness can now load `.env` automatically, detect local worker backends, and generate `worker-config.json` for ready Gemini backends
+- The runtime now has a configured-worker preflight check and a dedicated `run_configured_story.py` entrypoint with AI-friendly failure envelopes
+- The repository auth model now treats `Gemini Google-account OAuth` and `Codex ChatGPT-account sign-in` as the preferred local harness auth path instead of repository API keys
+- Current host diagnostics: Gemini CLI now has an explicit local auth selection at `%USERPROFILE%\.gemini\settings.json` with `security.auth.selectedType = oauth-personal`, but headless Gemini CLI still does not have a reusable cached OAuth credential yet and falls back to opening the browser sign-in flow; the visible Windows `Codex` command still resolves to a protected Windows Store package path and fails with `Access is denied`, but the repository now has a verified `codex-wsl` backend that launches the WSL-installed Codex CLI through a Linux-first bootstrap path and passes headless smoke tests
+- The repository now includes both `run_codex_wsl.py` and `codex_wsl_worker.py` so Windows-hosted harness runs can call the WSL-installed Codex CLI without relying on broken Windows npm or Windows Store shims
+- The harness now supports role-specific model selection through worker command configuration, and story preflight checks only require the workers needed for the selected contract
+- Durable design planning is now expanding beyond the high-level architecture into dedicated authz, retrieval, tool-catalog, and UI specifications
+- Phase delivery governance now requires explicit phase branches, story branches, and GitHub synchronization to `origin`
+- Next priorities:
+  1. Move the local Google Drive POC retriever toward live Google Drive API integration and real storage/vector persistence
+  2. Implement grounded-answer contract hardening and response shaping for `S006`
+  3. Implement the bounded ReAct read-only tool loop
+  4. Add the eval pipeline and feature flag persistence
+  5. Complete type-check enablement by installing and wiring `mypy`
+
+## Working Agreements
+
+- State lives in repository files rather than long chat history
+- Important phases go through evaluator plus human review
+- Every new story starts with a contract before code changes

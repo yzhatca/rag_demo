@@ -1,0 +1,34 @@
+{
+  "command": [
+    "python",
+    "scripts/mock_ai_worker.py",
+    "--role",
+    "planner",
+    "--input-mode",
+    "prompt-arg",
+    "--wrap-json",
+    "markdown",
+    "You are the planner worker for a harness-driven software project.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S004\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Graph builder functions exist for ingestion, query, and harness flows\",\n    \"Node names match the architecture document\",\n    \"Import errors point users to install missing dependencies\"\n  ],\n  \"goal\": \"Create ingestion and query graph starter code with explicit node boundaries and state models.\",\n  \"in_scope\": [\n    \"Define ingestion graph nodes and state\",\n    \"Define query graph nodes and state\",\n    \"Define harness orchestrator skeleton\"\n  ],\n  \"out_of_scope\": [\n    \"Implement real connector calls\",\n    \"Implement real embedding generation\"\n  ],\n  \"phase_id\": \"PHASE-1\",\n  \"quality_gates\": [\n    \"python compile\",\n    \"repository structure tests\"\n  ],\n  \"requires_evaluator\": true,\n  \"story_id\": \"S004\",\n  \"title\": \"Scaffold LangGraph ingestion and query graphs\"\n}"
+  ],
+  "description": "Explicit command supplied on the command line.",
+  "exit_code": 0,
+  "input_mode": "prompt-arg",
+  "mode": "command",
+  "output": {
+    "acceptance_criteria": [],
+    "goal": "unknown",
+    "phase_id": "unknown",
+    "quality_gates": [],
+    "recommended_subtasks": [],
+    "requires_evaluator": false,
+    "story_id": "S004",
+    "title": "unknown"
+  },
+  "output_mode": "json-in-text",
+  "status": "completed",
+  "stderr_tail": "",
+  "stdout_tail": "```json\n{\"story_id\": \"S004\", \"phase_id\": \"unknown\", \"title\": \"unknown\", \"goal\": \"unknown\", \"recommended_subtasks\": [], \"acceptance_criteria\": [], \"quality_gates\": [], \"requires_evaluator\": false}\n```",
+  "summary": "Worker `codex-planner` finished with exit code 0.",
+  "timestamp": "2026-04-22T02:48:50.179423+00:00",
+  "worker": "codex-planner"
+}

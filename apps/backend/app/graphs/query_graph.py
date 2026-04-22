@@ -1,0 +1,264 @@
+"""LangGraph query graph starter."""
+
+from __future__ import annotations
+
+from dataclasses import asdict
+from typing import Any, TypedDict
+
+from apps.backend.app.models.domain import ChunkEvidence, QueryInput, QueryMode, QueryRoute
+from apps.backend.app.services.query_service import QueryService
+
+try:
+    from langgraph.graph import END, START, StateGraph
+except ImportError:  # pragma: no cover - import guard for local bootstrap.
+    END = "__end__"
+    START = "__start__"
+    StateGraph = None
+
+
+class QueryGraphState(TypedDict, total=False):
+    """State tracked by the starter query graph."""
+
+    question: str
+    mode: str
+    filters: dict[str, Any]
+    top_k: int
+    normalized_question: str
+    query_complexity: str
+    resolved_filters: dict[str, Any]
+    route: str
+    route_reason: str
+    route_confidence: float
+    evidence: list[dict[str, Any]]
+    answer: str
+    confidence: float
+    trace_summary: str
+
+
+class QueryGraphNodes:
+    """Node implementations for the starter query graph."""
+
+    def __init__(self, query_service: QueryService) -> None:
+        """Store shared services for query graph execution.
+
+        Args:
+            query_service: The service used to normalize, route, and answer queries.
+        """
+
+        self.query_service = query_service
+
+    def normalize_query(self, state: QueryGraphState) -> QueryGraphState:
+        """Normalize the incoming question.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryGraphState: Partial state update containing the normalized question.
+        """
+
+        return {"normalized_question": self.query_service.normalize_query(state["question"])}
+
+    def classify_query_complexity(self, state: QueryGraphState) -> QueryGraphState:
+        """Classify whether the question is simple or complex.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryGraphState: Partial state update containing the coarse complexity label.
+        """
+
+        return {
+            "query_complexity": self.query_service.router.classify_query_complexity(
+                question=state["normalized_question"],
+                filters=state.get("filters", {}),
+            )
+        }
+
+    def resolve_filters(self, state: QueryGraphState) -> QueryGraphState:
+        """Normalize structured filters before retrieval.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryGraphState: Partial state update containing resolved filters.
+        """
+
+        return {"resolved_filters": self.query_service.resolve_filters(state.get("filters", {}))}
+
+    def route_query(self, state: QueryGraphState) -> QueryGraphState:
+        """Select the execution path after normalization and filter resolution.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryGraphState: Partial state update containing route metadata.
+        """
+
+        decision = self.query_service.router.decide_route(
+            question=state["normalized_question"],
+            mode=QueryMode(state.get("mode", "auto")),
+            filters=state.get("resolved_filters", {}),
+        )
+        return {
+            "route": decision.route.value,
+            "route_reason": decision.reason,
+            "route_confidence": decision.confidence,
+        }
+
+    def run_deterministic_path(self, state: QueryGraphState) -> QueryGraphState:
+        """Execute the deterministic retrieval path.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryGraphState: Partial state update containing deterministic evidence.
+        """
+
+        evidence = self.query_service.run_deterministic_retrieval(
+            question=state["normalized_question"],
+            filters=state.get("resolved_filters", {}),
+            top_k=state.get("top_k", 5),
+            access_context=self.query_service.resolve_access_context(
+                request=QueryInput(question=state["question"])
+            ),
+        )
+        return {"evidence": [asdict(item) for item in evidence]}
+
+    def run_agentic_path(self, state: QueryGraphState) -> QueryGraphState:
+        """Execute the bounded agentic retrieval path.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryGraphState: Partial state update containing aggregated evidence.
+        """
+
+        evidence = self.query_service.run_agentic_retrieval(
+            question=state["normalized_question"],
+            filters=state.get("resolved_filters", {}),
+            top_k=state.get("top_k", 5),
+            access_context=self.query_service.resolve_access_context(
+                request=QueryInput(question=state["question"])
+            ),
+        )
+        return {"evidence": [asdict(item) for item in evidence]}
+
+    def grounded_answer(self, state: QueryGraphState) -> QueryGraphState:
+        """Construct a grounded answer from graph evidence.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryGraphState: Partial state update containing answer text and confidence.
+        """
+
+        evidence_objects = [
+            ChunkEvidence(
+                document_id=item["document_id"],
+                chunk_id=item["chunk_id"],
+                title=item["title"],
+                text=item["text"],
+                score=item["score"],
+                source_system=item.get("source_system", "google_drive"),
+                section_path=item.get("section_path", ""),
+                page_or_sheet_ref=item.get("page_or_sheet_ref"),
+                authorization_status=item.get("authorization_status", "authorized"),
+                metadata=item.get("metadata", {}),
+            )
+            for item in state.get("evidence", [])
+        ]
+        answer, confidence, _, trace_summary = self.query_service.answer_builder.answer(
+            question=state["normalized_question"],
+            evidence=evidence_objects,
+            route=QueryRoute(state["route"]),
+        )
+        return {"answer": answer, "confidence": confidence, "trace_summary": trace_summary}
+
+    def format_response(self, state: QueryGraphState) -> QueryGraphState:
+        """Finalize the graph response payload.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryGraphState: Partial state update containing a formatted trace summary.
+        """
+
+        return {"trace_summary": state.get("trace_summary", "query graph completed")}
+
+    def record_query_trace(self, state: QueryGraphState) -> QueryGraphState:
+        """Record a final trace marker for graph completion.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryGraphState: Partial state update marking the graph as recorded.
+        """
+
+        return {"trace_summary": state.get("trace_summary", "") + "; trace recorded"}
+
+    def choose_path(self, state: QueryGraphState) -> str:
+        """Choose the next node based on the routed path.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            str: The next node name for the compiled graph.
+        """
+
+        return "run_agentic_path" if state["route"] == "agentic" else "run_deterministic_path"
+
+
+def build_query_graph(query_service: QueryService):
+    """Build the product query graph using LangGraph when available.
+
+    Args:
+        query_service: Service used by graph nodes to route and answer queries.
+
+    Returns:
+        object: A compiled LangGraph object when the dependency is installed.
+
+    Raises:
+        ImportError: Raised when LangGraph is not installed in the environment.
+    """
+
+    if StateGraph is None:
+        raise ImportError("LangGraph is required. Install project dependencies before building graphs.")
+    nodes = QueryGraphNodes(query_service=query_service)
+    graph_builder = StateGraph(QueryGraphState)
+    graph_builder.add_node("normalize_query", nodes.normalize_query)
+    graph_builder.add_node("classify_query_complexity", nodes.classify_query_complexity)
+    graph_builder.add_node("resolve_filters", nodes.resolve_filters)
+    graph_builder.add_node("route_query", nodes.route_query)
+    graph_builder.add_node("run_deterministic_path", nodes.run_deterministic_path)
+    graph_builder.add_node("run_agentic_path", nodes.run_agentic_path)
+    graph_builder.add_node("grounded_answer", nodes.grounded_answer)
+    graph_builder.add_node("format_response", nodes.format_response)
+    graph_builder.add_node("record_query_trace", nodes.record_query_trace)
+    graph_builder.add_edge(START, "normalize_query")
+    graph_builder.add_edge("normalize_query", "classify_query_complexity")
+    graph_builder.add_edge("classify_query_complexity", "resolve_filters")
+    graph_builder.add_edge("resolve_filters", "route_query")
+    graph_builder.add_conditional_edges(
+        "route_query",
+        nodes.choose_path,
+        {
+            "run_deterministic_path": "run_deterministic_path",
+            "run_agentic_path": "run_agentic_path",
+        },
+    )
+    graph_builder.add_edge("run_deterministic_path", "grounded_answer")
+    graph_builder.add_edge("run_agentic_path", "grounded_answer")
+    graph_builder.add_edge("grounded_answer", "format_response")
+    graph_builder.add_edge("format_response", "record_query_trace")
+    graph_builder.add_edge("record_query_trace", END)
+    return graph_builder.compile()

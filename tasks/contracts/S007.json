@@ -1,0 +1,32 @@
+{
+  "story_id": "S007",
+  "phase_id": "PHASE-3",
+  "title": "Implement bounded agentic retrieval path",
+  "goal": "Add a LangGraph-controlled bounded ReAct loop for complex questions.",
+  "in_scope": [
+    "Implement question decomposition",
+    "Implement bounded retrieval loop",
+    "Enforce read-only tool whitelist"
+  ],
+  "out_of_scope": [
+    "Open-ended autonomous tool use",
+    "External web search"
+  ],
+  "acceptance_criteria": [
+    "Complex questions route to the agentic path",
+    "The loop stops at the configured step limit",
+    "Tool calls are restricted to the approved knowledge tools"
+  ],
+  "design_inputs": [
+    "docs/security-authz.md",
+    "docs/retrieval-design.md",
+    "docs/tools-catalog.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/agentic-path-and-eval-pipeline",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": ["agentic path tests", "tool whitelist tests", "evaluator review"],
+  "requires_evaluator": true
+}
