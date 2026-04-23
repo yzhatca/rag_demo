@@ -2,20 +2,69 @@
 
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from apps.backend.app.api.dependencies import (
+    build_query_service,
+    get_eval_service,
+    get_feature_flag_service,
+)
+from apps.backend.app.evals.service import EvalService
 from apps.backend.app.main import app
+from apps.backend.app.services.feature_flags import FeatureFlagService
+
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 class QueryApiTests(unittest.TestCase):
     """Validate the stable `/queries` response contract."""
 
     def setUp(self) -> None:
-        """Create a reusable API client for query route tests."""
+        """Create reusable API clients and temp persistence for route tests."""
 
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.feature_flag_path = Path(self.temp_dir.name) / "feature_flags.json"
+        self.feature_flag_path.write_text(
+            (
+                REPO_ROOT
+                / "apps"
+                / "backend"
+                / "app"
+                / "evals"
+                / "data"
+                / "feature_flags.json"
+            ).read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        self.eval_runs_path = Path(self.temp_dir.name) / "eval_runs.json"
+        self.eval_runs_path.write_text(json.dumps({"runs": []}) + "\n", encoding="utf-8")
+        self.feature_flag_service = FeatureFlagService(storage_path=self.feature_flag_path)
+        self.eval_service = EvalService(
+            storage_path=self.eval_runs_path,
+            query_service_factory=lambda: build_query_service(
+                feature_flag_service=self.feature_flag_service,
+                flag_overrides={
+                    "bounded_agentic_runtime": True,
+                    "auto_agentic_escalation": True,
+                    "extended_citation_metadata": True,
+                },
+            ),
+        )
+        app.dependency_overrides[get_feature_flag_service] = lambda: self.feature_flag_service
+        app.dependency_overrides[get_eval_service] = lambda: self.eval_service
         self.client = TestClient(app)
+
+    def tearDown(self) -> None:
+        """Clear API dependency overrides and temp persistence."""
+
+        app.dependency_overrides.clear()
+        self.temp_dir.cleanup()
 
     def test_queries_endpoint_returns_stable_grounded_contract(self) -> None:
         """Ensure successful query responses expose the documented contract fields."""
@@ -75,8 +124,13 @@ class QueryApiTests(unittest.TestCase):
         )
         self.assertFalse(payload["citations"])
 
-    def test_queries_endpoint_routes_complex_questions_to_agentic(self) -> None:
-        """Ensure the API exposes the bounded agentic path for complex questions."""
+    def test_queries_endpoint_routes_complex_questions_to_agentic_when_flag_is_enabled(self) -> None:
+        """Ensure persisted flag state can enable the bounded agentic path."""
+
+        self.feature_flag_service.update_flag(
+            flag_key="bounded_agentic_runtime",
+            current_enabled=True,
+        )
 
         response = self.client.post(
             "/queries",
@@ -93,6 +147,56 @@ class QueryApiTests(unittest.TestCase):
         self.assertEqual(payload["route"], "agentic")
         self.assertIn("approved_tools", payload["trace_summary"])
         self.assertTrue(payload["citations"])
+
+    def test_feature_flag_endpoint_lists_owner_description_and_local_state(self) -> None:
+        """Ensure persisted feature flags are queryable for the operator dashboard."""
+
+        response = self.client.get("/feature-flags")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(set(payload), {"flags"})
+        self.assertEqual(payload["flags"][0]["owner"], "platform-runtime")
+        self.assertIn("description", payload["flags"][0])
+        self.assertIn("current_enabled", payload["flags"][0])
+
+    def test_feature_flag_update_changes_runtime_behavior(self) -> None:
+        """Ensure local POC flag edits persist and drive runtime behavior."""
+
+        update_response = self.client.patch(
+            "/feature-flags/bounded_agentic_runtime",
+            json={"current_enabled": True},
+        )
+        self.assertEqual(update_response.status_code, 200)
+        self.assertTrue(update_response.json()["current_enabled"])
+
+        query_response = self.client.post(
+            "/queries",
+            json={
+                "question": "Compare deterministic and agentic query routing approaches",
+                "mode": "auto",
+                "filters": {},
+                "top_k": 3,
+                "include_trace_summary": True,
+            },
+        )
+        self.assertEqual(query_response.status_code, 200)
+        self.assertEqual(query_response.json()["route"], "agentic")
+
+    def test_eval_run_endpoints_list_and_fetch_persisted_runs(self) -> None:
+        """Ensure eval runs can be recorded and queried through backend APIs."""
+
+        recorded_runs = self.eval_service.run_all_suites()
+        list_response = self.client.get("/evals/runs")
+        self.assertEqual(list_response.status_code, 200)
+        list_payload = list_response.json()
+        self.assertEqual(len(list_payload["runs"]), len(recorded_runs))
+
+        detail_response = self.client.get(f"/evals/runs/{recorded_runs[0].run_id}")
+        self.assertEqual(detail_response.status_code, 200)
+        detail_payload = detail_response.json()
+        self.assertEqual(detail_payload["run_id"], recorded_runs[0].run_id)
+        self.assertIn("scenario_outcomes", detail_payload)
+        self.assertIn("trace_context", detail_payload)
 
 
 if __name__ == "__main__":

@@ -362,6 +362,8 @@ class QueryService:
             bool: True when the service should retry with the agentic path.
         """
 
+        if not self.enable_bounded_agentic_runtime:
+            return False
         if not self.enable_auto_agentic_escalation:
             return False
         if mode != QueryMode.AUTO:

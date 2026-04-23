@@ -1,0 +1,31 @@
+{
+  "flags": [
+    {
+      "created_at": "2026-04-23T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
+      "description": "Allow low-confidence deterministic queries to retry on the bounded agentic path.",
+      "flag_key": "auto_agentic_escalation",
+      "owner": "platform-runtime",
+      "updated_at": "2026-04-23T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-23T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
+      "description": "Enable the bounded LangGraph agentic retrieval branch for complex questions.",
+      "flag_key": "bounded_agentic_runtime",
+      "owner": "platform-runtime",
+      "updated_at": "2026-04-23T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-23T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
+      "description": "Expose UI-safe evidence snippets in citation responses for operator drilldown.",
+      "flag_key": "extended_citation_metadata",
+      "owner": "operator-console",
+      "updated_at": "2026-04-23T00:00:00+00:00"
+    }
+  ]
+}

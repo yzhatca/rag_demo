@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from harness.contracts import get_contract_path, load_contract
 from harness.orchestrator import HarnessCoordinator
 from harness.workers.evaluator import EvaluatorWorker
 from harness.workers.generator import GeneratorWorker
@@ -190,6 +191,51 @@ class HarnessRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(len(final_state["review_history"]), 2)
         self.assertTrue((self.reports_dir / "S004-human-review.json").exists())
+
+    def test_quality_gate_refresh_writes_new_report_and_history(self) -> None:
+        """Ensure quality-gates-only mode refreshes persisted harness records."""
+
+        coordinator = self._coordinator(PassingQualityGateRunner())
+        contract = load_contract(self.repo_root, "S008")
+        coordinator.loop_state_store.save_story_state(
+            {
+                "story_id": "S008",
+                "contract_path": str(get_contract_path(self.repo_root, "S008")),
+                "contract": contract,
+                "status": "completed",
+                "current_step": "advance_story",
+                "round_number": 1,
+                "reports": {},
+                "planner_output": {"output": {"story_id": "S008"}},
+                "generator_output": {"output": {"story_id": "S008"}},
+                "quality_gate_output": {"passed": True, "gates": []},
+                "evaluator_output": {"output": {"verdict": "PASS"}},
+                "requires_evaluator": True,
+                "quality_gate_passed": True,
+                "evaluator_verdict": "PASS",
+                "human_review_required": False,
+                "human_review_status": "not_required",
+                "human_review_output": {},
+                "review_notes": "",
+                "review_history": [],
+                "history": [],
+            }
+        )
+        final_state = coordinator.refresh_quality_gates(
+            story_id="S008",
+            gate_names=["eval tests", "schema tests"],
+        )
+        self.assertEqual(final_state["status"], "completed")
+        self.assertTrue(final_state["quality_gate_passed"])
+        self.assertEqual(final_state["quality_gate_output"]["gate_scope"], "custom")
+        self.assertEqual(
+            final_state["quality_gate_output"]["requested_gates"],
+            ["eval tests", "schema tests"],
+        )
+        self.assertTrue((self.reports_dir / "S008-quality-gates.json").exists())
+        history_steps = [entry["step"] for entry in final_state["history"]]
+        self.assertIn("refresh_quality_gates_start", history_steps)
+        self.assertIn("refresh_quality_gates", history_steps)
 
 
 if __name__ == "__main__":

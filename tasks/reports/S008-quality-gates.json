@@ -1,0 +1,44 @@
+{
+  "gate_scope": "custom",
+  "gates": [
+    {
+      "command": [
+        "C:\\Python314\\python.exe",
+        "scripts/run_eval_suite.py"
+      ],
+      "exit_code": 0,
+      "gate": "eval tests",
+      "status": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "      \"status\": \"passed\",\n      \"suite_name\": \"answer-golden\",\n      \"summary\": \"Suite answer-golden completed with 2/2 passing scenarios.\"\n    },\n    {\n      \"metrics\": {\n        \"failed_count\": 0,\n        \"pass_rate\": 1.0,\n        \"passed_count\": 1,\n        \"scenario_count\": 1\n      },\n      \"run_id\": \"e2e-golden-20260423T185443147730Z\",\n      \"status\": \"passed\",\n      \"suite_name\": \"e2e-golden\",\n      \"summary\": \"Suite e2e-golden completed with 1/1 passing scenarios.\"\n    }\n  ],\n  \"status\": \"passed\",\n  \"suite_count\": 3\n}",
+      "summary": "Gate `eval tests` passed with exit code 0."
+    },
+    {
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_core_schema.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "gate": "schema tests",
+      "status": "passed",
+      "stderr_tail": "test_eval_and_flag_tables_capture_story_s008_fields (test_core_schema.CoreSchemaTests.test_eval_and_flag_tables_capture_story_s008_fields)\nEnsure eval runs and feature flags store the fields required by S008. ... ok\ntest_schema_contains_required_tables (test_core_schema.CoreSchemaTests.test_schema_contains_required_tables)\nEnsure the SQL starter includes every architecture table. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.018s\n\nOK",
+      "stdout_tail": "",
+      "summary": "Gate `schema tests` passed with exit code 0."
+    }
+  ],
+  "passed": true,
+  "requested_gates": [
+    "eval tests",
+    "schema tests"
+  ],
+  "started_at": "2026-04-23T18:54:43.528556+00:00",
+  "status": "passed",
+  "summary": "Completed 2 quality gates: 2 passed, 0 failed, 0 skipped."
+}

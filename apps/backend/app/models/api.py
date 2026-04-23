@@ -10,6 +10,9 @@ from pydantic import BaseModel, Field
 from apps.backend.app.models.domain import (
     ChunkEvidence,
     ErrorEnvelope,
+    EvalRunRecord,
+    EvalScenarioOutcome,
+    FeatureFlagRecord,
     QueryExecutionResult,
     QueryInput,
     QueryMode,
@@ -231,9 +234,189 @@ class DocumentChunkResponse(BaseModel):
 
 
 class EvalRunResponse(BaseModel):
-    """Eval run response."""
+    """Backward-compatible compact eval-run payload."""
 
     run_id: str
     suite: str
     status: str
     summary: str
+
+    @classmethod
+    def from_domain(cls, run: EvalRunRecord) -> "EvalRunResponse":
+        """Create a compact eval-run model from a domain record.
+
+        Args:
+            run: The persisted eval-run domain record.
+
+        Returns:
+            EvalRunResponse: The summary payload for legacy callers.
+        """
+
+        return cls(
+            run_id=run.run_id,
+            suite=run.suite_name,
+            status=run.status,
+            summary=run.summary,
+        )
+
+
+class EvalRunSummaryModel(BaseModel):
+    """Compact eval-run payload for dashboard lists."""
+
+    run_id: str
+    suite: str
+    status: str
+    summary: str
+
+    @classmethod
+    def from_domain(cls, run: EvalRunRecord) -> "EvalRunSummaryModel":
+        """Create an eval-run summary model from a domain record.
+
+        Args:
+            run: The persisted eval-run domain record.
+
+        Returns:
+            EvalRunSummaryModel: The summary payload for list responses.
+        """
+
+        return cls(
+            run_id=run.run_id,
+            suite=run.suite_name,
+            status=run.status,
+            summary=run.summary,
+        )
+
+
+class EvalScenarioOutcomeModel(BaseModel):
+    """Detailed scenario outcome for an eval run."""
+
+    scenario_id: str
+    suite: str
+    question: str
+    status: str
+    score: float
+    expected_route: QueryRoute
+    actual_route: QueryRoute
+    expected_citation_ids: list[str]
+    actual_citation_ids: list[str]
+    expected_error_codes: list[str]
+    actual_error_codes: list[str]
+    required_answer_phrases: list[str]
+    matched_answer_phrases: list[str]
+    trace_context: dict[str, Any]
+
+    @classmethod
+    def from_domain(cls, outcome: EvalScenarioOutcome) -> "EvalScenarioOutcomeModel":
+        """Create a scenario-outcome model from a domain record.
+
+        Args:
+            outcome: The persisted eval-scenario outcome.
+
+        Returns:
+            EvalScenarioOutcomeModel: The serialized scenario outcome.
+        """
+
+        return cls(
+            scenario_id=outcome.scenario_id,
+            suite=outcome.suite_name,
+            question=outcome.question,
+            status=outcome.status,
+            score=outcome.score,
+            expected_route=outcome.expected_route,
+            actual_route=outcome.actual_route,
+            expected_citation_ids=outcome.expected_citation_ids,
+            actual_citation_ids=outcome.actual_citation_ids,
+            expected_error_codes=outcome.expected_error_codes,
+            actual_error_codes=outcome.actual_error_codes,
+            required_answer_phrases=outcome.required_answer_phrases,
+            matched_answer_phrases=outcome.matched_answer_phrases,
+            trace_context=outcome.trace_context,
+        )
+
+
+class EvalRunDetailResponse(BaseModel):
+    """Full eval-run payload for the read-only dashboard detail view."""
+
+    run_id: str
+    suite: str
+    status: str
+    summary: str
+    metrics: dict[str, Any]
+    scenario_outcomes: list[EvalScenarioOutcomeModel]
+    trace_context: dict[str, Any]
+    created_at: datetime
+
+    @classmethod
+    def from_domain(cls, run: EvalRunRecord) -> "EvalRunDetailResponse":
+        """Create a detailed eval-run model from a domain record.
+
+        Args:
+            run: The persisted eval-run domain record.
+
+        Returns:
+            EvalRunDetailResponse: The detailed payload for run inspection.
+        """
+
+        return cls(
+            run_id=run.run_id,
+            suite=run.suite_name,
+            status=run.status,
+            summary=run.summary,
+            metrics=run.metrics,
+            scenario_outcomes=[
+                EvalScenarioOutcomeModel.from_domain(item) for item in run.scenario_outcomes
+            ],
+            trace_context=run.trace_context,
+            created_at=datetime.fromisoformat(run.created_at),
+        )
+
+
+class EvalRunListResponse(BaseModel):
+    """List of eval runs for the read-only dashboard."""
+
+    runs: list[EvalRunSummaryModel]
+
+
+class FeatureFlagResponse(BaseModel):
+    """Feature-flag payload for the operator dashboard."""
+
+    flag_key: str
+    owner: str
+    description: str
+    default_enabled: bool
+    current_enabled: bool
+    created_at: datetime
+    updated_at: datetime
+
+    @classmethod
+    def from_domain(cls, flag: FeatureFlagRecord) -> "FeatureFlagResponse":
+        """Create a feature-flag response from a domain record.
+
+        Args:
+            flag: The persisted feature-flag record.
+
+        Returns:
+            FeatureFlagResponse: The serialized feature-flag payload.
+        """
+
+        return cls(
+            flag_key=flag.flag_key,
+            owner=flag.owner,
+            description=flag.description,
+            default_enabled=flag.default_enabled,
+            current_enabled=flag.current_enabled,
+            created_at=datetime.fromisoformat(flag.created_at),
+            updated_at=datetime.fromisoformat(flag.updated_at),
+        )
+
+
+class FeatureFlagListResponse(BaseModel):
+    """List of persisted feature flags."""
+
+    flags: list[FeatureFlagResponse]
+
+
+class FeatureFlagUpdateRequest(BaseModel):
+    """Editable local POC flag state."""
+
+    current_enabled: bool

@@ -76,12 +76,16 @@ CREATE TABLE IF NOT EXISTS eval_runs (
     status TEXT NOT NULL,
     summary TEXT,
     metrics JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    scenario_outcomes JSONB NOT NULL DEFAULT '[]'::jsonb,
+    trace_context JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS feature_flags (
     flag_key TEXT PRIMARY KEY,
     default_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    current_enabled BOOLEAN NOT NULL DEFAULT FALSE,
     owner TEXT NOT NULL,
     description TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -97,6 +101,8 @@ CREATE INDEX IF NOT EXISTS idx_chunks_document_id
 CREATE INDEX IF NOT EXISTS idx_query_logs_route
     ON query_logs (route);
 
+CREATE INDEX IF NOT EXISTS idx_eval_runs_suite_name
+    ON eval_runs (suite_name);
+
 CREATE INDEX IF NOT EXISTS idx_chunk_embeddings_vector
     ON chunk_embeddings USING hnsw (embedding vector_cosine_ops);
-

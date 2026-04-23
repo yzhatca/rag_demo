@@ -32,6 +32,8 @@
 9. Run a story with configured workers:
    - `python scripts/run_configured_story.py --story-id S005 --force`
    - if you only want a readiness check, use `python scripts/run_configured_story.py --story-id S005 --preflight-only`
+   - if you only want to refresh persisted quality-gate results without rerunning planner or generator, use `python scripts/run_configured_story.py --story-id S008 --quality-gates-only`
+   - to refresh only specific gates and still persist a new harness record, use `python scripts/run_configured_story.py --story-id S008 --quality-gates-only --gate "eval tests" --gate "schema tests"`
    - live phase progress is printed to the console on `stderr` while the final JSON result is printed on `stdout`
 10. Run the repository quality gate:
    - `python scripts/quality_gate.py`

@@ -1,0 +1,66 @@
+{
+  "command": [
+    "python",
+    "scripts/codex_wsl_worker.py",
+    "--model",
+    "gpt-5.4",
+    "--reasoning-effort",
+    "xhigh",
+    "You are the planner worker for a harness-driven software project.\nRead AGENTS.md first, then read the required design inputs for this story before planning.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S008\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/agentic-path-and-eval-pipeline\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Eval runs can be recorded and queried\",\n    \"Feature flags are persisted with owner and description\",\n    \"Quality gates can consume eval outcomes\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"goal\": \"Add mechanical evaluation feedback and release controls for deterministic and agentic features.\",\n  \"in_scope\": [\n    \"Add retrieval evals\",\n    \"Add answer and end-to-end golden evals\",\n    \"Persist feature flag defaults and ownership\"\n  ],\n  \"merge_target\": \"phase/agentic-path-and-eval-pipeline\",\n  \"out_of_scope\": [\n    \"Production alerting integrations\",\n    \"Automatic merge to main\"\n  ],\n  \"phase_id\": \"PHASE-3\",\n  \"quality_gates\": [\n    \"eval tests\",\n    \"schema tests\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"story_id\": \"S008\",\n  \"title\": \"Implement eval pipeline and feature flag operations\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}"
+  ],
+  "description": "OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.",
+  "exit_code": 0,
+  "input_mode": "prompt-arg",
+  "mode": "command",
+  "output": {
+    "acceptance_criteria": [
+      "Eval runs can be recorded and queried through backend contracts that expose suite, status, metrics, scenario outcomes, and citation-safe trace context for the read-only eval dashboard.",
+      "Feature flags are persisted with owner and description, plus default and current local POC state, and runtime behavior is driven from those stored values.",
+      "Quality gates can consume eval outcomes by executing the eval suites, producing structured pass/fail results, and passing those results into evaluator review."
+    ],
+    "goal": "Add persisted mechanical evaluation feedback and release controls for deterministic and agentic features so eval artifacts are queryable, feature flags drive runtime behavior from stored state, and harness quality gates can fail on regressions.",
+    "phase_id": "PHASE-3",
+    "quality_gates": [
+      "eval tests",
+      "schema tests",
+      "evaluator review"
+    ],
+    "recommended_subtasks": [
+      {
+        "details": "Extend the SQL schema, domain models, and API contracts so eval runs store queryable suite metadata, status, metrics, scenario outcomes, and authorization-safe trace context, while feature flags store key, default state, owner, description, and current local POC state needed by the operator console.",
+        "id": "S008-ST1",
+        "title": "Define persisted eval and feature-flag contracts"
+      },
+      {
+        "details": "Add retrieval evals, grounded-answer golden evals, and end-to-end golden evals that exercise both deterministic and bounded agentic paths with reproducible fixtures, explicit run IDs, and per-scenario results. Ensure deny-by-default authorization behavior is covered so unauthorized evidence never appears in stored outputs, answers, citations, or traces.",
+        "id": "S008-ST2",
+        "title": "Implement deterministic and agentic eval suites"
+      },
+      {
+        "details": "Replace the starter eval route with backend endpoints that list and fetch eval runs for the read-only eval dashboard, and add feature-flag list and update endpoints for local POC editing. Responses should provide run summaries, failure details, traceable evidence context, and current flag state while remaining API-only for the UI surface.",
+        "id": "S008-ST3",
+        "title": "Expose operator-console eval and flag APIs"
+      },
+      {
+        "details": "Introduce a feature-flag service or repository that loads stored defaults and local overrides into runtime dependencies, then use it to control bounded agentic routing, auto escalation, extended citation metadata, and any new eval-related surface area. Keep new behavior conservative by default and aligned with the documented local-only release model.",
+        "id": "S008-ST4",
+        "title": "Drive runtime release controls from persisted flags"
+      },
+      {
+        "details": "Replace the current placeholder `eval tests` gate with executable suite commands, add explicit `schema tests` coverage for eval and feature-flag persistence, and emit structured pass/fail summaries that the evaluator worker can consume. Add regression tests for API contracts, schema expectations, stored flag behavior, and gate-output formatting.",
+        "id": "S008-ST5",
+        "title": "Wire eval outcomes into harness quality gates"
+      }
+    ],
+    "requires_evaluator": true,
+    "story_id": "S008",
+    "title": "Implement eval pipeline and feature flag operations"
+  },
+  "output_mode": "json",
+  "status": "completed",
+  "stderr_tail": "",
+  "stdout_tail": "      \"details\": \"Introduce a feature-flag service or repository that loads stored defaults and local overrides into runtime dependencies, then use it to control bounded agentic routing, auto escalation, extended citation metadata, and any new eval-related surface area. Keep new behavior conservative by default and aligned with the documented local-only release model.\"\n    },\n    {\n      \"id\": \"S008-ST5\",\n      \"title\": \"Wire eval outcomes into harness quality gates\",\n      \"details\": \"Replace the current placeholder `eval tests` gate with executable suite commands, add explicit `schema tests` coverage for eval and feature-flag persistence, and emit structured pass/fail summaries that the evaluator worker can consume. Add regression tests for API contracts, schema expectations, stored flag behavior, and gate-output formatting.\"\n    }\n  ],\n  \"acceptance_criteria\": [\n    \"Eval runs can be recorded and queried through backend contracts that expose suite, status, metrics, scenario outcomes, and citation-safe trace context for the read-only eval dashboard.\",\n    \"Feature flags are persisted with owner and description, plus default and current local POC state, and runtime behavior is driven from those stored values.\",\n    \"Quality gates can consume eval outcomes by executing the eval suites, producing structured pass/fail results, and passing those results into evaluator review.\"\n  ],\n  \"quality_gates\": [\n    \"eval tests\",\n    \"schema tests\",\n    \"evaluator review\"\n  ],\n  \"requires_evaluator\": true\n}",
+  "summary": "Worker `codex-planner` finished with exit code 0.",
+  "timestamp": "2026-04-23T15:11:29.712909+00:00",
+  "worker": "codex-planner"
+}

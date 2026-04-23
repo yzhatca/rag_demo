@@ -108,6 +108,18 @@ class QualityGateRunner:
         gate_name = gate_name.lower()
         if gate_name in {"schema validation", "python compile", "python quality gate"}:
             return [sys.executable, "scripts/quality_gate.py"]
+        if gate_name == "schema tests":
+            return [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_core_schema.py",
+                "-v",
+            ]
         if gate_name == "repository structure tests":
             return [
                 sys.executable,
@@ -171,7 +183,7 @@ class QualityGateRunner:
         if gate_name == "evaluator review":
             return "Evaluator review runs as a dedicated harness worker step."
         if gate_name == "eval tests":
-            return "Eval tests are planned but not implemented yet."
+            return [sys.executable, "scripts/run_eval_suite.py"]
         if gate_name == "type checks":
             return self._type_check_command()
         return None

@@ -75,7 +75,24 @@ def main() -> int:
         action="store_true",
         help="Force a rerun even when loop-state already contains a previous result.",
     )
+    parser.add_argument(
+        "--quality-gates-only",
+        action="store_true",
+        help="Refresh quality gates and persist a new harness record without rerunning planner or generator.",
+    )
+    parser.add_argument(
+        "--gate",
+        action="append",
+        dest="gate_names",
+        help="Optional repeatable quality gate name. Only valid with --quality-gates-only.",
+    )
     args = parser.parse_args()
+    if args.gate_names and not args.quality_gates_only:
+        parser.error("--gate can only be used with --quality-gates-only.")
+    if args.quality_gates_only and args.review_decision is not None:
+        parser.error("--review-decision cannot be used with --quality-gates-only.")
+    if args.quality_gates_only and args.force:
+        parser.error("--force cannot be used with --quality-gates-only.")
     repo_root = REPO_ROOT
     load_local_env(repo_root)
     coordinator = HarnessCoordinator(
@@ -101,13 +118,19 @@ def main() -> int:
         quality_gate_runner=QualityGateRunner(repo_root=repo_root),
         progress_stream=sys.stderr,
     )
-    final_state = coordinator.run_story(
-        story_id=args.story_id,
-        review_decision=args.review_decision,
-        review_notes=args.review_notes,
-        max_rounds=args.max_rounds,
-        force_rerun=args.force,
-    )
+    if args.quality_gates_only:
+        final_state = coordinator.refresh_quality_gates(
+            story_id=args.story_id,
+            gate_names=args.gate_names,
+        )
+    else:
+        final_state = coordinator.run_story(
+            story_id=args.story_id,
+            review_decision=args.review_decision,
+            review_notes=args.review_notes,
+            max_rounds=args.max_rounds,
+            force_rerun=args.force,
+        )
     print(json.dumps(final_state, indent=2, sort_keys=True))
     return 0
 

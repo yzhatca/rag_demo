@@ -37,6 +37,31 @@ class QualityGateRunnerTests(unittest.TestCase):
             ],
         )
 
+    def test_eval_tests_gate_executes_the_local_eval_runner(self) -> None:
+        """Ensure the eval gate runs executable golden suites instead of a placeholder."""
+
+        command = self.runner._command_for_gate("eval tests")
+        self.assertEqual(command, [sys.executable, "scripts/run_eval_suite.py"])
+
+    def test_schema_tests_gate_executes_schema_regression_tests(self) -> None:
+        """Ensure the schema gate runs the dedicated schema regression suite."""
+
+        command = self.runner._command_for_gate("schema tests")
+        self.assertEqual(
+            command,
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_core_schema.py",
+                "-v",
+            ],
+        )
+
     def test_evaluator_review_gate_explains_separate_worker_step(self) -> None:
         """Ensure evaluator review is documented as an orchestrator-owned step."""
 

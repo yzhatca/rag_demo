@@ -140,3 +140,74 @@ class AgenticRetrievalResult:
     outcome: str
     trace_summary: str
     tool_calls: list[AgenticToolCall] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class FeatureFlagRecord:
+    """Persisted feature-flag configuration for the local POC."""
+
+    flag_key: str
+    owner: str
+    description: str
+    default_enabled: bool
+    current_enabled: bool
+    created_at: str
+    updated_at: str
+
+    def effective_enabled(self) -> bool:
+        """Return the runtime-enabled state for the flag.
+
+        Returns:
+            bool: The local POC state that should drive runtime behavior.
+        """
+
+        return self.current_enabled
+
+
+@dataclass(slots=True)
+class EvalScenarioDefinition:
+    """A deterministic evaluation scenario used by a named eval suite."""
+
+    scenario_id: str
+    suite_name: str
+    question: str
+    mode: QueryMode
+    filters: dict[str, Any]
+    expected_route: QueryRoute
+    expected_citation_ids: list[str] = field(default_factory=list)
+    required_answer_phrases: list[str] = field(default_factory=list)
+    expected_error_codes: list[str] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class EvalScenarioOutcome:
+    """Recorded result for a single evaluation scenario."""
+
+    scenario_id: str
+    suite_name: str
+    question: str
+    status: str
+    score: float
+    expected_route: QueryRoute
+    actual_route: QueryRoute
+    expected_citation_ids: list[str]
+    actual_citation_ids: list[str]
+    expected_error_codes: list[str]
+    actual_error_codes: list[str]
+    required_answer_phrases: list[str]
+    matched_answer_phrases: list[str]
+    trace_context: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(slots=True)
+class EvalRunRecord:
+    """Persisted summary of an eval-suite execution."""
+
+    run_id: str
+    suite_name: str
+    status: str
+    summary: str
+    metrics: dict[str, Any]
+    scenario_outcomes: list[EvalScenarioOutcome]
+    trace_context: dict[str, Any]
+    created_at: str

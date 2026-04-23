@@ -1,0 +1,648 @@
+{
+  "runs": [
+    {
+      "created_at": "2026-04-23T18:54:43.112170+00:00",
+      "metrics": {
+        "failed_count": 0,
+        "pass_rate": 1.0,
+        "passed_count": 2,
+        "scenario_count": 2
+      },
+      "run_id": "answer-golden-20260423T185443112146Z",
+      "scenario_outcomes": [
+        {
+          "actual_citation_ids": [
+            "doc-001/chunk-001"
+          ],
+          "actual_error_codes": [],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [],
+          "expected_error_codes": [],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [
+            "PDF, DOCX, XLSX, Markdown, and TXT"
+          ],
+          "question": "What document formats are supported?",
+          "required_answer_phrases": [
+            "PDF, DOCX, XLSX, Markdown, and TXT"
+          ],
+          "scenario_id": "answer-grounded-formats",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "answer-golden",
+          "trace_context": {
+            "citation_ids": [
+              "doc-001/chunk-001"
+            ],
+            "error_codes": [],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=what document formats are supported?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer used 1 authorized citations; dropped_unauthorized=0; dropped_unverifiable=0; top_citation=doc-001/chunk-001."
+          }
+        },
+        {
+          "actual_citation_ids": [],
+          "actual_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [],
+          "expected_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [
+            "Insufficient authorized evidence"
+          ],
+          "question": "Which moon of Saturn approves procurement forms?",
+          "required_answer_phrases": [
+            "Insufficient authorized evidence"
+          ],
+          "scenario_id": "answer-grounded-refusal",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "answer-golden",
+          "trace_context": {
+            "citation_ids": [],
+            "error_codes": [
+              "retrieval.no_evidence"
+            ],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=which moon of saturn approves procurement forms?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer returned a refusal because retrieval produced no evidence."
+          }
+        }
+      ],
+      "status": "passed",
+      "suite_name": "answer-golden",
+      "summary": "Suite answer-golden completed with 2/2 passing scenarios.",
+      "trace_context": {
+        "citation_ids": [
+          "doc-001/chunk-001"
+        ],
+        "failing_scenarios": [],
+        "suite_name": "answer-golden"
+      }
+    },
+    {
+      "created_at": "2026-04-23T18:54:43.086571+00:00",
+      "metrics": {
+        "failed_count": 0,
+        "pass_rate": 1.0,
+        "passed_count": 2,
+        "scenario_count": 2
+      },
+      "run_id": "retrieval-golden-20260423T185443086533Z",
+      "scenario_outcomes": [
+        {
+          "actual_citation_ids": [
+            "doc-001/chunk-001"
+          ],
+          "actual_error_codes": [],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [
+            "doc-001/chunk-001"
+          ],
+          "expected_error_codes": [],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [],
+          "question": "What document formats are supported?",
+          "required_answer_phrases": [],
+          "scenario_id": "retrieval-supported-formats",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "retrieval-golden",
+          "trace_context": {
+            "citation_ids": [
+              "doc-001/chunk-001"
+            ],
+            "error_codes": [],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=what document formats are supported?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer used 1 authorized citations; dropped_unauthorized=0; dropped_unverifiable=0; top_citation=doc-001/chunk-001."
+          }
+        },
+        {
+          "actual_citation_ids": [],
+          "actual_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [],
+          "expected_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [],
+          "question": "Who approves procurement forms?",
+          "required_answer_phrases": [],
+          "scenario_id": "retrieval-authorization-deny",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "retrieval-golden",
+          "trace_context": {
+            "citation_ids": [],
+            "error_codes": [
+              "retrieval.no_evidence"
+            ],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=who approves procurement forms?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer returned a refusal because retrieval produced no evidence."
+          }
+        }
+      ],
+      "status": "passed",
+      "suite_name": "retrieval-golden",
+      "summary": "Suite retrieval-golden completed with 2/2 passing scenarios.",
+      "trace_context": {
+        "citation_ids": [
+          "doc-001/chunk-001"
+        ],
+        "failing_scenarios": [],
+        "suite_name": "retrieval-golden"
+      }
+    },
+    {
+      "created_at": "2026-04-23T15:23:38.467513+00:00",
+      "metrics": {
+        "failed_count": 0,
+        "pass_rate": 1.0,
+        "passed_count": 1,
+        "scenario_count": 1
+      },
+      "run_id": "e2e-golden-20260423T152338467493Z",
+      "scenario_outcomes": [
+        {
+          "actual_citation_ids": [
+            "doc-002/chunk-002",
+            "doc-005/chunk-005"
+          ],
+          "actual_error_codes": [],
+          "actual_route": "agentic",
+          "expected_citation_ids": [
+            "doc-002/chunk-002"
+          ],
+          "expected_error_codes": [],
+          "expected_route": "agentic",
+          "matched_answer_phrases": [
+            "bounded agentic path"
+          ],
+          "question": "Compare deterministic and agentic query routing approaches",
+          "required_answer_phrases": [
+            "bounded agentic path"
+          ],
+          "scenario_id": "e2e-agentic-comparison",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "e2e-golden",
+          "trace_context": {
+            "citation_ids": [
+              "doc-002/chunk-002",
+              "doc-005/chunk-005"
+            ],
+            "error_codes": [],
+            "route": "agentic",
+            "trace_summary": "route=agentic; reason=Rule-based routing detected a comparison, synthesis, or multi-hop request.; router_confidence=0.85; retrieval_query=compare deterministic and agentic query routing approaches; filters={}; access_tenant=tenant:local-poc; agentic_path subquestions=['compare deterministic', 'agentic query routing approaches']; steps_taken=2/4; step_limit_reached=False; outcome=grounded_evidence_found; evidence_count=2; approved_tools=['search_documents', 'filter_by_metadata', 'fetch_chunk', 'fetch_document_context', 'assemble_citations']; agentic grounded answer used 2 authorized citations; dropped_unauthorized=0; dropped_unverifiable=0; top_citation=doc-002/chunk-002."
+          }
+        }
+      ],
+      "status": "passed",
+      "suite_name": "e2e-golden",
+      "summary": "Suite e2e-golden completed with 1/1 passing scenarios.",
+      "trace_context": {
+        "citation_ids": [
+          "doc-002/chunk-002",
+          "doc-005/chunk-005"
+        ],
+        "failing_scenarios": [],
+        "suite_name": "e2e-golden"
+      }
+    },
+    {
+      "created_at": "2026-04-23T15:23:38.392136+00:00",
+      "metrics": {
+        "failed_count": 0,
+        "pass_rate": 1.0,
+        "passed_count": 2,
+        "scenario_count": 2
+      },
+      "run_id": "answer-golden-20260423T152338392101Z",
+      "scenario_outcomes": [
+        {
+          "actual_citation_ids": [
+            "doc-001/chunk-001"
+          ],
+          "actual_error_codes": [],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [],
+          "expected_error_codes": [],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [
+            "PDF, DOCX, XLSX, Markdown, and TXT"
+          ],
+          "question": "What document formats are supported?",
+          "required_answer_phrases": [
+            "PDF, DOCX, XLSX, Markdown, and TXT"
+          ],
+          "scenario_id": "answer-grounded-formats",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "answer-golden",
+          "trace_context": {
+            "citation_ids": [
+              "doc-001/chunk-001"
+            ],
+            "error_codes": [],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=what document formats are supported?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer used 1 authorized citations; dropped_unauthorized=0; dropped_unverifiable=0; top_citation=doc-001/chunk-001."
+          }
+        },
+        {
+          "actual_citation_ids": [],
+          "actual_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [],
+          "expected_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [
+            "Insufficient authorized evidence"
+          ],
+          "question": "Which moon of Saturn approves procurement forms?",
+          "required_answer_phrases": [
+            "Insufficient authorized evidence"
+          ],
+          "scenario_id": "answer-grounded-refusal",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "answer-golden",
+          "trace_context": {
+            "citation_ids": [],
+            "error_codes": [
+              "retrieval.no_evidence"
+            ],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=which moon of saturn approves procurement forms?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer returned a refusal because retrieval produced no evidence."
+          }
+        }
+      ],
+      "status": "passed",
+      "suite_name": "answer-golden",
+      "summary": "Suite answer-golden completed with 2/2 passing scenarios.",
+      "trace_context": {
+        "citation_ids": [
+          "doc-001/chunk-001"
+        ],
+        "failing_scenarios": [],
+        "suite_name": "answer-golden"
+      }
+    },
+    {
+      "created_at": "2026-04-23T15:23:38.335541+00:00",
+      "metrics": {
+        "failed_count": 0,
+        "pass_rate": 1.0,
+        "passed_count": 2,
+        "scenario_count": 2
+      },
+      "run_id": "retrieval-golden-20260423T152338335511Z",
+      "scenario_outcomes": [
+        {
+          "actual_citation_ids": [
+            "doc-001/chunk-001"
+          ],
+          "actual_error_codes": [],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [
+            "doc-001/chunk-001"
+          ],
+          "expected_error_codes": [],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [],
+          "question": "What document formats are supported?",
+          "required_answer_phrases": [],
+          "scenario_id": "retrieval-supported-formats",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "retrieval-golden",
+          "trace_context": {
+            "citation_ids": [
+              "doc-001/chunk-001"
+            ],
+            "error_codes": [],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=what document formats are supported?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer used 1 authorized citations; dropped_unauthorized=0; dropped_unverifiable=0; top_citation=doc-001/chunk-001."
+          }
+        },
+        {
+          "actual_citation_ids": [],
+          "actual_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [],
+          "expected_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [],
+          "question": "Who approves procurement forms?",
+          "required_answer_phrases": [],
+          "scenario_id": "retrieval-authorization-deny",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "retrieval-golden",
+          "trace_context": {
+            "citation_ids": [],
+            "error_codes": [
+              "retrieval.no_evidence"
+            ],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=who approves procurement forms?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer returned a refusal because retrieval produced no evidence."
+          }
+        }
+      ],
+      "status": "passed",
+      "suite_name": "retrieval-golden",
+      "summary": "Suite retrieval-golden completed with 2/2 passing scenarios.",
+      "trace_context": {
+        "citation_ids": [
+          "doc-001/chunk-001"
+        ],
+        "failing_scenarios": [],
+        "suite_name": "retrieval-golden"
+      }
+    },
+    {
+      "created_at": "2026-04-23T15:23:01.405497+00:00",
+      "metrics": {
+        "failed_count": 1,
+        "pass_rate": 0.0,
+        "passed_count": 0,
+        "scenario_count": 1
+      },
+      "run_id": "e2e-golden-20260423T152301405477Z",
+      "scenario_outcomes": [
+        {
+          "actual_citation_ids": [
+            "doc-002/chunk-002",
+            "doc-005/chunk-005"
+          ],
+          "actual_error_codes": [],
+          "actual_route": "agentic",
+          "expected_citation_ids": [
+            "doc-002/chunk-003"
+          ],
+          "expected_error_codes": [],
+          "expected_route": "agentic",
+          "matched_answer_phrases": [
+            "bounded agentic path"
+          ],
+          "question": "Compare deterministic and agentic query routing approaches",
+          "required_answer_phrases": [
+            "bounded agentic path"
+          ],
+          "scenario_id": "e2e-agentic-comparison",
+          "score": 0.75,
+          "status": "failed",
+          "suite_name": "e2e-golden",
+          "trace_context": {
+            "citation_ids": [
+              "doc-002/chunk-002",
+              "doc-005/chunk-005"
+            ],
+            "error_codes": [],
+            "route": "agentic",
+            "trace_summary": "route=agentic; reason=Rule-based routing detected a comparison, synthesis, or multi-hop request.; router_confidence=0.85; retrieval_query=compare deterministic and agentic query routing approaches; filters={}; access_tenant=tenant:local-poc; agentic_path subquestions=['compare deterministic', 'agentic query routing approaches']; steps_taken=2/4; step_limit_reached=False; outcome=grounded_evidence_found; evidence_count=2; approved_tools=['search_documents', 'filter_by_metadata', 'fetch_chunk', 'fetch_document_context', 'assemble_citations']; agentic grounded answer used 2 authorized citations; dropped_unauthorized=0; dropped_unverifiable=0; top_citation=doc-002/chunk-002."
+          }
+        }
+      ],
+      "status": "failed",
+      "suite_name": "e2e-golden",
+      "summary": "Suite e2e-golden completed with 0/1 passing scenarios.",
+      "trace_context": {
+        "citation_ids": [
+          "doc-002/chunk-002",
+          "doc-005/chunk-005"
+        ],
+        "failing_scenarios": [
+          "e2e-agentic-comparison"
+        ],
+        "suite_name": "e2e-golden"
+      }
+    },
+    {
+      "created_at": "2026-04-23T15:23:01.338229+00:00",
+      "metrics": {
+        "failed_count": 0,
+        "pass_rate": 1.0,
+        "passed_count": 2,
+        "scenario_count": 2
+      },
+      "run_id": "answer-golden-20260423T152301338202Z",
+      "scenario_outcomes": [
+        {
+          "actual_citation_ids": [
+            "doc-001/chunk-001"
+          ],
+          "actual_error_codes": [],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [],
+          "expected_error_codes": [],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [
+            "PDF, DOCX, XLSX, Markdown, and TXT"
+          ],
+          "question": "What document formats are supported?",
+          "required_answer_phrases": [
+            "PDF, DOCX, XLSX, Markdown, and TXT"
+          ],
+          "scenario_id": "answer-grounded-formats",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "answer-golden",
+          "trace_context": {
+            "citation_ids": [
+              "doc-001/chunk-001"
+            ],
+            "error_codes": [],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=what document formats are supported?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer used 1 authorized citations; dropped_unauthorized=0; dropped_unverifiable=0; top_citation=doc-001/chunk-001."
+          }
+        },
+        {
+          "actual_citation_ids": [],
+          "actual_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [],
+          "expected_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [
+            "Insufficient authorized evidence"
+          ],
+          "question": "Which moon of Saturn approves procurement forms?",
+          "required_answer_phrases": [
+            "Insufficient authorized evidence"
+          ],
+          "scenario_id": "answer-grounded-refusal",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "answer-golden",
+          "trace_context": {
+            "citation_ids": [],
+            "error_codes": [
+              "retrieval.no_evidence"
+            ],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=which moon of saturn approves procurement forms?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer returned a refusal because retrieval produced no evidence."
+          }
+        }
+      ],
+      "status": "passed",
+      "suite_name": "answer-golden",
+      "summary": "Suite answer-golden completed with 2/2 passing scenarios.",
+      "trace_context": {
+        "citation_ids": [
+          "doc-001/chunk-001"
+        ],
+        "failing_scenarios": [],
+        "suite_name": "answer-golden"
+      }
+    },
+    {
+      "created_at": "2026-04-23T15:23:01.305262+00:00",
+      "metrics": {
+        "failed_count": 0,
+        "pass_rate": 1.0,
+        "passed_count": 2,
+        "scenario_count": 2
+      },
+      "run_id": "retrieval-golden-20260423T152301305157Z",
+      "scenario_outcomes": [
+        {
+          "actual_citation_ids": [
+            "doc-001/chunk-001"
+          ],
+          "actual_error_codes": [],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [
+            "doc-001/chunk-001"
+          ],
+          "expected_error_codes": [],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [],
+          "question": "What document formats are supported?",
+          "required_answer_phrases": [],
+          "scenario_id": "retrieval-supported-formats",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "retrieval-golden",
+          "trace_context": {
+            "citation_ids": [
+              "doc-001/chunk-001"
+            ],
+            "error_codes": [],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=what document formats are supported?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer used 1 authorized citations; dropped_unauthorized=0; dropped_unverifiable=0; top_citation=doc-001/chunk-001."
+          }
+        },
+        {
+          "actual_citation_ids": [],
+          "actual_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "actual_route": "deterministic",
+          "expected_citation_ids": [],
+          "expected_error_codes": [
+            "retrieval.no_evidence"
+          ],
+          "expected_route": "deterministic",
+          "matched_answer_phrases": [],
+          "question": "Who approves procurement forms?",
+          "required_answer_phrases": [],
+          "scenario_id": "retrieval-authorization-deny",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "retrieval-golden",
+          "trace_context": {
+            "citation_ids": [],
+            "error_codes": [
+              "retrieval.no_evidence"
+            ],
+            "route": "deterministic",
+            "trace_summary": "route=deterministic; reason=The caller explicitly requested deterministic mode.; router_confidence=1.00; retrieval_query=who approves procurement forms?; filters={}; access_tenant=tenant:local-poc; deterministic grounded answer returned a refusal because retrieval produced no evidence."
+          }
+        }
+      ],
+      "status": "passed",
+      "suite_name": "retrieval-golden",
+      "summary": "Suite retrieval-golden completed with 2/2 passing scenarios.",
+      "trace_context": {
+        "citation_ids": [
+          "doc-001/chunk-001"
+        ],
+        "failing_scenarios": [],
+        "suite_name": "retrieval-golden"
+      }
+    },
+    {
+      "created_at": "2026-04-23T18:54:43.147743+00:00",
+      "metrics": {
+        "failed_count": 0,
+        "pass_rate": 1.0,
+        "passed_count": 1,
+        "scenario_count": 1
+      },
+      "run_id": "e2e-golden-20260423T185443147730Z",
+      "scenario_outcomes": [
+        {
+          "actual_citation_ids": [
+            "doc-002/chunk-002",
+            "doc-005/chunk-005"
+          ],
+          "actual_error_codes": [],
+          "actual_route": "agentic",
+          "expected_citation_ids": [
+            "doc-002/chunk-002"
+          ],
+          "expected_error_codes": [],
+          "expected_route": "agentic",
+          "matched_answer_phrases": [
+            "bounded agentic path"
+          ],
+          "question": "Compare deterministic and agentic query routing approaches",
+          "required_answer_phrases": [
+            "bounded agentic path"
+          ],
+          "scenario_id": "e2e-agentic-comparison",
+          "score": 1.0,
+          "status": "passed",
+          "suite_name": "e2e-golden",
+          "trace_context": {
+            "citation_ids": [
+              "doc-002/chunk-002",
+              "doc-005/chunk-005"
+            ],
+            "error_codes": [],
+            "route": "agentic",
+            "trace_summary": "route=agentic; reason=Rule-based routing detected a comparison, synthesis, or multi-hop request.; router_confidence=0.85; retrieval_query=compare deterministic and agentic query routing approaches; filters={}; access_tenant=tenant:local-poc; agentic_path subquestions=['compare deterministic', 'agentic query routing approaches']; steps_taken=2/4; step_limit_reached=False; outcome=grounded_evidence_found; evidence_count=2; approved_tools=['search_documents', 'filter_by_metadata', 'fetch_chunk', 'fetch_document_context', 'assemble_citations']; agentic grounded answer used 2 authorized citations; dropped_unauthorized=0; dropped_unverifiable=0; top_citation=doc-002/chunk-002."
+          }
+        }
+      ],
+      "status": "passed",
+      "suite_name": "e2e-golden",
+      "summary": "Suite e2e-golden completed with 1/1 passing scenarios.",
+      "trace_context": {
+        "citation_ids": [
+          "doc-002/chunk-002",
+          "doc-005/chunk-005"
+        ],
+        "failing_scenarios": [],
+        "suite_name": "e2e-golden"
+      }
+    }
+  ]
+}
