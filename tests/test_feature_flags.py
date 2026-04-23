@@ -1,0 +1,68 @@
+"""Tests for persisted feature-flag operations."""
+
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from apps.backend.app.api.dependencies import build_query_service
+from apps.backend.app.models.domain import QueryInput, QueryRoute
+from apps.backend.app.services.feature_flags import FeatureFlagService
+
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+FEATURE_FLAG_SEED_PATH = (
+    REPO_ROOT / "apps" / "backend" / "app" / "evals" / "data" / "feature_flags.json"
+)
+
+
+class FeatureFlagServiceTests(unittest.TestCase):
+    """Validate file-backed feature-flag persistence and runtime usage."""
+
+    def setUp(self) -> None:
+        """Create a temp feature-flag store for each test."""
+
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.storage_path = Path(self.temp_dir.name) / "feature_flags.json"
+        self.storage_path.write_text(FEATURE_FLAG_SEED_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+        self.service = FeatureFlagService(storage_path=self.storage_path)
+
+    def tearDown(self) -> None:
+        """Remove the temp feature-flag store."""
+
+        self.temp_dir.cleanup()
+
+    def test_update_persists_owner_description_and_current_state(self) -> None:
+        """Ensure local POC flag edits preserve metadata and persist current state."""
+
+        updated_flag = self.service.update_flag(
+            flag_key="bounded_agentic_runtime",
+            current_enabled=True,
+        )
+        reloaded_service = FeatureFlagService(storage_path=self.storage_path)
+        reloaded_flag = reloaded_service.get_flag("bounded_agentic_runtime")
+        self.assertEqual(updated_flag.owner, "platform-runtime")
+        self.assertIn("bounded LangGraph agentic retrieval branch", updated_flag.description)
+        self.assertTrue(reloaded_flag.current_enabled)
+        self.assertFalse(reloaded_flag.default_enabled)
+
+    def test_build_query_service_reads_persisted_flag_state(self) -> None:
+        """Ensure runtime behavior is driven from stored flag values."""
+
+        disabled_service = build_query_service(feature_flag_service=self.service)
+        disabled_result = disabled_service.run_query(
+            QueryInput(question="Compare deterministic and agentic query routing approaches")
+        )
+        self.assertEqual(disabled_result.route, QueryRoute.DETERMINISTIC)
+
+        self.service.update_flag(flag_key="bounded_agentic_runtime", current_enabled=True)
+        enabled_service = build_query_service(feature_flag_service=self.service)
+        enabled_result = enabled_service.run_query(
+            QueryInput(question="Compare deterministic and agentic query routing approaches")
+        )
+        self.assertEqual(enabled_result.route, QueryRoute.AGENTIC)
+
+
+if __name__ == "__main__":
+    unittest.main()

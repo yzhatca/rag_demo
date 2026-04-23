@@ -484,35 +484,108 @@ class HarnessCoordinator:
             self.emit_progress(story_id, "Force rerun requested; clearing any persisted story state.")
         self.emit_progress(story_id, "Starting harness execution.")
         graph = build_harness_graph(coordinator=self)
-        initial_state: HarnessState = {
-            "story_id": story_id,
-            "contract_path": persisted_state.get("contract_path", ""),
-            "contract": persisted_state.get("contract", {}),
-            "status": persisted_state.get("status", "pending"),
-            "current_step": persisted_state.get("current_step", "initialize"),
-            "round_number": persisted_state.get("round_number", 1),
-            "max_rounds": max_rounds,
-            "review_decision": review_decision,
-            "reports": persisted_state.get("reports", {}),
-            "planner_output": persisted_state.get("planner_output", {}),
-            "generator_output": persisted_state.get("generator_output", {}),
-            "quality_gate_output": persisted_state.get("quality_gate_output", {}),
-            "evaluator_output": persisted_state.get("evaluator_output", {}),
-            "requires_evaluator": persisted_state.get("requires_evaluator", False),
-            "quality_gate_passed": persisted_state.get("quality_gate_passed", False),
-            "evaluator_verdict": persisted_state.get("evaluator_verdict", "NOT_RUN"),
-            "human_review_required": persisted_state.get("human_review_required", False),
-            "human_review_status": persisted_state.get("human_review_status", "not_required"),
-            "human_review_output": persisted_state.get("human_review_output", {}),
-            "review_notes": review_notes if review_notes is not None else persisted_state.get("review_notes", ""),
-            "review_history": persisted_state.get("review_history", []),
-            "history": persisted_state.get("history", []),
-        }
+        initial_state = self._story_state_from_persisted(
+            story_id=story_id,
+            persisted_state=persisted_state,
+            max_rounds=max_rounds,
+            review_decision=review_decision,
+            review_notes=review_notes,
+        )
         graph.invoke(initial_state)
         final_state = self.loop_state_store.get_story_state(story_id=story_id) or {}
         self.emit_progress(
             story_id,
             f"Harness execution finished with status `{final_state.get('status', 'unknown')}`.",
+        )
+        return final_state
+
+    def refresh_quality_gates(
+        self,
+        story_id: str,
+        gate_names: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Rerun quality gates without invoking planner or generator workers.
+
+        Args:
+            story_id: Story identifier such as ``S008``.
+            gate_names: Optional explicit gate subset. When omitted, the contract gates run.
+
+        Returns:
+            dict[str, Any]: Final persisted story state after the quality-gate refresh.
+        """
+
+        persisted_state = self.loop_state_store.get_story_state(story_id=story_id) or {}
+        contract = persisted_state.get("contract") or load_contract(self.repo_root, story_id)
+        selected_gates = list(gate_names) if gate_names else list(contract.get("quality_gates", []))
+        if not selected_gates:
+            raise ValueError(f"Story `{story_id}` does not define any quality gates to refresh.")
+        story_state = self._story_state_from_persisted(
+            story_id=story_id,
+            persisted_state=persisted_state,
+            max_rounds=int(persisted_state.get("max_rounds", 2) or 2),
+            review_decision=None,
+            review_notes=None,
+            contract=contract,
+        )
+        self.emit_progress(
+            story_id,
+            "Refreshing quality gates without rerunning planner, generator, or evaluator.",
+        )
+        start_partial: HarnessState = {
+            "contract_path": str(get_contract_path(self.repo_root, story_id)),
+            "contract": contract,
+            "requires_evaluator": contract.get("requires_evaluator", False),
+            "current_step": "refresh_quality_gates",
+            "status": "running",
+        }
+        self.persist_partial(
+            state=story_state,
+            partial=start_partial,
+            step_name="refresh_quality_gates_start",
+        )
+        quality_gate_output = self.quality_gate_runner.run_gates(selected_gates)
+        quality_gate_output["gate_scope"] = "custom" if gate_names else "contract"
+        if gate_names:
+            quality_gate_output["requested_gates"] = selected_gates
+        report_path = self.write_report(
+            story_id=story_id,
+            report_name="quality-gates",
+            payload=quality_gate_output,
+        )
+        latest_state = self.loop_state_store.get_story_state(story_id=story_id) or {}
+        latest_story_state = self._story_state_from_persisted(
+            story_id=story_id,
+            persisted_state=latest_state,
+            max_rounds=int(latest_state.get("max_rounds", 2) or 2),
+            review_decision=None,
+            review_notes=None,
+            contract=contract,
+        )
+        final_status = self._resolve_status_after_quality_gate_refresh(
+            state=latest_story_state,
+            quality_gate_output=quality_gate_output,
+        )
+        partial: HarnessState = {
+            "contract_path": str(get_contract_path(self.repo_root, story_id)),
+            "contract": contract,
+            "requires_evaluator": contract.get("requires_evaluator", False),
+            "quality_gate_output": quality_gate_output,
+            "quality_gate_passed": quality_gate_output.get("passed", False),
+            "current_step": "refresh_quality_gates",
+            "status": final_status,
+            "reports": self.merge_reports(latest_story_state, {"quality_gates": str(report_path)}),
+        }
+        gate_summary = quality_gate_output.get("summary", "Quality gates finished.")
+        self.emit_progress(story_id, gate_summary)
+        self.persist_partial(
+            state=latest_story_state,
+            partial=partial,
+            step_name="refresh_quality_gates",
+        )
+        final_state = self.loop_state_store.get_story_state(story_id=story_id) or {}
+        self.emit_progress(
+            story_id,
+            f"Quality-gate refresh finished with status `{final_state.get('status', 'unknown')}`.",
         )
         return final_state
 
@@ -592,6 +665,88 @@ class HarnessCoordinator:
         timestamp = now_utc_iso()
         self.progress_stream.write(f"[{timestamp}] [{story_id}] {message}\n")
         self.progress_stream.flush()
+
+    def _story_state_from_persisted(
+        self,
+        story_id: str,
+        persisted_state: Mapping[str, Any],
+        max_rounds: int,
+        review_decision: str | None,
+        review_notes: str | None,
+        contract: dict[str, Any] | None = None,
+    ) -> HarnessState:
+        """Build a typed story state payload from persisted JSON state.
+
+        Args:
+            story_id: Story identifier such as ``S008``.
+            persisted_state: Previously saved story-state payload.
+            max_rounds: Maximum generator rounds allowed for the current run.
+            review_decision: Optional human review decision for a resumed story.
+            review_notes: Optional human review notes for a resumed story.
+            contract: Optional preloaded contract payload.
+
+        Returns:
+            HarnessState: Fully populated graph state with default values.
+        """
+
+        loaded_contract = contract or persisted_state.get("contract", {})
+        return {
+            "story_id": story_id,
+            "contract_path": persisted_state.get("contract_path", ""),
+            "contract": loaded_contract,
+            "status": persisted_state.get("status", "pending"),
+            "current_step": persisted_state.get("current_step", "initialize"),
+            "round_number": persisted_state.get("round_number", 1),
+            "max_rounds": max_rounds,
+            "review_decision": review_decision,
+            "reports": persisted_state.get("reports", {}),
+            "planner_output": persisted_state.get("planner_output", {}),
+            "generator_output": persisted_state.get("generator_output", {}),
+            "quality_gate_output": persisted_state.get("quality_gate_output", {}),
+            "evaluator_output": persisted_state.get("evaluator_output", {}),
+            "requires_evaluator": persisted_state.get(
+                "requires_evaluator",
+                loaded_contract.get("requires_evaluator", False),
+            ),
+            "quality_gate_passed": persisted_state.get("quality_gate_passed", False),
+            "evaluator_verdict": persisted_state.get("evaluator_verdict", "NOT_RUN"),
+            "human_review_required": persisted_state.get("human_review_required", False),
+            "human_review_status": persisted_state.get("human_review_status", "not_required"),
+            "human_review_output": persisted_state.get("human_review_output", {}),
+            "review_notes": review_notes if review_notes is not None else persisted_state.get("review_notes", ""),
+            "review_history": persisted_state.get("review_history", []),
+            "history": persisted_state.get("history", []),
+        }
+
+    def _resolve_status_after_quality_gate_refresh(
+        self,
+        state: HarnessState,
+        quality_gate_output: Mapping[str, Any],
+    ) -> str:
+        """Resolve story status after rerunning quality gates only.
+
+        Args:
+            state: Current persisted story state.
+            quality_gate_output: Structured quality-gate result payload.
+
+        Returns:
+            str: The status that should be persisted after the refresh.
+        """
+
+        if not quality_gate_output.get("passed", False):
+            return "failed"
+        if state.get("status") == "rejected":
+            return "rejected"
+        if state.get("human_review_status") == "pending" or state.get("status") == "awaiting_human_review":
+            return "awaiting_human_review"
+        if state.get("requires_evaluator", False):
+            verdict = state.get("evaluator_verdict", "NOT_RUN")
+            if verdict == "FAIL":
+                return "awaiting_human_review" if state.get("human_review_required", False) else "failed"
+            if verdict in {"PASS", "SKIPPED"}:
+                return "completed"
+            return state.get("status", "pending")
+        return "completed"
 
 
 def build_harness_graph(coordinator: HarnessCoordinator):

@@ -60,11 +60,51 @@ def main() -> int:
         action="store_true",
         help="Print the worker preflight payload and exit without running the story.",
     )
+    parser.add_argument(
+        "--quality-gates-only",
+        action="store_true",
+        help="Refresh quality gates and persist a new harness record without rerunning planner or generator.",
+    )
+    parser.add_argument(
+        "--gate",
+        action="append",
+        dest="gate_names",
+        help="Optional repeatable quality gate name. Only valid with --quality-gates-only.",
+    )
     args = parser.parse_args()
+    if args.gate_names and not args.quality_gates_only:
+        parser.error("--gate can only be used with --quality-gates-only.")
+    if args.quality_gates_only and args.review_decision is not None:
+        parser.error("--review-decision cannot be used with --quality-gates-only.")
+    if args.quality_gates_only and args.force:
+        parser.error("--force cannot be used with --quality-gates-only.")
 
     repo_root = REPO_ROOT
     load_local_env(repo_root)
     contract = load_contract(repo_root, args.story_id)
+    if args.quality_gates_only:
+        preflight = _build_quality_gate_only_preflight(
+            story_id=args.story_id,
+            gate_names=args.gate_names,
+        )
+        if args.print_preflight or args.preflight_only:
+            print(json.dumps(preflight, indent=2, sort_keys=True))
+        if args.preflight_only:
+            return 0
+        coordinator = HarnessCoordinator(
+            repo_root=repo_root,
+            planner=PlannerWorker(repo_root=repo_root),
+            generator=GeneratorWorker(repo_root=repo_root),
+            evaluator=EvaluatorWorker(repo_root=repo_root),
+            quality_gate_runner=QualityGateRunner(repo_root=repo_root),
+            progress_stream=sys.stderr,
+        )
+        final_state = coordinator.refresh_quality_gates(
+            story_id=args.story_id,
+            gate_names=args.gate_names,
+        )
+        print(json.dumps(final_state, indent=2, sort_keys=True))
+        return 0
     required_workers = {"planner", "generator"}
     if contract.get("requires_evaluator", False):
         required_workers.add("evaluator")
@@ -109,6 +149,33 @@ def _preflight_allows_execution(preflight: dict[str, object]) -> bool:
     """
 
     return bool(preflight.get("ready"))
+
+
+def _build_quality_gate_only_preflight(
+    story_id: str,
+    gate_names: list[str] | None,
+) -> dict[str, object]:
+    """Build a synthetic preflight payload for quality-gate refresh mode.
+
+    Args:
+        story_id: Story identifier such as ``S008``.
+        gate_names: Optional explicit gate subset.
+
+    Returns:
+        dict[str, object]: Machine-readable preflight payload for refresh mode.
+    """
+
+    selected_gates = list(gate_names) if gate_names else []
+    return {
+        "mode": "quality_gates_only",
+        "ready": True,
+        "required_workers": [],
+        "status": "ready",
+        "story_id": story_id,
+        "message": "Quality-gate refresh does not require planner, generator, or evaluator worker readiness.",
+        "gate_scope": "custom" if gate_names else "contract",
+        "requested_gates": selected_gates,
+    }
 
 
 if __name__ == "__main__":

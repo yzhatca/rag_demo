@@ -162,6 +162,18 @@ If you only want to check readiness and exit without starting planner or generat
 python scripts/run_configured_story.py --story-id S005 --preflight-only
 ```
 
+If you need to rerun quality gates after a harness code change without retriggering planner or generator work, use:
+
+```powershell
+python scripts/run_configured_story.py --story-id S008 --quality-gates-only
+```
+
+To rerun only a subset of quality gates and still persist a fresh `quality-gates` report plus `loop-state` history entry, use:
+
+```powershell
+python scripts/run_configured_story.py --story-id S008 --quality-gates-only --gate "eval tests" --gate "schema tests"
+```
+
 The preflight now checks only the workers required for the selected story:
 
 - stories without evaluator review require `planner + generator`
