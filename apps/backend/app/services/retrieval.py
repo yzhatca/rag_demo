@@ -33,6 +33,40 @@ class Retriever(Protocol):
             list[ChunkEvidence]: Ranked evidence records.
         """
 
+    def fetch_chunk(
+        self,
+        chunk_id: str,
+        access_context: UserAccessContext,
+    ) -> ChunkEvidence | None:
+        """Load a single authorized chunk by identifier.
+
+        Args:
+            chunk_id: The chunk identifier to load.
+            access_context: The source authorization context for the request.
+
+        Returns:
+            ChunkEvidence | None: The authorized chunk when found, otherwise ``None``.
+        """
+
+    def fetch_document_context(
+        self,
+        document_id: str,
+        chunk_id: str,
+        access_context: UserAccessContext,
+        window_size: int = 1,
+    ) -> list[ChunkEvidence]:
+        """Load authorized neighboring chunks around a cited chunk.
+
+        Args:
+            document_id: The parent document identifier.
+            chunk_id: The anchor chunk identifier.
+            access_context: The source authorization context for the request.
+            window_size: The number of neighboring chunks to include on each side.
+
+        Returns:
+            list[ChunkEvidence]: Authorized context chunks for the requested anchor.
+        """
+
 
 @dataclass(slots=True)
 class ConnectorBackedRetriever:
@@ -98,20 +132,102 @@ class ConnectorBackedRetriever:
                 metadata_bonus = self._metadata_bonus(metadata=chunk_metadata, filters=filters)
                 adjusted_score = min(0.99, 0.45 + lexical_score * 0.45 + metadata_bonus)
                 results.append(
-                    ChunkEvidence(
-                        document_id=str(document["document_id"]),
-                        chunk_id=str(chunk["chunk_id"]),
-                        title=chunk_title,
-                        text=chunk_text,
-                        score=adjusted_score,
-                        source_system=str(document.get("source_system", "google_drive")),
-                        section_path=str(chunk.get("section_path", "")),
-                        page_or_sheet_ref=str(chunk.get("page_or_sheet_ref", "")),
-                        authorization_status="authorized",
+                    self._chunk_to_evidence(
+                        document=document,
+                        chunk_descriptor=chunk,
                         metadata=chunk_metadata,
+                        score=adjusted_score,
                     )
                 )
         return sorted(results, key=lambda item: item.score, reverse=True)[:top_k]
+
+    def fetch_chunk(
+        self,
+        chunk_id: str,
+        access_context: UserAccessContext,
+    ) -> ChunkEvidence | None:
+        """Load a single authorized chunk by identifier.
+
+        Args:
+            chunk_id: The chunk identifier to load.
+            access_context: The source authorization context for the request.
+
+        Returns:
+            ChunkEvidence | None: The authorized chunk when found, otherwise ``None``.
+        """
+
+        for document in self.connector.list_documents():
+            if not self._is_document_authorized(
+                metadata=document.get("metadata", {}),
+                access_context=access_context,
+            ):
+                continue
+            document_metadata = self._build_document_metadata(document=document)
+            for chunk in document.get("chunks", []):
+                if str(chunk.get("chunk_id", "")) != chunk_id:
+                    continue
+                chunk_metadata = self._build_chunk_metadata(
+                    document_metadata=document_metadata,
+                    chunk_descriptor=chunk,
+                )
+                return self._chunk_to_evidence(
+                    document=document,
+                    chunk_descriptor=chunk,
+                    metadata=chunk_metadata,
+                    score=1.0,
+                )
+        return None
+
+    def fetch_document_context(
+        self,
+        document_id: str,
+        chunk_id: str,
+        access_context: UserAccessContext,
+        window_size: int = 1,
+    ) -> list[ChunkEvidence]:
+        """Load authorized neighboring chunks around a cited chunk.
+
+        Args:
+            document_id: The parent document identifier.
+            chunk_id: The anchor chunk identifier.
+            access_context: The source authorization context for the request.
+            window_size: The number of neighboring chunks to include on each side.
+
+        Returns:
+            list[ChunkEvidence]: Authorized context chunks for the requested anchor.
+        """
+
+        for document in self.connector.list_documents():
+            if str(document.get("document_id", "")) != document_id:
+                continue
+            if not self._is_document_authorized(
+                metadata=document.get("metadata", {}),
+                access_context=access_context,
+            ):
+                return []
+            document_metadata = self._build_document_metadata(document=document)
+            chunks = list(document.get("chunks", []))
+            for index, chunk in enumerate(chunks):
+                if str(chunk.get("chunk_id", "")) != chunk_id:
+                    continue
+                start_index = max(0, index - window_size)
+                end_index = min(len(chunks), index + window_size + 1)
+                context_items: list[ChunkEvidence] = []
+                for context_chunk in chunks[start_index:end_index]:
+                    chunk_metadata = self._build_chunk_metadata(
+                        document_metadata=document_metadata,
+                        chunk_descriptor=context_chunk,
+                    )
+                    context_items.append(
+                        self._chunk_to_evidence(
+                            document=document,
+                            chunk_descriptor=context_chunk,
+                            metadata=chunk_metadata,
+                            score=0.95 if context_chunk is chunk else 0.75,
+                        )
+                    )
+                return context_items
+        return []
 
     def _is_document_authorized(
         self,
@@ -134,7 +250,8 @@ class ConnectorBackedRetriever:
             return False
         if not isinstance(allowed_principals, list) or not allowed_principals:
             return False
-        return bool(set(str(item) for item in allowed_principals).intersection(access_context.as_principals()))
+        allowed_principal_set = {str(item) for item in allowed_principals}
+        return bool(allowed_principal_set.intersection(access_context.as_principals()))
 
     def _matches_filters(self, metadata: dict[str, object], filters: dict[str, object]) -> bool:
         """Check whether metadata satisfies all provided filters.
@@ -219,6 +336,38 @@ class ConnectorBackedRetriever:
         )
         return chunk_metadata
 
+    def _chunk_to_evidence(
+        self,
+        document: dict[str, object],
+        chunk_descriptor: dict[str, object],
+        metadata: dict[str, object],
+        score: float,
+    ) -> ChunkEvidence:
+        """Convert connector-native chunk data into a citation-ready evidence record.
+
+        Args:
+            document: The parent connector document descriptor.
+            chunk_descriptor: The connector chunk descriptor.
+            metadata: The normalized chunk metadata.
+            score: The retrieval or context score assigned to the chunk.
+
+        Returns:
+            ChunkEvidence: A normalized evidence object for downstream processing.
+        """
+
+        return ChunkEvidence(
+            document_id=str(document["document_id"]),
+            chunk_id=str(chunk_descriptor["chunk_id"]),
+            title=str(chunk_descriptor.get("title", document.get("title", "Untitled document"))),
+            text=str(chunk_descriptor.get("text", "")),
+            score=score,
+            source_system=str(document.get("source_system", "google_drive")),
+            section_path=str(chunk_descriptor.get("section_path", "")),
+            page_or_sheet_ref=str(chunk_descriptor.get("page_or_sheet_ref", "")),
+            authorization_status="authorized",
+            metadata=metadata,
+        )
+
 
 @dataclass(slots=True)
 class InMemoryRetriever:
@@ -275,6 +424,56 @@ class InMemoryRetriever:
                 )
             )
         return sorted(results, key=lambda item: item.score, reverse=True)[:top_k]
+
+    def fetch_chunk(
+        self,
+        chunk_id: str,
+        access_context: UserAccessContext,
+    ) -> ChunkEvidence | None:
+        """Load a single chunk by identifier from the in-memory corpus.
+
+        Args:
+            chunk_id: The chunk identifier to load.
+            access_context: The source authorization context for the request.
+
+        Returns:
+            ChunkEvidence | None: The matching chunk when present, otherwise ``None``.
+        """
+
+        _ = access_context
+        for item in self.corpus:
+            if item.chunk_id == chunk_id:
+                return item
+        return None
+
+    def fetch_document_context(
+        self,
+        document_id: str,
+        chunk_id: str,
+        access_context: UserAccessContext,
+        window_size: int = 1,
+    ) -> list[ChunkEvidence]:
+        """Load neighboring chunks for a document from the in-memory corpus.
+
+        Args:
+            document_id: The parent document identifier.
+            chunk_id: The anchor chunk identifier.
+            access_context: The source authorization context for the request.
+            window_size: The number of neighboring chunks to include on each side.
+
+        Returns:
+            list[ChunkEvidence]: Neighboring chunks for the anchor chunk.
+        """
+
+        _ = access_context
+        document_chunks = [item for item in self.corpus if item.document_id == document_id]
+        for index, item in enumerate(document_chunks):
+            if item.chunk_id != chunk_id:
+                continue
+            start_index = max(0, index - window_size)
+            end_index = min(len(document_chunks), index + window_size + 1)
+            return document_chunks[start_index:end_index]
+        return []
 
     def _matches_filters(self, item: ChunkEvidence, filters: dict[str, object]) -> bool:
         """Check whether a chunk satisfies all provided filters.

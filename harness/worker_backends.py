@@ -88,9 +88,9 @@ def build_worker_backend_presets(platform_name: str | None = None) -> dict[str, 
             backend_id="gemini-npx",
             display_name="Gemini CLI via npx",
             description="Google Gemini CLI executed through npx in headless JSON mode with Google-account sign-in.",
-            command=[npx_command, "-y", "@google/gemini-cli", "--output-format", "json", "-p"],
+            command=[npx_command, "-y", "@google/gemini-cli", "--output-format", "json", "--prompt", " "],
             probe_command=[npx_command, "-y", "@google/gemini-cli", "--help"],
-            input_mode="prompt-arg",
+            input_mode="stdin-prompt",
             output_mode="json-in-text",
             preferred_auth_mode="oauth-session",
             session_paths=GEMINI_SESSION_PATHS,
@@ -101,9 +101,9 @@ def build_worker_backend_presets(platform_name: str | None = None) -> dict[str, 
             backend_id="gemini-path",
             display_name="Gemini CLI from PATH",
             description="Google Gemini CLI discovered directly on the PATH with Google-account sign-in.",
-            command=[gemini_command, "--output-format", "json", "-p"],
+            command=[gemini_command, "--output-format", "json", "--prompt", " "],
             probe_command=[gemini_command, "--help"],
-            input_mode="prompt-arg",
+            input_mode="stdin-prompt",
             output_mode="json-in-text",
             preferred_auth_mode="oauth-session",
             session_paths=GEMINI_SESSION_PATHS,
@@ -311,10 +311,15 @@ def _probe_backend(
             details={"probe": probe_execution, "resolved_command": command_presence},
         )
     if smoke_test and preset.smoke_test_prompt:
+        smoke_command, smoke_stdin_text = _build_smoke_test_invocation(
+            preset=preset,
+            prompt_text=preset.smoke_test_prompt,
+        )
         smoke_result = _run_subprocess(
-            [*preset.command, preset.smoke_test_prompt],
+            smoke_command,
             cwd=repo_root,
             env=env,
+            stdin_text=smoke_stdin_text,
         )
         if _smoke_test_succeeded(preset=preset, smoke_result=smoke_result):
             readiness_message = (
@@ -625,6 +630,28 @@ def _smoke_test_succeeded(
     return _describe_smoke_output_failure(stdout=stdout, output_mode=preset.output_mode) is None
 
 
+def _build_smoke_test_invocation(
+    preset: WorkerBackendPreset,
+    prompt_text: str,
+) -> tuple[list[str], str | None]:
+    """Build the subprocess invocation used for backend smoke tests.
+
+    Args:
+        preset: Backend preset being smoke-tested.
+        prompt_text: Prompt content used for the smoke-test round.
+
+    Returns:
+        tuple[list[str], str | None]: Smoke-test command and optional stdin text.
+    """
+
+    command = list(preset.command)
+    if preset.input_mode == "stdin-prompt":
+        return command, prompt_text
+    if preset.input_mode == "prompt-arg":
+        return command + [prompt_text], None
+    return command, None
+
+
 def _describe_smoke_output_failure(stdout: str, output_mode: str) -> str | None:
     """Describe why smoke-test stdout does not satisfy the configured output mode.
 
@@ -747,13 +774,19 @@ def _scan_for_balanced_json(text: str) -> str | None:
     return None
 
 
-def _run_subprocess(command: list[str], cwd: Path, env: Mapping[str, str]) -> dict[str, Any]:
+def _run_subprocess(
+    command: list[str],
+    cwd: Path,
+    env: Mapping[str, str],
+    stdin_text: str | None = None,
+) -> dict[str, Any]:
     """Run a subprocess probe and capture success or failure details.
 
     Args:
         command: Subprocess argument list.
         cwd: Working directory.
         env: Environment mapping.
+        stdin_text: Optional text written to the subprocess standard input.
 
     Returns:
         dict[str, Any]: Structured probe result.
@@ -763,6 +796,7 @@ def _run_subprocess(command: list[str], cwd: Path, env: Mapping[str, str]) -> di
         completed = subprocess.run(
             command,
             cwd=cwd,
+            input=stdin_text,
             capture_output=True,
             text=True,
             check=False,

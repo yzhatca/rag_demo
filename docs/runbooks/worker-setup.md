@@ -44,7 +44,7 @@ For example:
 
 - planner: `python scripts/codex_wsl_worker.py --model gpt-5.4 --reasoning-effort xhigh`
 - generator: `python scripts/codex_wsl_worker.py --model gpt-5.4 --unsafe-write --reasoning-effort high`
-- evaluator: `npx.cmd -y @google/gemini-cli --model gemini-3.1-pro-preview --output-format json -p`
+- evaluator: `npx.cmd -y @google/gemini-cli --model gemini-3.1-pro-preview --output-format json --prompt " "`
 
 As of `2026-04-22`, Gemini CLI documentation describes the advanced Gemini 3.1 line as `gemini-3.1-pro-preview`, not a stable `gemini-3.1-pro` identifier.
 
@@ -84,7 +84,7 @@ python scripts/configure_workers.py --smoke-test
 
 ## Gemini CLI Example
 
-The official Gemini CLI supports headless mode with `-p` and JSON output with `--output-format json`.
+The official Gemini CLI supports headless mode with `--prompt` and JSON output with `--output-format json`.
 
 On this Windows host, the most reliable entrypoint is currently `npx.cmd`, not `npx.ps1`, because the PowerShell execution policy blocks the `.ps1` wrapper.
 
@@ -125,6 +125,10 @@ interactive browser login so Gemini CLI can cache reusable OAuth credentials loc
 If `--smoke-test` only prints `Opening authentication page in your browser...`, the backend
 is not ready yet and should not be treated as a passing evaluator worker.
 
+Because evaluator prompts can grow large on Windows, the harness now sends Gemini prompt content through
+`stdin` while keeping a minimal `--prompt " "` placeholder in the command itself. This avoids the Windows
+command-line length limit during evaluator review.
+
 Example config:
 
 ```json
@@ -132,9 +136,9 @@ Example config:
   "workers": {
     "planner": {
       "enabled": true,
-      "input_mode": "prompt-arg",
+      "input_mode": "stdin-prompt",
       "output_mode": "json-in-text",
-      "command": ["npx.cmd", "-y", "@google/gemini-cli", "--output-format", "json", "-p"]
+      "command": ["npx.cmd", "-y", "@google/gemini-cli", "--output-format", "json", "--prompt", " "]
     }
   }
 }

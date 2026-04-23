@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from apps.backend.app.core.errors import build_error_envelope
 from apps.backend.app.models.domain import (
+    AgenticRetrievalResult,
     ChunkEvidence,
     QueryExecutionResult,
     QueryInput,
@@ -14,6 +15,8 @@ from apps.backend.app.models.domain import (
     RouteDecision,
     UserAccessContext,
 )
+from apps.backend.app.services.agentic_runtime import LangGraphAgenticRetriever
+from apps.backend.app.services.agentic_tools import RuntimeToolRegistry
 from apps.backend.app.services.answering import GroundedAnswerBuilder
 from apps.backend.app.services.query_processing import (
     decompose_complex_question,
@@ -33,7 +36,45 @@ class QueryService:
     answer_builder: GroundedAnswerBuilder
     agentic_step_limit: int = 4
     enable_auto_agentic_escalation: bool = False
+    enable_bounded_agentic_runtime: bool = False
     enable_extended_citation_metadata: bool = False
+
+    def decide_route(
+        self,
+        question: str,
+        mode: QueryMode,
+        filters: dict[str, object],
+    ) -> RouteDecision:
+        """Resolve the effective route for a query.
+
+        Args:
+            question: The normalized question text.
+            mode: The caller-selected execution mode.
+            filters: Normalized metadata filters.
+
+        Returns:
+            RouteDecision: The effective route after feature-flag enforcement.
+        """
+
+        route_decision = self.router.decide_route(
+            question=question,
+            mode=mode,
+            filters=filters,
+        )
+        if (
+            mode == QueryMode.AUTO
+            and route_decision.route == QueryRoute.AGENTIC
+            and not self.enable_bounded_agentic_runtime
+        ):
+            return RouteDecision(
+                route=QueryRoute.DETERMINISTIC,
+                reason=(
+                    "The question was classified as complex, but the bounded agentic "
+                    "runtime feature flag is disabled."
+                ),
+                confidence=route_decision.confidence,
+            )
+        return route_decision
 
     def run_query(self, request: QueryInput) -> QueryExecutionResult:
         """Execute a query through the starter runtime.
@@ -58,12 +99,13 @@ class QueryService:
             stage = "resolve_access_context"
             access_context = self.resolve_access_context(request=request)
             stage = "route_query"
-            route_decision = self.router.decide_route(
+            route_decision = self.decide_route(
                 question=normalized_question,
                 mode=request.mode,
                 filters=resolved_filters,
             )
             evidence: list[ChunkEvidence] = []
+            agentic_trace_summary = ""
             if route_decision.route == QueryRoute.DETERMINISTIC:
                 stage = "run_deterministic_path"
                 evidence = self.run_deterministic_retrieval(
@@ -83,12 +125,14 @@ class QueryService:
                     )
             if route_decision.route == QueryRoute.AGENTIC:
                 stage = "run_agentic_path"
-                evidence = self.run_agentic_retrieval(
+                agentic_result = self.run_agentic_retrieval(
                     question=normalized_question,
                     filters=resolved_filters,
                     top_k=request.top_k,
                     access_context=access_context,
                 )
+                evidence = agentic_result.evidence
+                agentic_trace_summary = agentic_result.trace_summary
             stage = "grounded_answer"
             answer_result = self.answer_builder.answer(
                 question=normalized_question,
@@ -101,6 +145,7 @@ class QueryService:
                 resolved_filters=resolved_filters,
                 access_context=access_context,
                 answer_trace=answer_result.trace_summary,
+                agentic_trace=agentic_trace_summary,
             )
             return QueryExecutionResult(
                 answer=answer_result.answer,
@@ -199,7 +244,7 @@ class QueryService:
         filters: dict[str, object],
         top_k: int,
         access_context: UserAccessContext,
-    ) -> list[ChunkEvidence]:
+    ) -> AgenticRetrievalResult:
         """Run the bounded agentic retrieval path.
 
         Args:
@@ -209,7 +254,44 @@ class QueryService:
             access_context: The source authorization context for the request.
 
         Returns:
-            list[ChunkEvidence]: Aggregated evidence from a bounded multi-step loop.
+            AgenticRetrievalResult: Aggregated evidence and an auditable loop summary.
+        """
+
+        if self.enable_bounded_agentic_runtime:
+            graph_runtime = LangGraphAgenticRetriever(
+                tool_registry=self.build_runtime_tool_registry()
+            )
+            return graph_runtime.run(
+                question=question,
+                filters=filters,
+                top_k=top_k,
+                access_context=access_context,
+                step_limit=self.agentic_step_limit,
+            )
+        return self.run_legacy_agentic_retrieval(
+            question=question,
+            filters=filters,
+            top_k=top_k,
+            access_context=access_context,
+        )
+
+    def run_legacy_agentic_retrieval(
+        self,
+        question: str,
+        filters: dict[str, object],
+        top_k: int,
+        access_context: UserAccessContext,
+    ) -> AgenticRetrievalResult:
+        """Run the pre-LangGraph bounded agentic shortcut as a fallback.
+
+        Args:
+            question: The normalized question text.
+            filters: Normalized metadata filters.
+            top_k: Maximum number of final chunks to return.
+            access_context: The source authorization context for the request.
+
+        Returns:
+            AgenticRetrievalResult: Aggregated evidence and a legacy trace summary.
         """
 
         subqueries = self.decompose_question(question=question)
@@ -225,7 +307,28 @@ class QueryService:
                 existing_item = aggregated.get(item.chunk_id)
                 if existing_item is None or item.score > existing_item.score:
                     aggregated[item.chunk_id] = item
-        return sorted(aggregated.values(), key=lambda item: item.score, reverse=True)[:top_k]
+        evidence = sorted(aggregated.values(), key=lambda item: item.score, reverse=True)[:top_k]
+        step_limit_reached = len(subqueries) > self.agentic_step_limit
+        outcome = "grounded_evidence_found" if evidence else "evidence_insufficient"
+        if step_limit_reached and not evidence:
+            outcome = "step_limit_reached"
+        return AgenticRetrievalResult(
+            evidence=evidence,
+            subquestions=subqueries,
+            steps_taken=min(len(subqueries), self.agentic_step_limit),
+            step_limit=self.agentic_step_limit,
+            step_limit_reached=step_limit_reached,
+            outcome=outcome,
+            trace_summary=(
+                "agentic_path "
+                f"subquestions={subqueries}; "
+                f"steps_taken={min(len(subqueries), self.agentic_step_limit)}/"
+                f"{self.agentic_step_limit}; "
+                f"step_limit_reached={step_limit_reached}; "
+                f"outcome={outcome}; "
+                "approved_tools=['search_documents']"
+            ),
+        )
 
     def decompose_question(self, question: str) -> list[str]:
         """Split a complex question into bounded retrieval steps.
@@ -238,6 +341,15 @@ class QueryService:
         """
 
         return decompose_complex_question(question=question)
+
+    def build_runtime_tool_registry(self) -> RuntimeToolRegistry:
+        """Create the approved read-only tool registry for the agentic path.
+
+        Returns:
+            RuntimeToolRegistry: The deny-by-default runtime tool registry.
+        """
+
+        return RuntimeToolRegistry(retriever=self.retriever)
 
     def should_escalate_to_agentic(self, evidence: list[ChunkEvidence], mode: QueryMode) -> bool:
         """Determine whether deterministic retrieval should escalate to the agentic path.
@@ -265,6 +377,7 @@ class QueryService:
         resolved_filters: dict[str, object],
         access_context: UserAccessContext,
         answer_trace: str,
+        agentic_trace: str = "",
     ) -> str:
         """Build the bounded operational trace summary for a completed query.
 
@@ -274,17 +387,21 @@ class QueryService:
             resolved_filters: The normalized metadata filters.
             access_context: The resolved authorization context.
             answer_trace: The grounded-answer summary built after citation verification.
+            agentic_trace: The agentic loop summary when the agentic path was used.
 
         Returns:
             str: A compact trace summary suitable for API and operator views.
         """
 
-        return (
+        base_trace = (
             f"route={route_decision.route.value}; reason={route_decision.reason}; "
             f"router_confidence={route_decision.confidence:.2f}; "
             f"retrieval_query={rewrite_query(normalized_question)}; "
-            f"filters={resolved_filters}; access_tenant={access_context.tenant_id}; {answer_trace}"
+            f"filters={resolved_filters}; access_tenant={access_context.tenant_id}"
         )
+        if agentic_trace:
+            base_trace = f"{base_trace}; {agentic_trace}"
+        return f"{base_trace}; {answer_trace}"
 
     def build_failure_result(
         self,

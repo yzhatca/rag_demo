@@ -1,5 +1,5 @@
 {
-  "active_story_id": "S006",
+  "active_story_id": "S007",
   "stories": {
     "S003": {
       "contract": {
@@ -852,7 +852,364 @@
       "round_number": 1,
       "status": "completed",
       "story_id": "S006"
+    },
+    "S007": {
+      "contract": {
+        "acceptance_criteria": [
+          "Complex questions route to the agentic path",
+          "The loop stops at the configured step limit",
+          "Tool calls are restricted to the approved knowledge tools"
+        ],
+        "design_inputs": [
+          "docs/security-authz.md",
+          "docs/retrieval-design.md",
+          "docs/tools-catalog.md",
+          "docs/ui-spec.md"
+        ],
+        "goal": "Add a LangGraph-controlled bounded ReAct loop for complex questions.",
+        "in_scope": [
+          "Implement question decomposition",
+          "Implement bounded retrieval loop",
+          "Enforce read-only tool whitelist"
+        ],
+        "merge_target": "phase/agentic-path-and-eval-pipeline",
+        "out_of_scope": [
+          "Open-ended autonomous tool use",
+          "External web search"
+        ],
+        "phase_id": "PHASE-3",
+        "quality_gates": [
+          "agentic path tests",
+          "tool whitelist tests",
+          "evaluator review"
+        ],
+        "remote_sync_on_phase_completion": true,
+        "requires_evaluator": true,
+        "requires_phase_branch": true,
+        "story_id": "S007",
+        "title": "Implement bounded agentic retrieval path",
+        "working_branch_pattern": "feature/<story-id>-<slug>"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S007.json",
+      "current_step": "advance_story",
+      "evaluator_output": {
+        "command": [
+          "npx.cmd",
+          "-y",
+          "@google/gemini-cli",
+          "--model",
+          "gemini-3.1-pro-preview",
+          "--output-format",
+          "json",
+          "--prompt",
+          " "
+        ],
+        "description": "Google Gemini CLI evaluator using the Gemini 3.1 Pro Preview model when available.",
+        "exit_code": 0,
+        "input_mode": "stdin-prompt",
+        "mode": "command",
+        "output": {
+          "_worker_wrapper": {
+            "session_id": "c7bcc238-7520-4dca-80ce-8f2c653cd41f",
+            "stats": {
+              "files": {
+                "totalLinesAdded": 0,
+                "totalLinesRemoved": 0
+              },
+              "models": {
+                "gemini-3.1-pro-preview": {
+                  "api": {
+                    "totalErrors": 6,
+                    "totalLatencyMs": 87918,
+                    "totalRequests": 9
+                  },
+                  "roles": {
+                    "main": {
+                      "tokens": {
+                        "cached": 11273,
+                        "candidates": 470,
+                        "input": 59504,
+                        "prompt": 70777,
+                        "thoughts": 1453,
+                        "tool": 0,
+                        "total": 72700
+                      },
+                      "totalErrors": 6,
+                      "totalLatencyMs": 87918,
+                      "totalRequests": 9
+                    }
+                  },
+                  "tokens": {
+                    "cached": 11273,
+                    "candidates": 470,
+                    "input": 59504,
+                    "prompt": 70777,
+                    "thoughts": 1453,
+                    "tool": 0,
+                    "total": 72700
+                  }
+                }
+              },
+              "tools": {
+                "byName": {
+                  "read_file": {
+                    "count": 5,
+                    "decisions": {
+                      "accept": 5,
+                      "auto_accept": 0,
+                      "modify": 0,
+                      "reject": 0
+                    },
+                    "durationMs": 51,
+                    "fail": 0,
+                    "success": 5
+                  }
+                },
+                "totalCalls": 5,
+                "totalDecisions": {
+                  "accept": 5,
+                  "auto_accept": 0,
+                  "modify": 0,
+                  "reject": 0
+                },
+                "totalDurationMs": 51,
+                "totalFail": 0,
+                "totalSuccess": 5
+              }
+            }
+          },
+          "contract_acceptance_criteria": [
+            "Complex questions route to the agentic path",
+            "The loop stops at the configured step limit",
+            "Tool calls are restricted to the approved knowledge tools"
+          ],
+          "findings": [
+            "Question decomposition is implemented via decompose_complex_question and integrated into LangGraphAgenticRetriever.",
+            "The bounded retrieval loop is implemented using a LangGraph state graph with a configured step_limit to guarantee termination.",
+            "A read-only tool whitelist is enforced via RuntimeToolRegistry, which explicitly restricts execution to approved knowledge tools like search_documents, filter_by_metadata, fetch_chunk, fetch_document_context, and assemble_citations.",
+            "Open-ended autonomous tool use and external web search are properly prevented by rejecting unapproved tools.",
+            "Complex questions correctly route to the agentic path when the bounded runtime feature flag is enabled."
+          ],
+          "generator_summary": "Added `QueryService.decide_route()` so complex `auto` queries only enter the agentic branch when the bounded agentic runtime feature flag is enabled, matching the default-off release rule from the design docs. Updated the LangGraph query graph to use the same route-resolution path as the service so API and graph execution stay consistent. Added regression coverage for the feature-flag boundary while preserving existing agentic-path, step-limit, and whitelist behavior.",
+          "risk_level": "low",
+          "skipped_gates": [
+            "evaluator review"
+          ],
+          "story_id": "S007",
+          "verdict": "PASS"
+        },
+        "output_mode": "json-in-text",
+        "status": "completed",
+        "stderr_tail": "      'content-type': 'application/json; charset=UTF-8',\n      date: 'Thu, 23 Apr 2026 14:41:09 GMT',\n      server: 'ESF',\n      'server-timing': 'gfet4t7; dur=292',\n      vary: 'Origin, X-Origin, Referer',\n      'x-cloudaicompanion-trace-id': 'a58162a4e95f700b',\n      'x-content-type-options': 'nosniff',\n      'x-frame-options': 'SAMEORIGIN',\n      'x-xss-protection': '0'\n    },\n    status: 429,\n    statusText: 'Too Many Requests',\n    request: {\n      responseURL: 'https://cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse'\n    }\n  },\n  error: undefined,\n  status: 429,\n  Symbol(gaxios-gaxios-error): '6.7.1'\n}",
+        "stdout_tail": "        \"read_file\": {\n          \"count\": 5,\n          \"success\": 5,\n          \"fail\": 0,\n          \"durationMs\": 51,\n          \"decisions\": {\n            \"accept\": 5,\n            \"reject\": 0,\n            \"modify\": 0,\n            \"auto_accept\": 0\n          }\n        }\n      }\n    },\n    \"files\": {\n      \"totalLinesAdded\": 0,\n      \"totalLinesRemoved\": 0\n    }\n  }\n}",
+        "summary": "Worker `gemini-evaluator` finished with exit code 0.",
+        "timestamp": "2026-04-23T14:42:32.128865+00:00",
+        "worker": "gemini-evaluator"
+      },
+      "evaluator_verdict": "PASS",
+      "generator_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--unsafe-write",
+          "--reasoning-effort",
+          "high",
+          "You are the generator worker for a harness-driven software project.\nYou must directly edit repository files in the current workspace to implement the story before returning.\nStay within the contract, the required design inputs, and the listed implementation targets unless a closely related supporting file must also change.\nDo not only describe a plan. Make the code and test changes needed for this round, then report what you changed.\nRead AGENTS.md first, then read the required design inputs for this story before proposing implementation work.\nReturn only JSON.\nRequired JSON keys: story_id, generation_mode, implementation_targets, scope_summary, acceptance_focus, repair_findings, changed_files.\nOptional JSON keys: human_review_notes, tests_ran, remaining_risks.\nUse the planner output and repair context to determine what code to change in this round.\n\nStory ID: S007\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/agentic-path-and-eval-pipeline\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Complex questions route to the agentic path\",\n    \"The loop stops at the configured step limit\",\n    \"Tool calls are restricted to the approved knowledge tools\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"goal\": \"Add a LangGraph-controlled bounded ReAct loop for complex questions.\",\n  \"in_scope\": [\n    \"Implement question decomposition\",\n    \"Implement bounded retrieval loop\",\n    \"Enforce read-only tool whitelist\"\n  ],\n  \"merge_target\": \"phase/agentic-path-and-eval-pipeline\",\n  \"out_of_scope\": [\n    \"Open-ended autonomous tool use\",\n    \"External web search\"\n  ],\n  \"phase_id\": \"PHASE-3\",\n  \"quality_gates\": [\n    \"agentic path tests\",\n    \"tool whitelist tests\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"story_id\": \"S007\",\n  \"title\": \"Implement bounded agentic retrieval path\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}\n\nPlanner output JSON:\n{\n  \"command\": [\n    \"python\",\n    \"scripts/codex_wsl_worker.py\",\n    \"--model\",\n    \"gpt-5.4\",\n    \"--reasoning-effort\",\n    \"xhigh\",\n    \"You are the planner worker for a harness-driven software project.\\nRead AGENTS.md first, then read the required design inputs for this story before planning.\\nRead the story contract below and return only JSON.\\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\\nDo not add prose outside the JSON object.\\n\\nStory ID: S007\\nRequired design inputs:\\n- docs/security-authz.md\\n- docs/retrieval-design.md\\n- docs/tools-catalog.md\\n- docs/ui-spec.md\\n\\nRepository workflow:\\n- working_branch_pattern: feature/<story-id>-<slug>\\n- merge_target: phase/agentic-path-and-eval-pipeline\\n- requires_phase_branch: True\\n- remote_sync_on_phase_completion: True\\n- phase-complete work must be synchronized to origin after validation\\nContract JSON:\\n{\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Complex questions route to the agentic path\\\",\\n    \\\"The loop stops at the configured step limit\\\",\\n    \\\"Tool calls are restricted to the approved knowledge tools\\\"\\n  ],\\n  \\\"design_inputs\\\": [\\n    \\\"docs/security-authz.md\\\",\\n    \\\"docs/retrieval-design.md\\\",\\n    \\\"docs/tools-catalog.md\\\",\\n    \\\"docs/ui-spec.md\\\"\\n  ],\\n  \\\"goal\\\": \\\"Add a LangGraph-controlled bounded ReAct loop for complex questions.\\\",\\n  \\\"in_scope\\\": [\\n    \\\"Implement question decomposition\\\",\\n    \\\"Implement bounded retrieval loop\\\",\\n    \\\"Enforce read-only tool whitelist\\\"\\n  ],\\n  \\\"merge_target\\\": \\\"phase/agentic-path-and-eval-pipeline\\\",\\n  \\\"out_of_scope\\\": [\\n    \\\"Open-ended autonomous tool use\\\",\\n    \\\"External web search\\\"\\n  ],\\n  \\\"phase_id\\\": \\\"PHASE-3\\\",\\n  \\\"quality_gates\\\": [\\n    \\\"agentic path tests\\\",\\n    \\\"tool whitelist tests\\\",\\n    \\\"evaluator review\\\"\\n  ],\\n  \\\"remote_sync_on_phase_completion\\\": true,\\n  \\\"requires_evaluator\\\": true,\\n  \\\"requires_phase_branch\\\": true,\\n  \\\"story_id\\\": \\\"S007\\\",\\n  \\\"title\\\": \\\"Implement bounded agentic retrieval path\\\",\\n  \\\"working_branch_pattern\\\": \\\"feature/<story-id>-<slug>\\\"\\n}\"\n  ],\n  \"description\": \"OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.\",\n  \"exit_code\": 0,\n  \"input_mode\": \"prompt-arg\",\n  \"mode\": \"command\",\n  \"output\": {\n    \"acceptance_criteria\": [\n      \"Complex questions route to the agentic path, with route and trace output preserved for the grounded answer view.\",\n      \"The loop stops at the configured step limit and records bounded termination details in the query trace.\",\n      \"Tool calls are restricted to the approved read-only knowledge tools, with no external web search and no authorization bypass.\"\n    ],\n    \"goal\": \"Add a LangGraph-controlled bounded ReAct loop for complex questions.\",\n    \"phase_id\": \"PHASE-3\",\n    \"quality_gates\": [\n      \"agentic path tests\",\n      \"tool whitelist tests\",\n      \"evaluator review\"\n    ],\n    \"recommended_subtasks\": [\n      {\n        \"details\": \"Extend query complexity classification and routing so simple requests remain on the deterministic path, complex requests enter run_agentic_path, and the new behavior is controlled by a feature flag that defaults off.\",\n        \"id\": \"S007-ST1\",\n        \"title\": \"Route only complex questions into the agentic branch\"\n      },\n      {\n        \"details\": \"Add question decomposition plus a bounded ReAct loop with explicit state for sub-questions, step count, retrieved evidence, and stop reason. Terminate on sufficient grounded evidence, no-evidence, or the configured max-step limit.\",\n        \"id\": \"S007-ST2\",\n        \"title\": \"Build bounded LangGraph state and loop nodes\"\n      },\n      {\n        \"details\": \"Enforce a strict runtime whitelist for search_documents, filter_by_metadata, fetch_chunk, and fetch_document_context. Reject any unapproved, write-capable, or external-web-search action.\",\n        \"id\": \"S007-ST3\",\n        \"title\": \"Restrict agentic actions to approved read-only retrieval tools\"\n      },\n      {\n        \"details\": \"Apply document-level authorization before evidence is returned, default to deny on missing or stale permission metadata, and re-verify citations before response formatting so unauthorized content never appears in answers, citations, or traces.\",\n        \"id\": \"S007-ST4\",\n        \"title\": \"Preserve authorization and grounded-answer guarantees\"\n      },\n      {\n        \"details\": \"Cover routing, decomposition flow, step-limit termination, whitelist enforcement, and authorization-safe evidence handling, and ensure the response trace summary exposes route and termination details needed by the UI and evaluator.\",\n        \"id\": \"S007-ST5\",\n        \"title\": \"Add bounded-path tests and evaluator-ready traces\"\n      }\n    ],\n    \"requires_evaluator\": true,\n    \"story_id\": \"S007\",\n    \"title\": \"Implement bounded agentic retrieval path\"\n  },\n  \"output_mode\": \"json\",\n  \"status\": \"completed\",\n  \"stderr_tail\": \"\",\n  \"stdout_tail\": \"      \\\"details\\\": \\\"Apply document-level authorization before evidence is returned, default to deny on missing or stale permission metadata, and re-verify citations before response formatting so unauthorized content never appears in answers, citations, or traces.\\\"\\n    },\\n    {\\n      \\\"id\\\": \\\"S007-ST5\\\",\\n      \\\"title\\\": \\\"Add bounded-path tests and evaluator-ready traces\\\",\\n      \\\"details\\\": \\\"Cover routing, decomposition flow, step-limit termination, whitelist enforcement, and authorization-safe evidence handling, and ensure the response trace summary exposes route and termination details needed by the UI and evaluator.\\\"\\n    }\\n  ],\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Complex questions route to the agentic path, with route and trace output preserved for the grounded answer view.\\\",\\n    \\\"The loop stops at the configured step limit and records bounded termination details in the query trace.\\\",\\n    \\\"Tool calls are restricted to the approved read-only knowledge tools, with no external web search and no authorization bypass.\\\"\\n  ],\\n  \\\"quality_gates\\\": [\\n    \\\"agentic path tests\\\",\\n    \\\"tool whitelist tests\\\",\\n    \\\"evaluator review\\\"\\n  ],\\n  \\\"requires_evaluator\\\": true\\n}\",\n  \"summary\": \"Worker `codex-planner` finished with exit code 0.\",\n  \"timestamp\": \"2026-04-23T14:34:29.684590+00:00\",\n  \"worker\": \"codex-planner\"\n}\n\nRepair context JSON:\n{}"
+        ],
+        "description": "OpenAI Codex generator using GPT-5.4 with high reasoning effort through the WSL wrapper and direct-write mode for repository edits.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_focus": [
+            "Complex questions still route to the agentic path when the bounded runtime flag is enabled.",
+            "The bounded loop remains traceable and step-limited through the existing agentic runtime and query-service coverage.",
+            "Approved runtime-tool enforcement remains covered by the existing whitelist tests."
+          ],
+          "changed_files": [
+            "apps/backend/app/services/query_service.py",
+            "apps/backend/app/graphs/query_graph.py",
+            "tests/test_query_service.py",
+            "tests/test_query_graph.py"
+          ],
+          "generation_mode": "direct_edit",
+          "implementation_targets": [
+            "apps/backend/app/services/query_service.py",
+            "apps/backend/app/graphs/query_graph.py",
+            "tests/test_query_service.py",
+            "tests/test_query_graph.py"
+          ],
+          "remaining_risks": [
+            "Repository-wide `python3 -m unittest discover -s tests -p 'test_*.py'` still fails in unrelated harness areas: `tests/test_worker_commands.py` depends on a `python` executable on PATH, and `tests/test_worker_backends.py` expects more specific Windows Store access-denied guidance from the Codex backend probe. Those failures were left out of scope for S007."
+          ],
+          "repair_findings": [],
+          "scope_summary": [
+            "Added `QueryService.decide_route()` so complex `auto` queries only enter the agentic branch when the bounded agentic runtime feature flag is enabled, matching the default-off release rule from the design docs.",
+            "Updated the LangGraph query graph to use the same route-resolution path as the service so API and graph execution stay consistent.",
+            "Added regression coverage for the feature-flag boundary while preserving existing agentic-path, step-limit, and whitelist behavior."
+          ],
+          "story_id": "S007",
+          "tests_ran": [
+            "python3 -m unittest tests.test_query_service tests.test_agentic_runtime tests.test_query_graph tests.test_query_api tests.test_quality_gates"
+          ]
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "{\"story_id\":\"S007\",\"generation_mode\":\"direct_edit\",\"implementation_targets\":[\"apps/backend/app/services/query_service.py\",\"apps/backend/app/graphs/query_graph.py\",\"tests/test_query_service.py\",\"tests/test_query_graph.py\"],\"scope_summary\":[\"Added `QueryService.decide_route()` so complex `auto` queries only enter the agentic branch when the bounded agentic runtime feature flag is enabled, matching the default-off release rule from the design docs.\",\"Updated the LangGraph query graph to use the same route-resolution path as the service so API and graph execution stay consistent.\",\"Added regression coverage for the feature-flag boundary while preserving existing agentic-path, step-limit, and whitelist behavior.\"],\"acceptance_focus\":[\"Complex questions still route to the agentic path when the bounded runtime flag is enabled.\",\"The bounded loop remains traceable and step-limited through the existing agentic runtime and query-service coverage.\",\"Approved runtime-tool enforcement remains covered by the existing whitelist tests.\"],\"repair_findings\":[],\"changed_files\":[\"apps/backend/app/services/query_service.py\",\"apps/backend/app/graphs/query_graph.py\",\"tests/test_query_service.py\",\"tests/test_query_graph.py\"],\"tests_ran\":[\"python3 -m unittest tests.test_query_service tests.test_agentic_runtime tests.test_query_graph tests.test_query_api tests.test_quality_gates\"],\"remaining_risks\":[\"Repository-wide `python3 -m unittest discover -s tests -p 'test_*.py'` still fails in unrelated harness areas: `tests/test_worker_commands.py` depends on a `python` executable on PATH, and `tests/test_worker_backends.py` expects more specific Windows Store access-denied guidance from the Codex backend probe. Those failures were left out of scope for S007.\"]}",
+        "summary": "Worker `codex-generator` finished with exit code 0.",
+        "timestamp": "2026-04-23T14:38:46.567215+00:00",
+        "worker": "codex-generator"
+      },
+      "history": [
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-23T14:42:32.165012+00:00"
+        }
+      ],
+      "human_review_output": {},
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--reasoning-effort",
+          "xhigh",
+          "You are the planner worker for a harness-driven software project.\nRead AGENTS.md first, then read the required design inputs for this story before planning.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S007\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/agentic-path-and-eval-pipeline\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Complex questions route to the agentic path\",\n    \"The loop stops at the configured step limit\",\n    \"Tool calls are restricted to the approved knowledge tools\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"goal\": \"Add a LangGraph-controlled bounded ReAct loop for complex questions.\",\n  \"in_scope\": [\n    \"Implement question decomposition\",\n    \"Implement bounded retrieval loop\",\n    \"Enforce read-only tool whitelist\"\n  ],\n  \"merge_target\": \"phase/agentic-path-and-eval-pipeline\",\n  \"out_of_scope\": [\n    \"Open-ended autonomous tool use\",\n    \"External web search\"\n  ],\n  \"phase_id\": \"PHASE-3\",\n  \"quality_gates\": [\n    \"agentic path tests\",\n    \"tool whitelist tests\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"story_id\": \"S007\",\n  \"title\": \"Implement bounded agentic retrieval path\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}"
+        ],
+        "description": "OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_criteria": [
+            "Complex questions route to the agentic path, with route and trace output preserved for the grounded answer view.",
+            "The loop stops at the configured step limit and records bounded termination details in the query trace.",
+            "Tool calls are restricted to the approved read-only knowledge tools, with no external web search and no authorization bypass."
+          ],
+          "goal": "Add a LangGraph-controlled bounded ReAct loop for complex questions.",
+          "phase_id": "PHASE-3",
+          "quality_gates": [
+            "agentic path tests",
+            "tool whitelist tests",
+            "evaluator review"
+          ],
+          "recommended_subtasks": [
+            {
+              "details": "Extend query complexity classification and routing so simple requests remain on the deterministic path, complex requests enter run_agentic_path, and the new behavior is controlled by a feature flag that defaults off.",
+              "id": "S007-ST1",
+              "title": "Route only complex questions into the agentic branch"
+            },
+            {
+              "details": "Add question decomposition plus a bounded ReAct loop with explicit state for sub-questions, step count, retrieved evidence, and stop reason. Terminate on sufficient grounded evidence, no-evidence, or the configured max-step limit.",
+              "id": "S007-ST2",
+              "title": "Build bounded LangGraph state and loop nodes"
+            },
+            {
+              "details": "Enforce a strict runtime whitelist for search_documents, filter_by_metadata, fetch_chunk, and fetch_document_context. Reject any unapproved, write-capable, or external-web-search action.",
+              "id": "S007-ST3",
+              "title": "Restrict agentic actions to approved read-only retrieval tools"
+            },
+            {
+              "details": "Apply document-level authorization before evidence is returned, default to deny on missing or stale permission metadata, and re-verify citations before response formatting so unauthorized content never appears in answers, citations, or traces.",
+              "id": "S007-ST4",
+              "title": "Preserve authorization and grounded-answer guarantees"
+            },
+            {
+              "details": "Cover routing, decomposition flow, step-limit termination, whitelist enforcement, and authorization-safe evidence handling, and ensure the response trace summary exposes route and termination details needed by the UI and evaluator.",
+              "id": "S007-ST5",
+              "title": "Add bounded-path tests and evaluator-ready traces"
+            }
+          ],
+          "requires_evaluator": true,
+          "story_id": "S007",
+          "title": "Implement bounded agentic retrieval path"
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "      \"details\": \"Apply document-level authorization before evidence is returned, default to deny on missing or stale permission metadata, and re-verify citations before response formatting so unauthorized content never appears in answers, citations, or traces.\"\n    },\n    {\n      \"id\": \"S007-ST5\",\n      \"title\": \"Add bounded-path tests and evaluator-ready traces\",\n      \"details\": \"Cover routing, decomposition flow, step-limit termination, whitelist enforcement, and authorization-safe evidence handling, and ensure the response trace summary exposes route and termination details needed by the UI and evaluator.\"\n    }\n  ],\n  \"acceptance_criteria\": [\n    \"Complex questions route to the agentic path, with route and trace output preserved for the grounded answer view.\",\n    \"The loop stops at the configured step limit and records bounded termination details in the query trace.\",\n    \"Tool calls are restricted to the approved read-only knowledge tools, with no external web search and no authorization bypass.\"\n  ],\n  \"quality_gates\": [\n    \"agentic path tests\",\n    \"tool whitelist tests\",\n    \"evaluator review\"\n  ],\n  \"requires_evaluator\": true\n}",
+        "summary": "Worker `codex-planner` finished with exit code 0.",
+        "timestamp": "2026-04-23T14:34:29.684590+00:00",
+        "worker": "codex-planner"
+      },
+      "quality_gate_output": {
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query*.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "agentic path tests",
+            "status": "passed",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 27 tests in 0.167s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `agentic path tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "tool whitelist tests",
+            "status": "passed",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.037s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `tool whitelist tests` passed with exit code 0."
+          },
+          {
+            "command": null,
+            "exit_code": null,
+            "gate": "evaluator review",
+            "status": "skipped",
+            "stderr_tail": "",
+            "stdout_tail": "",
+            "summary": "Evaluator review runs as a dedicated harness worker step."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-23T14:38:51.650852+00:00",
+        "status": "passed",
+        "summary": "Completed 3 quality gates: 2 passed, 0 failed, 1 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "evaluator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S007-evaluator.json",
+        "generator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S007-generator.json",
+        "planner": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S007-planner.json",
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S007-quality-gates.json"
+      },
+      "requires_evaluator": true,
+      "review_decision": null,
+      "review_history": [],
+      "review_notes": "",
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S007"
     }
   },
-  "updated_at": "2026-04-22T21:50:45.496312+00:00"
+  "updated_at": "2026-04-23T14:42:32.165898+00:00"
 }

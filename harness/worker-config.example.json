@@ -20,9 +20,9 @@
       "backend_id": "gemini-npx",
       "enabled": false,
       "description": "Example evaluator configuration using Gemini CLI with Gemini 3.1 Pro Preview when that model is available to the signed-in account.",
-      "input_mode": "prompt-arg",
+      "input_mode": "stdin-prompt",
       "output_mode": "json-in-text",
-      "command": ["npx.cmd", "-y", "@google/gemini-cli", "--model", "gemini-3.1-pro-preview", "--output-format", "json", "-p"]
+      "command": ["npx.cmd", "-y", "@google/gemini-cli", "--model", "gemini-3.1-pro-preview", "--output-format", "json", "--prompt", " "]
     }
   }
 }

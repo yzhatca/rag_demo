@@ -233,12 +233,13 @@ def _parse_output_payload(stdout: str, output_mode: str) -> dict[str, Any]:
                 "parse_error": "No JSON object or array could be extracted from stdout.",
             }
         try:
-            return _ensure_output_mapping(json.loads(json_fragment))
+            parsed_payload = json.loads(json_fragment)
         except json.JSONDecodeError as error:
             return {
                 "raw_stdout": stdout,
                 "parse_error": f"Extracted JSON fragment could not be parsed: {error}",
             }
+        return _normalize_wrapped_output_payload(parsed_payload)
     return {
         "raw_stdout": stdout,
         "parse_error": f"Unsupported worker output mode: {output_mode}",
@@ -330,6 +331,37 @@ def _ensure_output_mapping(parsed_payload: Any) -> dict[str, Any]:
     if isinstance(parsed_payload, dict):
         return parsed_payload
     return {"parsed_output": parsed_payload}
+
+
+def _normalize_wrapped_output_payload(parsed_payload: Any) -> dict[str, Any]:
+    """Normalize wrapped worker payloads that embed the real JSON in a response field.
+
+    Args:
+        parsed_payload: Parsed JSON value extracted from command stdout.
+
+    Returns:
+        dict[str, Any]: Normalized worker payload with wrapper metadata preserved when useful.
+    """
+
+    normalized_payload = _ensure_output_mapping(parsed_payload)
+    response_text = normalized_payload.get("response")
+    if not isinstance(response_text, str):
+        return normalized_payload
+    nested_fragment = _extract_json_fragment(response_text)
+    if nested_fragment is None:
+        return normalized_payload
+    try:
+        nested_payload = _ensure_output_mapping(json.loads(nested_fragment))
+    except json.JSONDecodeError:
+        return normalized_payload
+    wrapper_metadata = {
+        key: value
+        for key, value in normalized_payload.items()
+        if key != "response" and key not in nested_payload
+    }
+    if wrapper_metadata:
+        nested_payload["_worker_wrapper"] = wrapper_metadata
+    return nested_payload
 
 
 def _parse_command(command: str | list[str]) -> list[str]:

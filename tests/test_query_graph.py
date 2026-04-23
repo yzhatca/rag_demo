@@ -21,6 +21,7 @@ class QueryGraphTests(unittest.TestCase):
             router=HybridQueryRouter(),
             retriever=ConnectorBackedRetriever.build_default(),
             answer_builder=GroundedAnswerBuilder(),
+            enable_bounded_agentic_runtime=True,
         )
         self.graph = build_query_graph(query_service=self.query_service)
 
@@ -54,6 +55,29 @@ class QueryGraphTests(unittest.TestCase):
         self.assertEqual(result["route"], "agentic")
         self.assertTrue(result["evidence"])
         self.assertEqual(result["query_complexity"], "complex")
+        self.assertIn("approved_tools=", result["trace_summary"])
+        self.assertIn("trace recorded", result["trace_summary"])
+
+    def test_query_graph_keeps_complex_auto_queries_deterministic_when_flag_is_disabled(self) -> None:
+        """Ensure graph routing honors the bounded-runtime feature flag."""
+
+        query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=ConnectorBackedRetriever.build_default(),
+            answer_builder=GroundedAnswerBuilder(),
+        )
+        graph = build_query_graph(query_service=query_service)
+        result = graph.invoke(
+            {
+                "question": "Compare deterministic and agentic routing approaches",
+                "mode": "auto",
+                "filters": {},
+                "top_k": 3,
+            }
+        )
+        self.assertEqual(result["route"], "deterministic")
+        self.assertEqual(result["query_complexity"], "complex")
+        self.assertIn("feature flag is disabled", result["trace_summary"])
         self.assertIn("trace recorded", result["trace_summary"])
 
 

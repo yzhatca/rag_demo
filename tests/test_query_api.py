@@ -75,6 +75,25 @@ class QueryApiTests(unittest.TestCase):
         )
         self.assertFalse(payload["citations"])
 
+    def test_queries_endpoint_routes_complex_questions_to_agentic(self) -> None:
+        """Ensure the API exposes the bounded agentic path for complex questions."""
+
+        response = self.client.post(
+            "/queries",
+            json={
+                "question": "Compare deterministic and agentic query routing approaches",
+                "mode": "auto",
+                "filters": {},
+                "top_k": 3,
+                "include_trace_summary": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["route"], "agentic")
+        self.assertIn("approved_tools", payload["trace_summary"])
+        self.assertTrue(payload["citations"])
+
 
 if __name__ == "__main__":
     unittest.main()

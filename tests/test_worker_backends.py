@@ -47,8 +47,9 @@ class WorkerBackendsTests(unittest.TestCase):
         )
         planner_config = payload["workers"]["planner"]
         self.assertEqual(planner_config["command"][0], "npx.cmd")
-        self.assertEqual(planner_config["input_mode"], "prompt-arg")
+        self.assertEqual(planner_config["input_mode"], "stdin-prompt")
         self.assertEqual(planner_config["output_mode"], "json-in-text")
+        self.assertEqual(planner_config["command"][-2:], ["--prompt", " "])
 
     def test_probe_reports_auth_missing_for_reachable_gemini_npx(self) -> None:
         """Ensure a reachable Gemini backend is marked not ready without session auth."""

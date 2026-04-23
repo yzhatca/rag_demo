@@ -157,7 +157,19 @@ class QualityGateRunner:
                 "-v",
             ]
         if gate_name == "tool whitelist tests":
-            return "Tool whitelist tests are planned but not implemented yet."
+            return [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_query_service.py",
+                "-v",
+            ]
+        if gate_name == "evaluator review":
+            return "Evaluator review runs as a dedicated harness worker step."
         if gate_name == "eval tests":
             return "Eval tests are planned but not implemented yet."
         if gate_name == "type checks":

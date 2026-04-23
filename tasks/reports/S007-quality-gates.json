@@ -1,0 +1,55 @@
+{
+  "gates": [
+    {
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_query*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "gate": "agentic path tests",
+      "status": "passed",
+      "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 27 tests in 0.167s\n\nOK",
+      "stdout_tail": "",
+      "summary": "Gate `agentic path tests` passed with exit code 0."
+    },
+    {
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_query_service.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "gate": "tool whitelist tests",
+      "status": "passed",
+      "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.037s\n\nOK",
+      "stdout_tail": "",
+      "summary": "Gate `tool whitelist tests` passed with exit code 0."
+    },
+    {
+      "command": null,
+      "exit_code": null,
+      "gate": "evaluator review",
+      "status": "skipped",
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "summary": "Evaluator review runs as a dedicated harness worker step."
+    }
+  ],
+  "passed": true,
+  "started_at": "2026-04-23T14:38:51.650852+00:00",
+  "status": "passed",
+  "summary": "Completed 3 quality gates: 2 passed, 0 failed, 1 skipped."
+}

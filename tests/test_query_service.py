@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from apps.backend.app.models.api import QueryResponse
 from apps.backend.app.models.domain import ChunkEvidence, QueryInput, QueryRoute, UserAccessContext
+from apps.backend.app.services.agentic_tools import RuntimeToolRegistry
 from apps.backend.app.services.answering import GroundedAnswerBuilder
 from apps.backend.app.services.query_service import QueryService
 from apps.backend.app.services.retrieval import ConnectorBackedRetriever, InMemoryRetriever
@@ -42,6 +43,52 @@ class FailingRetriever:
         _ = (query, filters, top_k, access_context)
         raise RuntimeError("connector unavailable")
 
+    def fetch_chunk(
+        self,
+        chunk_id: str,
+        access_context: UserAccessContext,
+    ) -> ChunkEvidence | None:
+        """Raise a deterministic failure for direct chunk fetch calls.
+
+        Args:
+            chunk_id: The chunk identifier requested by the caller.
+            access_context: The source authorization context for the request.
+
+        Returns:
+            ChunkEvidence | None: This method never returns successfully.
+
+        Raises:
+            RuntimeError: Always raised to simulate a runtime failure.
+        """
+
+        _ = (chunk_id, access_context)
+        raise RuntimeError("connector unavailable")
+
+    def fetch_document_context(
+        self,
+        document_id: str,
+        chunk_id: str,
+        access_context: UserAccessContext,
+        window_size: int = 1,
+    ) -> list[ChunkEvidence]:
+        """Raise a deterministic failure for document-context fetch calls.
+
+        Args:
+            document_id: The parent document identifier.
+            chunk_id: The anchor chunk identifier.
+            access_context: The source authorization context for the request.
+            window_size: The requested neighbor window size.
+
+        Returns:
+            list[ChunkEvidence]: This method never returns successfully.
+
+        Raises:
+            RuntimeError: Always raised to simulate a runtime failure.
+        """
+
+        _ = (document_id, chunk_id, access_context, window_size)
+        raise RuntimeError("connector unavailable")
+
 
 class QueryServiceTests(unittest.TestCase):
     """Validate deterministic and agentic query behavior."""
@@ -53,6 +100,7 @@ class QueryServiceTests(unittest.TestCase):
             router=HybridQueryRouter(),
             retriever=ConnectorBackedRetriever.build_default(),
             answer_builder=GroundedAnswerBuilder(),
+            enable_bounded_agentic_runtime=True,
         )
 
     def test_simple_question_routes_to_deterministic_with_citations(self) -> None:
@@ -79,8 +127,35 @@ class QueryServiceTests(unittest.TestCase):
         )
         self.assertEqual(result.route, QueryRoute.AGENTIC)
         self.assertTrue(result.citations)
-        self.assertIn("agentic", result.trace_summary)
+        self.assertIn("agentic_path", result.trace_summary)
+        self.assertIn("approved_tools=", result.trace_summary)
         self.assertIn("bounded agentic path", result.answer)
+
+    def test_complex_question_stays_deterministic_when_agentic_flag_is_disabled(self) -> None:
+        """Ensure complex auto-mode routing remains feature-flagged off by default."""
+
+        query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=ConnectorBackedRetriever.build_default(),
+            answer_builder=GroundedAnswerBuilder(),
+        )
+        result = query_service.run_query(
+            QueryInput(question="Compare deterministic and agentic query routing approaches")
+        )
+        self.assertEqual(result.route, QueryRoute.DETERMINISTIC)
+        self.assertIn("feature flag is disabled", result.trace_summary)
+        self.assertNotIn("agentic_path", result.trace_summary)
+
+    def test_complex_filters_route_to_agentic(self) -> None:
+        """Ensure complex filter combinations still choose the agentic path."""
+
+        result = self.query_service.run_query(
+            QueryInput(
+                question="Summarize across documents by topic and document type",
+                filters={"topicName": "routing", "documentType": "md"},
+            )
+        )
+        self.assertEqual(result.route, QueryRoute.AGENTIC)
 
     def test_filter_alias_is_resolved_for_retrieval(self) -> None:
         """Ensure API-style filter aliases are mapped to retrieval metadata."""
@@ -153,10 +228,30 @@ class QueryServiceTests(unittest.TestCase):
             retriever=low_confidence_retriever,
             answer_builder=GroundedAnswerBuilder(),
             enable_auto_agentic_escalation=True,
+            enable_bounded_agentic_runtime=True,
         )
         result = query_service.run_query(QueryInput(question="What provider is used first?"))
         self.assertEqual(result.route, QueryRoute.AGENTIC)
         self.assertIn("escalated", result.trace_summary)
+
+    def test_agentic_path_stops_at_configured_step_limit(self) -> None:
+        """Ensure the bounded loop stops when the configured step limit is reached."""
+
+        query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=InMemoryRetriever(corpus=[]),
+            answer_builder=GroundedAnswerBuilder(),
+            agentic_step_limit=2,
+            enable_bounded_agentic_runtime=True,
+        )
+        result = query_service.run_query(
+            QueryInput(question="Compare alpha and beta and gamma retrieval notes")
+        )
+        self.assertEqual(result.route, QueryRoute.AGENTIC)
+        self.assertEqual(result.errors[0].error_code, "retrieval.no_evidence")
+        self.assertIn("steps_taken=2/2", result.trace_summary)
+        self.assertIn("step_limit_reached=True", result.trace_summary)
+        self.assertIn("outcome=step_limit_reached", result.trace_summary)
 
     def test_stale_permissions_default_to_deny(self) -> None:
         """Ensure stale permission metadata produces a grounded refusal."""
@@ -267,6 +362,125 @@ class QueryServiceTests(unittest.TestCase):
         )
         response = QueryResponse.from_execution_result(result, include_evidence_snippets=True)
         self.assertIn("PDF, DOCX, XLSX", response.citations[0].evidence_snippet or "")
+
+    def test_runtime_tool_registry_rejects_unapproved_tools(self) -> None:
+        """Ensure the bounded runtime denies tools outside the approved whitelist."""
+
+        registry = RuntimeToolRegistry(retriever=InMemoryRetriever(corpus=[]))
+        with self.assertRaisesRegex(ValueError, "approved whitelist"):
+            registry.invoke("web_search")
+
+
+class RuntimeToolRegistryTests(unittest.TestCase):
+    """Validate the approved runtime-tool registry safety rules."""
+
+    def setUp(self) -> None:
+        """Create a registry backed by mixed-authorization evidence."""
+
+        self.access_context = UserAccessContext(
+            user_id="user:test",
+            source_principals=["principal:test"],
+            source_groups=["group:test"],
+        )
+        self.retriever = InMemoryRetriever(
+            corpus=[
+                ChunkEvidence(
+                    document_id="doc-public",
+                    chunk_id="chunk-public",
+                    title="Public guidance",
+                    text="Public evidence may be used in the bounded agentic path.",
+                    score=0.9,
+                    authorization_status="authorized",
+                    metadata={"topic": "routing", "permissions_status": "current"},
+                ),
+                ChunkEvidence(
+                    document_id="doc-stale",
+                    chunk_id="chunk-stale",
+                    title="Stale guidance",
+                    text="Stale permission metadata must default to deny.",
+                    score=0.95,
+                    authorization_status="authorized",
+                    metadata={"topic": "routing", "permissions_status": "stale"},
+                ),
+                ChunkEvidence(
+                    document_id="doc-secret",
+                    chunk_id="chunk-secret",
+                    title="Restricted guidance",
+                    text="Restricted evidence must never be returned by a runtime tool.",
+                    score=0.98,
+                    authorization_status="denied",
+                    metadata={"topic": "routing", "permissions_status": "current"},
+                ),
+            ]
+        )
+        self.registry = RuntimeToolRegistry(retriever=self.retriever)
+
+    def test_search_documents_filters_unauthorized_results(self) -> None:
+        """Ensure search_documents only returns authorized current-permission evidence."""
+
+        results = self.registry.invoke(
+            "search_documents",
+            query="bounded agentic path routing guidance",
+            filters={},
+            top_k=5,
+            access_context=self.access_context,
+        )
+        self.assertEqual([item.chunk_id for item in results], ["chunk-public"])
+
+    def test_filter_by_metadata_preserves_authorization_boundaries(self) -> None:
+        """Ensure metadata filtering cannot reintroduce unauthorized evidence."""
+
+        results = self.registry.invoke(
+            "filter_by_metadata",
+            candidates=self.retriever.corpus,
+            filters={"topic": "routing"},
+        )
+        self.assertEqual([item.chunk_id for item in results], ["chunk-public"])
+
+    def test_fetch_chunk_returns_none_for_unauthorized_evidence(self) -> None:
+        """Ensure fetch_chunk denies restricted or stale chunks."""
+
+        stale_result = self.registry.invoke(
+            "fetch_chunk",
+            chunk_id="chunk-stale",
+            access_context=self.access_context,
+        )
+        denied_result = self.registry.invoke(
+            "fetch_chunk",
+            chunk_id="chunk-secret",
+            access_context=self.access_context,
+        )
+        public_result = self.registry.invoke(
+            "fetch_chunk",
+            chunk_id="chunk-public",
+            access_context=self.access_context,
+        )
+        self.assertIsNone(stale_result)
+        self.assertIsNone(denied_result)
+        self.assertIsNotNone(public_result)
+        self.assertEqual(public_result.chunk_id, "chunk-public")
+
+    def test_fetch_document_context_filters_unauthorized_neighbors(self) -> None:
+        """Ensure document context stays within authorized current-permission chunks."""
+
+        results = self.registry.invoke(
+            "fetch_document_context",
+            document_id="doc-public",
+            chunk_id="chunk-public",
+            access_context=self.access_context,
+            window_size=2,
+        )
+        self.assertEqual([item.chunk_id for item in results], ["chunk-public"])
+
+    def test_assemble_citations_drops_unauthorized_evidence(self) -> None:
+        """Ensure citation assembly only keeps authorized verifiable evidence."""
+
+        results = self.registry.invoke(
+            "assemble_citations",
+            evidence=self.retriever.corpus,
+            top_k=5,
+        )
+        self.assertEqual([item.chunk_id for item in results], ["chunk-public"])
 
 
 if __name__ == "__main__":
