@@ -96,6 +96,17 @@ class RouteDecision:
 
 
 @dataclass(slots=True)
+class GroundedAnswerResult:
+    """Structured grounded-answer output after citation verification."""
+
+    answer: str
+    confidence: float
+    citations: list[ChunkEvidence]
+    trace_summary: str
+    errors: list[ErrorEnvelope] = field(default_factory=list)
+
+
+@dataclass(slots=True)
 class QueryExecutionResult:
     """Structured result returned by the query service."""
 

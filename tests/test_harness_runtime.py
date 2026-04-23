@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -136,6 +137,29 @@ class HarnessRuntimeTests(unittest.TestCase):
         self.assertTrue((self.reports_dir / "S003-generator.json").exists())
         self.assertTrue((self.reports_dir / "S003-quality-gates.json").exists())
         self.assertTrue(self.loop_state_path.exists())
+
+    def test_story_emits_live_progress_messages_when_enabled(self) -> None:
+        """Ensure progress output is written when a progress stream is configured."""
+
+        progress_stream = io.StringIO()
+        coordinator = HarnessCoordinator(
+            repo_root=self.repo_root,
+            reports_dir=self.reports_dir,
+            loop_state_path=self.loop_state_path,
+            planner=PlannerWorker(repo_root=self.repo_root, use_command_config=False),
+            generator=GeneratorWorker(repo_root=self.repo_root, use_command_config=False),
+            evaluator=EvaluatorWorker(repo_root=self.repo_root, use_command_config=False),
+            quality_gate_runner=PassingQualityGateRunner(),  # type: ignore[arg-type]
+            progress_stream=progress_stream,
+        )
+        final_state = coordinator.run_story("S003")
+        self.assertEqual(final_state["status"], "completed")
+        progress_text = progress_stream.getvalue()
+        self.assertIn("[S003] Starting harness execution.", progress_text)
+        self.assertIn("[S003] Running planner worker.", progress_text)
+        self.assertIn("[S003] Running generator worker.", progress_text)
+        self.assertIn("[S003] Running quality gates.", progress_text)
+        self.assertIn("[S003] Advancing story with final status `completed`.", progress_text)
 
     def test_failed_evaluator_requires_human_review(self) -> None:
         """Ensure evaluator failures pause the story for human review."""

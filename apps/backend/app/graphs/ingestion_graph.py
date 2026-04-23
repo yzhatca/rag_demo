@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Any, TypedDict
+from typing import Any, TypedDict, cast
 
 try:
-    from langgraph.graph import END, START, StateGraph
+    from langgraph.graph import END, START, StateGraph as _LangGraphStateGraph
+    LANGGRAPH_STATE_GRAPH: Any = _LangGraphStateGraph
 except ImportError:  # pragma: no cover - import guard for local bootstrap.
     END = "__end__"
     START = "__start__"
-    StateGraph = None
+    LANGGRAPH_STATE_GRAPH = None
 
 
 class IngestionGraphState(TypedDict, total=False):
@@ -163,10 +164,10 @@ def build_ingestion_graph():
         ImportError: Raised when LangGraph is unavailable in the current environment.
     """
 
-    if StateGraph is None:
+    if LANGGRAPH_STATE_GRAPH is None:
         raise ImportError("LangGraph is required. Install project dependencies before building graphs.")
     nodes = IngestionGraphNodes()
-    graph_builder = StateGraph(IngestionGraphState)
+    graph_builder = LANGGRAPH_STATE_GRAPH(IngestionGraphState)
     graph_builder.add_node("list_source_documents", nodes.list_source_documents)
     graph_builder.add_node("detect_changes", nodes.detect_changes)
     graph_builder.add_node("fetch_document", nodes.fetch_document)
@@ -187,4 +188,3 @@ def build_ingestion_graph():
     graph_builder.add_edge("upsert_index", "record_ingestion_result")
     graph_builder.add_edge("record_ingestion_result", END)
     return graph_builder.compile()
-

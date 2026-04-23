@@ -3,17 +3,18 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from typing import Any, TypedDict
+from typing import Any, TypedDict, cast
 
 from apps.backend.app.models.domain import ChunkEvidence, QueryInput, QueryMode, QueryRoute
 from apps.backend.app.services.query_service import QueryService
 
 try:
-    from langgraph.graph import END, START, StateGraph
+    from langgraph.graph import END, START, StateGraph as _LangGraphStateGraph
+    LANGGRAPH_STATE_GRAPH: Any = _LangGraphStateGraph
 except ImportError:  # pragma: no cover - import guard for local bootstrap.
     END = "__end__"
     START = "__start__"
-    StateGraph = None
+    LANGGRAPH_STATE_GRAPH = None
 
 
 class QueryGraphState(TypedDict, total=False):
@@ -33,6 +34,7 @@ class QueryGraphState(TypedDict, total=False):
     answer: str
     confidence: float
     trace_summary: str
+    errors: list[dict[str, Any]]
 
 
 class QueryGraphNodes:
@@ -174,12 +176,18 @@ class QueryGraphNodes:
             )
             for item in state.get("evidence", [])
         ]
-        answer, confidence, _, trace_summary = self.query_service.answer_builder.answer(
+        answer_result = self.query_service.answer_builder.answer(
             question=state["normalized_question"],
             evidence=evidence_objects,
             route=QueryRoute(state["route"]),
         )
-        return {"answer": answer, "confidence": confidence, "trace_summary": trace_summary}
+        return {
+            "answer": answer_result.answer,
+            "confidence": answer_result.confidence,
+            "evidence": [asdict(item) for item in answer_result.citations],
+            "trace_summary": answer_result.trace_summary,
+            "errors": [asdict(item) for item in answer_result.errors],
+        }
 
     def format_response(self, state: QueryGraphState) -> QueryGraphState:
         """Finalize the graph response payload.
@@ -231,10 +239,12 @@ def build_query_graph(query_service: QueryService):
         ImportError: Raised when LangGraph is not installed in the environment.
     """
 
-    if StateGraph is None:
-        raise ImportError("LangGraph is required. Install project dependencies before building graphs.")
+    if LANGGRAPH_STATE_GRAPH is None:
+        raise ImportError(
+            "LangGraph is required. Install project dependencies before building graphs."
+        )
     nodes = QueryGraphNodes(query_service=query_service)
-    graph_builder = StateGraph(QueryGraphState)
+    graph_builder = LANGGRAPH_STATE_GRAPH(QueryGraphState)
     graph_builder.add_node("normalize_query", nodes.normalize_query)
     graph_builder.add_node("classify_query_complexity", nodes.classify_query_complexity)
     graph_builder.add_node("resolve_filters", nodes.resolve_filters)

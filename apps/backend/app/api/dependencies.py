@@ -21,4 +21,5 @@ def get_query_service() -> QueryService:
         router=HybridQueryRouter(),
         retriever=ConnectorBackedRetriever.build_default(),
         answer_builder=GroundedAnswerBuilder(),
+        enable_extended_citation_metadata=False,
     )

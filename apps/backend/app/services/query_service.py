@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from apps.backend.app.core.errors import build_error_envelope
 from apps.backend.app.models.domain import (
     ChunkEvidence,
     QueryExecutionResult,
@@ -14,7 +15,11 @@ from apps.backend.app.models.domain import (
     UserAccessContext,
 )
 from apps.backend.app.services.answering import GroundedAnswerBuilder
-from apps.backend.app.services.query_processing import decompose_complex_question, normalize_whitespace, rewrite_query
+from apps.backend.app.services.query_processing import (
+    decompose_complex_question,
+    normalize_whitespace,
+    rewrite_query,
+)
 from apps.backend.app.services.retrieval import Retriever
 from apps.backend.app.services.router import HybridQueryRouter
 
@@ -28,6 +33,7 @@ class QueryService:
     answer_builder: GroundedAnswerBuilder
     agentic_step_limit: int = 4
     enable_auto_agentic_escalation: bool = False
+    enable_extended_citation_metadata: bool = False
 
     def run_query(self, request: QueryInput) -> QueryExecutionResult:
         """Execute a query through the starter runtime.
@@ -39,55 +45,79 @@ class QueryService:
             QueryExecutionResult: Structured response data suitable for the API layer.
         """
 
-        normalized_question = self.normalize_query(question=request.question)
-        resolved_filters = self.resolve_filters(filters=request.filters)
-        access_context = self.resolve_access_context(request=request)
-        route_decision = self.router.decide_route(
-            question=normalized_question,
-            mode=request.mode,
-            filters=resolved_filters,
+        route_decision = RouteDecision(
+            route=QueryRoute.DETERMINISTIC,
+            reason="The query did not complete route selection.",
+            confidence=0.0,
         )
-        evidence: list[ChunkEvidence] = []
-        if route_decision.route == QueryRoute.DETERMINISTIC:
-            evidence = self.run_deterministic_retrieval(
+        stage = "normalize_query"
+        try:
+            normalized_question = self.normalize_query(question=request.question)
+            stage = "resolve_filters"
+            resolved_filters = self.resolve_filters(filters=request.filters)
+            stage = "resolve_access_context"
+            access_context = self.resolve_access_context(request=request)
+            stage = "route_query"
+            route_decision = self.router.decide_route(
                 question=normalized_question,
+                mode=request.mode,
                 filters=resolved_filters,
-                top_k=request.top_k,
-                access_context=access_context,
             )
-            if self.should_escalate_to_agentic(evidence=evidence, mode=request.mode):
-                route_decision = RouteDecision(
-                    route=QueryRoute.AGENTIC,
-                    reason="Deterministic retrieval confidence was low, so the query escalated to the agentic path.",
-                    confidence=0.6,
+            evidence: list[ChunkEvidence] = []
+            if route_decision.route == QueryRoute.DETERMINISTIC:
+                stage = "run_deterministic_path"
+                evidence = self.run_deterministic_retrieval(
+                    question=normalized_question,
+                    filters=resolved_filters,
+                    top_k=request.top_k,
+                    access_context=access_context,
                 )
-        if route_decision.route == QueryRoute.AGENTIC:
-            evidence = self.run_agentic_retrieval(
+                if self.should_escalate_to_agentic(evidence=evidence, mode=request.mode):
+                    route_decision = RouteDecision(
+                        route=QueryRoute.AGENTIC,
+                        reason=(
+                            "Deterministic retrieval confidence was low, so the query "
+                            "escalated to the agentic path."
+                        ),
+                        confidence=0.6,
+                    )
+            if route_decision.route == QueryRoute.AGENTIC:
+                stage = "run_agentic_path"
+                evidence = self.run_agentic_retrieval(
+                    question=normalized_question,
+                    filters=resolved_filters,
+                    top_k=request.top_k,
+                    access_context=access_context,
+                )
+            stage = "grounded_answer"
+            answer_result = self.answer_builder.answer(
                 question=normalized_question,
-                filters=resolved_filters,
-                top_k=request.top_k,
-                access_context=access_context,
+                evidence=evidence,
+                route=route_decision.route,
             )
-        answer, confidence, errors, answer_trace = self.answer_builder.answer(
-            question=normalized_question,
-            evidence=evidence,
-            route=route_decision.route,
-        )
-        trace_summary = (
-            f"route={route_decision.route.value}; reason={route_decision.reason}; "
-            f"router_confidence={route_decision.confidence:.2f}; "
-            f"retrieval_query={rewrite_query(normalized_question)}; "
-            f"filters={resolved_filters}; access_tenant={access_context.tenant_id}; {answer_trace}"
-        )
-        return QueryExecutionResult(
-            answer=answer,
-            route=route_decision.route,
-            route_reason=route_decision.reason,
-            confidence=confidence,
-            citations=evidence,
-            trace_summary=trace_summary if request.include_trace_summary else "",
-            errors=errors,
-        )
+            trace_summary = self.build_trace_summary(
+                route_decision=route_decision,
+                normalized_question=normalized_question,
+                resolved_filters=resolved_filters,
+                access_context=access_context,
+                answer_trace=answer_result.trace_summary,
+            )
+            return QueryExecutionResult(
+                answer=answer_result.answer,
+                route=route_decision.route,
+                route_reason=route_decision.reason,
+                confidence=answer_result.confidence,
+                citations=answer_result.citations,
+                trace_summary=trace_summary if request.include_trace_summary else "",
+                errors=answer_result.errors,
+            )
+        except Exception as error:  # pragma: no cover - exercised by explicit failure tests.
+            return self.build_failure_result(
+                request=request,
+                route_decision=route_decision,
+                stage=stage,
+                error=error,
+            )
 
     def normalize_query(self, question: str) -> str:
         """Normalize a user question for routing and retrieval.
@@ -227,3 +257,80 @@ class QueryService:
         if not evidence:
             return True
         return evidence[0].score < 0.6
+
+    def build_trace_summary(
+        self,
+        route_decision: RouteDecision,
+        normalized_question: str,
+        resolved_filters: dict[str, object],
+        access_context: UserAccessContext,
+        answer_trace: str,
+    ) -> str:
+        """Build the bounded operational trace summary for a completed query.
+
+        Args:
+            route_decision: The chosen route metadata.
+            normalized_question: The normalized user question.
+            resolved_filters: The normalized metadata filters.
+            access_context: The resolved authorization context.
+            answer_trace: The grounded-answer summary built after citation verification.
+
+        Returns:
+            str: A compact trace summary suitable for API and operator views.
+        """
+
+        return (
+            f"route={route_decision.route.value}; reason={route_decision.reason}; "
+            f"router_confidence={route_decision.confidence:.2f}; "
+            f"retrieval_query={rewrite_query(normalized_question)}; "
+            f"filters={resolved_filters}; access_tenant={access_context.tenant_id}; {answer_trace}"
+        )
+
+    def build_failure_result(
+        self,
+        request: QueryInput,
+        route_decision: RouteDecision,
+        stage: str,
+        error: Exception,
+    ) -> QueryExecutionResult:
+        """Wrap runtime failures in the stable query response contract.
+
+        Args:
+            request: The original domain request.
+            route_decision: The latest known route decision.
+            stage: The query stage that raised the failure.
+            error: The raised exception.
+
+        Returns:
+            QueryExecutionResult: A conservative failure result with an AI-friendly envelope.
+        """
+
+        envelope = build_error_envelope(
+            error_code="query.execution_failed",
+            message="The query workflow failed before a grounded answer could be completed.",
+            cause=f"{error.__class__.__name__} interrupted the {stage} stage.",
+            suggested_fix=(
+                "Inspect the query stage, connector health, and authorization "
+                "metadata before retrying."
+            ),
+            retryable=True,
+            context={
+                "stage": stage,
+                "route": route_decision.route.value,
+                "mode": request.mode.value,
+                "top_k": request.top_k,
+            },
+        )
+        trace_summary = (
+            f"route={route_decision.route.value}; stage={stage}; "
+            "query workflow failed and returned an AI-friendly error envelope."
+        )
+        return QueryExecutionResult(
+            answer="A grounded answer could not be produced because the query workflow failed.",
+            route=route_decision.route,
+            route_reason=route_decision.reason,
+            confidence=0.0,
+            citations=[],
+            trace_summary=trace_summary if request.include_trace_summary else "",
+            errors=[envelope],
+        )

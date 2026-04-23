@@ -1,0 +1,62 @@
+{
+  "gates": [
+    {
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_query_service.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "gate": "response contract tests",
+      "status": "passed",
+      "stderr_tail": "Ensure unverifiable citations are rejected before answer synthesis. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_query_failures_return_ai_friendly_error_envelopes (test_query_service.QueryServiceTests.test_query_failures_return_ai_friendly_error_envelopes)\nEnsure runtime failures return the documented error envelope shape. ... ok\ntest_query_response_can_expose_ui_safe_snippets_when_enabled (test_query_service.QueryServiceTests.test_query_response_can_expose_ui_safe_snippets_when_enabled)\nEnsure extended citation snippets are available behind an explicit flag. ... ok\ntest_query_response_snippets_remain_feature_flagged_off_by_default (test_query_service.QueryServiceTests.test_query_response_snippets_remain_feature_flagged_off_by_default)\nEnsure the stable response contract does not expose new fields by default. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.002s\n\nOK",
+      "stdout_tail": "",
+      "summary": "Gate `response contract tests` passed with exit code 0."
+    },
+    {
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_query_service.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "gate": "error envelope tests",
+      "status": "passed",
+      "stderr_tail": "Ensure unverifiable citations are rejected before answer synthesis. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_query_failures_return_ai_friendly_error_envelopes (test_query_service.QueryServiceTests.test_query_failures_return_ai_friendly_error_envelopes)\nEnsure runtime failures return the documented error envelope shape. ... ok\ntest_query_response_can_expose_ui_safe_snippets_when_enabled (test_query_service.QueryServiceTests.test_query_response_can_expose_ui_safe_snippets_when_enabled)\nEnsure extended citation snippets are available behind an explicit flag. ... ok\ntest_query_response_snippets_remain_feature_flagged_off_by_default (test_query_service.QueryServiceTests.test_query_response_snippets_remain_feature_flagged_off_by_default)\nEnsure the stable response contract does not expose new fields by default. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.002s\n\nOK",
+      "stdout_tail": "",
+      "summary": "Gate `error envelope tests` passed with exit code 0."
+    },
+    {
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-m",
+        "mypy",
+        "apps",
+        "harness",
+        "scripts"
+      ],
+      "exit_code": 0,
+      "gate": "type checks",
+      "status": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "Success: no issues found in 60 source files",
+      "summary": "Gate `type checks` passed with exit code 0."
+    }
+  ],
+  "passed": true,
+  "started_at": "2026-04-22T21:50:45.473538+00:00",
+  "status": "passed",
+  "summary": "Completed 3 quality gates: 3 passed, 0 failed, 0 skipped."
+}

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from apps.backend.app.core.errors import build_error_envelope
-from apps.backend.app.models.domain import ChunkEvidence, ErrorEnvelope, QueryRoute
+from apps.backend.app.models.domain import ChunkEvidence, GroundedAnswerResult, QueryRoute
 
 
 @dataclass(slots=True)
@@ -17,7 +17,7 @@ class GroundedAnswerBuilder:
         question: str,
         evidence: list[ChunkEvidence],
         route: QueryRoute,
-    ) -> tuple[str, float, list[ErrorEnvelope], str]:
+    ) -> GroundedAnswerResult:
         """Create a grounded answer and trace summary.
 
         Args:
@@ -26,43 +26,163 @@ class GroundedAnswerBuilder:
             route: The routed execution path.
 
         Returns:
-            tuple[str, float, list[ErrorEnvelope], str]: The answer text, confidence,
-            error list, and trace summary.
+            GroundedAnswerResult: The grounded answer, filtered citations, trace data,
+            and any conservative refusal envelopes.
         """
 
-        if not evidence:
-            error = build_error_envelope(
-                error_code="retrieval.no_evidence",
-                message="No evidence was found for the requested query.",
-                cause="The retrieval path did not return any chunks that satisfied the query and filters.",
-                suggested_fix="Relax filters, add more source documents, or switch to agentic mode.",
-                retryable=True,
-                context={"route": route.value, "question": question},
-            )
-            return (
-                "Insufficient evidence is available to answer this question reliably.",
-                0.2,
-                [error],
-                f"{route.value} fixed path completed without evidence and returned a grounded refusal.",
-            )
-        top_evidence = evidence[0]
-        supporting_evidence = evidence[1:3]
-        answer_parts = [
-            f"The strongest evidence says: {top_evidence.text}",
-        ]
-        if supporting_evidence:
-            support_titles = ", ".join(item.title for item in supporting_evidence)
-            answer_parts.append(f"Supporting evidence was also found in: {support_titles}.")
-        answer_parts.append(
-            f"This answer was generated through the {route.value} path and includes traceable citations."
+        citations, dropped_unauthorized, dropped_unverifiable = self._verify_citations(
+            evidence=evidence
         )
-        answer_text = " ".join(answer_parts)
+        if not citations:
+            return self._build_refusal(
+                question=question,
+                route=route,
+                evidence_count=len(evidence),
+                dropped_unauthorized=dropped_unauthorized,
+                dropped_unverifiable=dropped_unverifiable,
+            )
+        answer_text = self._compose_grounded_answer(citations=citations)
         confidence = round(
-            min(0.99, sum(item.score for item in evidence[:3]) / max(1, len(evidence[:3]))),
+            min(0.99, sum(item.score for item in citations[:3]) / max(1, len(citations[:3]))),
             2,
         )
         trace_summary = (
-            f"{route.value} fixed path answered the question using {len(evidence)} evidence chunks; "
-            f"citations={len(evidence)}; top citation={top_evidence.document_id}/{top_evidence.chunk_id}."
+            f"{route.value} grounded answer used {len(citations)} authorized citations; "
+            f"dropped_unauthorized={dropped_unauthorized}; "
+            f"dropped_unverifiable={dropped_unverifiable}; "
+            f"top_citation={citations[0].document_id}/{citations[0].chunk_id}."
         )
-        return answer_text, confidence, [], trace_summary
+        return GroundedAnswerResult(
+            answer=answer_text,
+            confidence=confidence,
+            citations=citations,
+            trace_summary=trace_summary,
+        )
+
+    def _verify_citations(
+        self,
+        evidence: list[ChunkEvidence],
+    ) -> tuple[list[ChunkEvidence], int, int]:
+        """Filter evidence down to citation-safe authorized chunks.
+
+        Args:
+            evidence: Ranked retrieval evidence before citation verification.
+
+        Returns:
+            tuple[list[ChunkEvidence], int, int]: Authorized citations, unauthorized
+            drop count, and unverifiable drop count.
+        """
+
+        verified_citations: list[ChunkEvidence] = []
+        seen_pairs: set[tuple[str, str]] = set()
+        dropped_unauthorized = 0
+        dropped_unverifiable = 0
+        for item in evidence:
+            if item.authorization_status != "authorized":
+                dropped_unauthorized += 1
+                continue
+            if item.metadata.get("permissions_status") not in {None, "", "current"}:
+                dropped_unauthorized += 1
+                continue
+            if not item.document_id or not item.chunk_id:
+                dropped_unverifiable += 1
+                continue
+            citation_key = (item.document_id, item.chunk_id)
+            if citation_key in seen_pairs:
+                continue
+            seen_pairs.add(citation_key)
+            verified_citations.append(item)
+        return verified_citations, dropped_unauthorized, dropped_unverifiable
+
+    def _build_refusal(
+        self,
+        question: str,
+        route: QueryRoute,
+        evidence_count: int,
+        dropped_unauthorized: int,
+        dropped_unverifiable: int,
+    ) -> GroundedAnswerResult:
+        """Build a conservative refusal when grounded evidence is insufficient.
+
+        Args:
+            question: The normalized user question.
+            route: The routed execution path.
+            evidence_count: The number of evidence candidates seen before verification.
+            dropped_unauthorized: Count of evidence candidates rejected by authorization checks.
+            dropped_unverifiable: Count of evidence candidates rejected by citation checks.
+
+        Returns:
+            GroundedAnswerResult: A refusal payload with a structured AI-friendly error.
+        """
+
+        if evidence_count == 0:
+            error = build_error_envelope(
+                error_code="retrieval.no_evidence",
+                message="No evidence was found for the requested query.",
+                cause=(
+                    "The retrieval path did not return any chunks that satisfied "
+                    "the query and filters."
+                ),
+                suggested_fix=(
+                    "Relax filters, add more source documents, or switch to "
+                    "agentic mode."
+                ),
+                retryable=True,
+                context={"route": route.value, "question": question},
+            )
+            trace_summary = (
+                f"{route.value} grounded answer returned a refusal because "
+                "retrieval produced no evidence."
+            )
+        else:
+            error = build_error_envelope(
+                error_code="answering.no_authorized_evidence",
+                message="No authorized evidence remained after citation verification.",
+                cause=(
+                    "Retrieved evidence failed authorization re-verification or "
+                    "citation identifier checks."
+                ),
+                suggested_fix=(
+                    "Refresh permission metadata, verify chunk identifiers, or "
+                    "broaden the search scope."
+                ),
+                retryable=True,
+                context={
+                    "route": route.value,
+                    "evidence_candidates": evidence_count,
+                    "dropped_unauthorized": dropped_unauthorized,
+                    "dropped_unverifiable": dropped_unverifiable,
+                },
+            )
+            trace_summary = (
+                f"{route.value} grounded answer returned a refusal after citation verification; "
+                f"dropped_unauthorized={dropped_unauthorized}; "
+                f"dropped_unverifiable={dropped_unverifiable}."
+            )
+        return GroundedAnswerResult(
+            answer=(
+                "Insufficient authorized evidence is available to answer this "
+                "question reliably."
+            ),
+            confidence=0.2,
+            citations=[],
+            trace_summary=trace_summary,
+            errors=[error],
+        )
+
+    def _compose_grounded_answer(self, citations: list[ChunkEvidence]) -> str:
+        """Compose answer text using only authorized citation content.
+
+        Args:
+            citations: Citation-safe evidence records.
+
+        Returns:
+            str: Grounded answer text derived only from the cited evidence.
+        """
+
+        grounded_segments: list[str] = []
+        for item in citations[:2]:
+            segment = " ".join(item.text.split())
+            if segment and segment not in grounded_segments:
+                grounded_segments.append(segment)
+        return " ".join(grounded_segments)

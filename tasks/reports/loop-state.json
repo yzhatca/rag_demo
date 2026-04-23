@@ -1,5 +1,5 @@
 {
-  "active_story_id": "S005",
+  "active_story_id": "S006",
   "stories": {
     "S003": {
       "contract": {
@@ -608,7 +608,251 @@
       "round_number": 1,
       "status": "completed",
       "story_id": "S005"
+    },
+    "S006": {
+      "contract": {
+        "acceptance_criteria": [
+          "Grounded answers do not hallucinate beyond supplied evidence",
+          "Responses expose answer, route, confidence, citations, and trace summary",
+          "AI-friendly error envelopes are returned on failure"
+        ],
+        "design_inputs": [
+          "docs/security-authz.md",
+          "docs/retrieval-design.md",
+          "docs/tools-catalog.md",
+          "docs/ui-spec.md"
+        ],
+        "goal": "Ensure answers are derived only from evidence and expose a stable API contract.",
+        "in_scope": [
+          "Implement grounded answer builder",
+          "Bind citations to document and chunk ids",
+          "Finalize query response formatting"
+        ],
+        "merge_target": "phase/retrieval-and-answer-foundation",
+        "out_of_scope": [
+          "Freeform reasoning trace exposure",
+          "Agentic tool planning"
+        ],
+        "phase_id": "PHASE-2",
+        "quality_gates": [
+          "response contract tests",
+          "error envelope tests",
+          "type checks"
+        ],
+        "remote_sync_on_phase_completion": true,
+        "requires_evaluator": false,
+        "requires_phase_branch": true,
+        "story_id": "S006",
+        "title": "Implement grounded answering and response formatting",
+        "working_branch_pattern": "feature/<story-id>-<slug>"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S006.json",
+      "current_step": "advance_story",
+      "evaluator_output": {},
+      "evaluator_verdict": "NOT_RUN",
+      "generator_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--unsafe-write",
+          "--reasoning-effort",
+          "high",
+          "You are the generator worker for a harness-driven software project.\nYou must directly edit repository files in the current workspace to implement the story before returning.\nStay within the contract, the required design inputs, and the listed implementation targets unless a closely related supporting file must also change.\nDo not only describe a plan. Make the code and test changes needed for this round, then report what you changed.\nRead AGENTS.md first, then read the required design inputs for this story before proposing implementation work.\nReturn only JSON.\nRequired JSON keys: story_id, generation_mode, implementation_targets, scope_summary, acceptance_focus, repair_findings, changed_files.\nOptional JSON keys: human_review_notes, tests_ran, remaining_risks.\nUse the planner output and repair context to determine what code to change in this round.\n\nStory ID: S006\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/retrieval-and-answer-foundation\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Grounded answers do not hallucinate beyond supplied evidence\",\n    \"Responses expose answer, route, confidence, citations, and trace summary\",\n    \"AI-friendly error envelopes are returned on failure\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"goal\": \"Ensure answers are derived only from evidence and expose a stable API contract.\",\n  \"in_scope\": [\n    \"Implement grounded answer builder\",\n    \"Bind citations to document and chunk ids\",\n    \"Finalize query response formatting\"\n  ],\n  \"merge_target\": \"phase/retrieval-and-answer-foundation\",\n  \"out_of_scope\": [\n    \"Freeform reasoning trace exposure\",\n    \"Agentic tool planning\"\n  ],\n  \"phase_id\": \"PHASE-2\",\n  \"quality_gates\": [\n    \"response contract tests\",\n    \"error envelope tests\",\n    \"type checks\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": false,\n  \"requires_phase_branch\": true,\n  \"story_id\": \"S006\",\n  \"title\": \"Implement grounded answering and response formatting\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}\n\nPlanner output JSON:\n{\n  \"command\": [\n    \"python\",\n    \"scripts/codex_wsl_worker.py\",\n    \"--model\",\n    \"gpt-5.4\",\n    \"--reasoning-effort\",\n    \"xhigh\",\n    \"You are the planner worker for a harness-driven software project.\\nRead AGENTS.md first, then read the required design inputs for this story before planning.\\nRead the story contract below and return only JSON.\\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\\nDo not add prose outside the JSON object.\\n\\nStory ID: S006\\nRequired design inputs:\\n- docs/security-authz.md\\n- docs/retrieval-design.md\\n- docs/tools-catalog.md\\n- docs/ui-spec.md\\n\\nRepository workflow:\\n- working_branch_pattern: feature/<story-id>-<slug>\\n- merge_target: phase/retrieval-and-answer-foundation\\n- requires_phase_branch: True\\n- remote_sync_on_phase_completion: True\\n- phase-complete work must be synchronized to origin after validation\\nContract JSON:\\n{\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Grounded answers do not hallucinate beyond supplied evidence\\\",\\n    \\\"Responses expose answer, route, confidence, citations, and trace summary\\\",\\n    \\\"AI-friendly error envelopes are returned on failure\\\"\\n  ],\\n  \\\"design_inputs\\\": [\\n    \\\"docs/security-authz.md\\\",\\n    \\\"docs/retrieval-design.md\\\",\\n    \\\"docs/tools-catalog.md\\\",\\n    \\\"docs/ui-spec.md\\\"\\n  ],\\n  \\\"goal\\\": \\\"Ensure answers are derived only from evidence and expose a stable API contract.\\\",\\n  \\\"in_scope\\\": [\\n    \\\"Implement grounded answer builder\\\",\\n    \\\"Bind citations to document and chunk ids\\\",\\n    \\\"Finalize query response formatting\\\"\\n  ],\\n  \\\"merge_target\\\": \\\"phase/retrieval-and-answer-foundation\\\",\\n  \\\"out_of_scope\\\": [\\n    \\\"Freeform reasoning trace exposure\\\",\\n    \\\"Agentic tool planning\\\"\\n  ],\\n  \\\"phase_id\\\": \\\"PHASE-2\\\",\\n  \\\"quality_gates\\\": [\\n    \\\"response contract tests\\\",\\n    \\\"error envelope tests\\\",\\n    \\\"type checks\\\"\\n  ],\\n  \\\"remote_sync_on_phase_completion\\\": true,\\n  \\\"requires_evaluator\\\": false,\\n  \\\"requires_phase_branch\\\": true,\\n  \\\"story_id\\\": \\\"S006\\\",\\n  \\\"title\\\": \\\"Implement grounded answering and response formatting\\\",\\n  \\\"working_branch_pattern\\\": \\\"feature/<story-id>-<slug>\\\"\\n}\"\n  ],\n  \"description\": \"OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.\",\n  \"exit_code\": 0,\n  \"input_mode\": \"prompt-arg\",\n  \"mode\": \"command\",\n  \"output\": {\n    \"acceptance_criteria\": [\n      \"Grounded answers do not hallucinate beyond supplied evidence\",\n      \"Responses expose answer, route, confidence, citations, and trace summary\",\n      \"AI-friendly error envelopes are returned on failure\"\n    ],\n    \"goal\": \"Ensure query responses are synthesized only from authorized evidence, preserve citation traceability to document_id plus chunk_id, and expose a stable grounded-answer API contract with conservative AI-friendly failure handling.\",\n    \"phase_id\": \"PHASE-2\",\n    \"quality_gates\": [\n      \"response contract tests\",\n      \"error envelope tests\",\n      \"type checks\"\n    ],\n    \"recommended_subtasks\": [\n      \"Refactor the grounded answer builder so answer text is synthesized only from retrieved authorized chunks, refuses when evidence is missing or unverifiable, and keeps trace output bounded to an operational summary instead of freeform reasoning.\",\n      \"Add an explicit citation assembly and authorization re-verification step before response formatting so every citation remains bound to document_id plus chunk_id, preserves title, source, section, and page metadata, and carries a UI-safe evidence snippet for drilldown.\",\n      \"Unify the domain result, query graph state, and FastAPI response formatter around one stable QueryResponse shape that consistently exposes answer, route, confidence, citations, and trace_summary across supported routes, and gate any client-visible response-shape change behind a feature flag by default until validated.\",\n      \"Ensure unauthorized or incomplete evidence never appears in answer text, citations, or trace details by applying deny-by-default rules at citation time and preferring a grounded refusal when authorization state is missing, stale, or inconsistent.\",\n      \"Wrap retrieval, authorization lookup, and response-formatting failures in AI-friendly error envelopes so the API returns structured failure details without leaking restricted content or raw exceptions.\",\n      \"Add FastAPI response contract tests, grounded-answer and citation-integrity tests, no-evidence and unauthorized-evidence regressions, error-envelope serialization tests, and type checks for the finalized response path.\"\n    ],\n    \"requires_evaluator\": false,\n    \"story_id\": \"S006\",\n    \"title\": \"Implement grounded answering and response formatting\"\n  },\n  \"output_mode\": \"json\",\n  \"status\": \"completed\",\n  \"stderr_tail\": \"\",\n  \"stdout_tail\": \"  \\\"recommended_subtasks\\\": [\\n    \\\"Refactor the grounded answer builder so answer text is synthesized only from retrieved authorized chunks, refuses when evidence is missing or unverifiable, and keeps trace output bounded to an operational summary instead of freeform reasoning.\\\",\\n    \\\"Add an explicit citation assembly and authorization re-verification step before response formatting so every citation remains bound to document_id plus chunk_id, preserves title, source, section, and page metadata, and carries a UI-safe evidence snippet for drilldown.\\\",\\n    \\\"Unify the domain result, query graph state, and FastAPI response formatter around one stable QueryResponse shape that consistently exposes answer, route, confidence, citations, and trace_summary across supported routes, and gate any client-visible response-shape change behind a feature flag by default until validated.\\\",\\n    \\\"Ensure unauthorized or incomplete evidence never appears in answer text, citations, or trace details by applying deny-by-default rules at citation time and preferring a grounded refusal when authorization state is missing, stale, or inconsistent.\\\",\\n    \\\"Wrap retrieval, authorization lookup, and response-formatting failures in AI-friendly error envelopes so the API returns structured failure details without leaking restricted content or raw exceptions.\\\",\\n    \\\"Add FastAPI response contract tests, grounded-answer and citation-integrity tests, no-evidence and unauthorized-evidence regressions, error-envelope serialization tests, and type checks for the finalized response path.\\\"\\n  ],\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Grounded answers do not hallucinate beyond supplied evidence\\\",\\n    \\\"Responses expose answer, route, confidence, citations, and trace summary\\\",\\n    \\\"AI-friendly error envelopes are returned on failure\\\"\\n  ],\\n  \\\"quality_gates\\\": [\\n    \\\"response contract tests\\\",\\n    \\\"error envelope tests\\\",\\n    \\\"type checks\\\"\\n  ],\\n  \\\"requires_evaluator\\\": false\\n}\",\n  \"summary\": \"Worker `codex-planner` finished with exit code 0.\",\n  \"timestamp\": \"2026-04-22T20:44:52.769794+00:00\",\n  \"worker\": \"codex-planner\"\n}\n\nRepair context JSON:\n{}"
+        ],
+        "description": "OpenAI Codex generator using GPT-5.4 with high reasoning effort through the WSL wrapper and direct-write mode for repository edits.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_focus": [
+            "Grounded answers now refuse when evidence is missing, unauthorized, stale, or unverifiable instead of synthesizing beyond verified citations.",
+            "Responses continue to expose answer, route, confidence, citations, and trace_summary, with citations bound to document_id plus chunk_id and default-off snippet expansion.",
+            "Failures in retrieval or response building now return AI-friendly error envelopes inside the stable query response contract."
+          ],
+          "changed_files": [
+            "apps/backend/app/models/domain.py",
+            "apps/backend/app/services/answering.py",
+            "apps/backend/app/services/query_service.py",
+            "apps/backend/app/models/api.py",
+            "apps/backend/app/api/dependencies.py",
+            "apps/backend/app/api/routes/queries.py",
+            "apps/backend/app/graphs/query_graph.py",
+            "tests/test_query_service.py",
+            "tests/test_query_api.py"
+          ],
+          "generation_mode": "generator_direct_edit",
+          "implementation_targets": [
+            "apps/backend/app/services/answering.py",
+            "apps/backend/app/services/query_service.py",
+            "apps/backend/app/models/domain.py",
+            "apps/backend/app/models/api.py",
+            "apps/backend/app/api/routes/queries.py",
+            "apps/backend/app/api/dependencies.py",
+            "apps/backend/app/graphs/query_graph.py",
+            "tests/test_query_service.py",
+            "tests/test_query_api.py"
+          ],
+          "remaining_risks": [
+            "`python3 -m mypy apps/backend/app` could not be run because `mypy` is not installed in this workspace.",
+            "`python3 -m ruff check apps/backend/app tests/test_query_service.py tests/test_query_api.py` could not be run because `ruff` is not installed in this workspace."
+          ],
+          "repair_findings": [],
+          "scope_summary": [
+            "Hardened grounded answering so answers are composed only from citation-safe evidence after authorization and identifier re-verification.",
+            "Added conservative refusal handling for no-evidence and no-authorized-evidence cases, plus stable AI-friendly error envelopes for query workflow failures.",
+            "Stabilized query response formatting with shared grounded-answer result objects, sanitized citations, and default-off extended citation snippets behind a service flag.",
+            "Extended query graph and API coverage so sanitized citations, trace summaries, and error envelopes are exercised by contract tests."
+          ],
+          "story_id": "S006",
+          "tests_ran": [
+            "python3 -m unittest tests.test_query_service tests.test_query_api tests.test_query_graph",
+            "python3 -m compileall apps/backend/app tests/test_query_service.py tests/test_query_api.py tests/test_query_graph.py"
+          ]
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "{\"story_id\":\"S006\",\"generation_mode\":\"generator_direct_edit\",\"implementation_targets\":[\"apps/backend/app/services/answering.py\",\"apps/backend/app/services/query_service.py\",\"apps/backend/app/models/domain.py\",\"apps/backend/app/models/api.py\",\"apps/backend/app/api/routes/queries.py\",\"apps/backend/app/api/dependencies.py\",\"apps/backend/app/graphs/query_graph.py\",\"tests/test_query_service.py\",\"tests/test_query_api.py\"],\"scope_summary\":[\"Hardened grounded answering so answers are composed only from citation-safe evidence after authorization and identifier re-verification.\",\"Added conservative refusal handling for no-evidence and no-authorized-evidence cases, plus stable AI-friendly error envelopes for query workflow failures.\",\"Stabilized query response formatting with shared grounded-answer result objects, sanitized citations, and default-off extended citation snippets behind a service flag.\",\"Extended query graph and API coverage so sanitized citations, trace summaries, and error envelopes are exercised by contract tests.\"],\"acceptance_focus\":[\"Grounded answers now refuse when evidence is missing, unauthorized, stale, or unverifiable instead of synthesizing beyond verified citations.\",\"Responses continue to expose answer, route, confidence, citations, and trace_summary, with citations bound to document_id plus chunk_id and default-off snippet expansion.\",\"Failures in retrieval or response building now return AI-friendly error envelopes inside the stable query response contract.\"],\"repair_findings\":[],\"changed_files\":[\"apps/backend/app/models/domain.py\",\"apps/backend/app/services/answering.py\",\"apps/backend/app/services/query_service.py\",\"apps/backend/app/models/api.py\",\"apps/backend/app/api/dependencies.py\",\"apps/backend/app/api/routes/queries.py\",\"apps/backend/app/graphs/query_graph.py\",\"tests/test_query_service.py\",\"tests/test_query_api.py\"],\"tests_ran\":[\"python3 -m unittest tests.test_query_service tests.test_query_api tests.test_query_graph\",\"python3 -m compileall apps/backend/app tests/test_query_service.py tests/test_query_api.py tests/test_query_graph.py\"],\"remaining_risks\":[\"`python3 -m mypy apps/backend/app` could not be run because `mypy` is not installed in this workspace.\",\"`python3 -m ruff check apps/backend/app tests/test_query_service.py tests/test_query_api.py` could not be run because `ruff` is not installed in this workspace.\"]}",
+        "summary": "Worker `codex-generator` finished with exit code 0.",
+        "timestamp": "2026-04-22T20:53:36.753247+00:00",
+        "worker": "codex-generator"
+      },
+      "history": [
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-22T20:53:37.380577+00:00"
+        }
+      ],
+      "human_review_output": {},
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--reasoning-effort",
+          "xhigh",
+          "You are the planner worker for a harness-driven software project.\nRead AGENTS.md first, then read the required design inputs for this story before planning.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S006\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/retrieval-and-answer-foundation\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Grounded answers do not hallucinate beyond supplied evidence\",\n    \"Responses expose answer, route, confidence, citations, and trace summary\",\n    \"AI-friendly error envelopes are returned on failure\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"goal\": \"Ensure answers are derived only from evidence and expose a stable API contract.\",\n  \"in_scope\": [\n    \"Implement grounded answer builder\",\n    \"Bind citations to document and chunk ids\",\n    \"Finalize query response formatting\"\n  ],\n  \"merge_target\": \"phase/retrieval-and-answer-foundation\",\n  \"out_of_scope\": [\n    \"Freeform reasoning trace exposure\",\n    \"Agentic tool planning\"\n  ],\n  \"phase_id\": \"PHASE-2\",\n  \"quality_gates\": [\n    \"response contract tests\",\n    \"error envelope tests\",\n    \"type checks\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": false,\n  \"requires_phase_branch\": true,\n  \"story_id\": \"S006\",\n  \"title\": \"Implement grounded answering and response formatting\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}"
+        ],
+        "description": "OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_criteria": [
+            "Grounded answers do not hallucinate beyond supplied evidence",
+            "Responses expose answer, route, confidence, citations, and trace summary",
+            "AI-friendly error envelopes are returned on failure"
+          ],
+          "goal": "Ensure query responses are synthesized only from authorized evidence, preserve citation traceability to document_id plus chunk_id, and expose a stable grounded-answer API contract with conservative AI-friendly failure handling.",
+          "phase_id": "PHASE-2",
+          "quality_gates": [
+            "response contract tests",
+            "error envelope tests",
+            "type checks"
+          ],
+          "recommended_subtasks": [
+            "Refactor the grounded answer builder so answer text is synthesized only from retrieved authorized chunks, refuses when evidence is missing or unverifiable, and keeps trace output bounded to an operational summary instead of freeform reasoning.",
+            "Add an explicit citation assembly and authorization re-verification step before response formatting so every citation remains bound to document_id plus chunk_id, preserves title, source, section, and page metadata, and carries a UI-safe evidence snippet for drilldown.",
+            "Unify the domain result, query graph state, and FastAPI response formatter around one stable QueryResponse shape that consistently exposes answer, route, confidence, citations, and trace_summary across supported routes, and gate any client-visible response-shape change behind a feature flag by default until validated.",
+            "Ensure unauthorized or incomplete evidence never appears in answer text, citations, or trace details by applying deny-by-default rules at citation time and preferring a grounded refusal when authorization state is missing, stale, or inconsistent.",
+            "Wrap retrieval, authorization lookup, and response-formatting failures in AI-friendly error envelopes so the API returns structured failure details without leaking restricted content or raw exceptions.",
+            "Add FastAPI response contract tests, grounded-answer and citation-integrity tests, no-evidence and unauthorized-evidence regressions, error-envelope serialization tests, and type checks for the finalized response path."
+          ],
+          "requires_evaluator": false,
+          "story_id": "S006",
+          "title": "Implement grounded answering and response formatting"
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "  \"recommended_subtasks\": [\n    \"Refactor the grounded answer builder so answer text is synthesized only from retrieved authorized chunks, refuses when evidence is missing or unverifiable, and keeps trace output bounded to an operational summary instead of freeform reasoning.\",\n    \"Add an explicit citation assembly and authorization re-verification step before response formatting so every citation remains bound to document_id plus chunk_id, preserves title, source, section, and page metadata, and carries a UI-safe evidence snippet for drilldown.\",\n    \"Unify the domain result, query graph state, and FastAPI response formatter around one stable QueryResponse shape that consistently exposes answer, route, confidence, citations, and trace_summary across supported routes, and gate any client-visible response-shape change behind a feature flag by default until validated.\",\n    \"Ensure unauthorized or incomplete evidence never appears in answer text, citations, or trace details by applying deny-by-default rules at citation time and preferring a grounded refusal when authorization state is missing, stale, or inconsistent.\",\n    \"Wrap retrieval, authorization lookup, and response-formatting failures in AI-friendly error envelopes so the API returns structured failure details without leaking restricted content or raw exceptions.\",\n    \"Add FastAPI response contract tests, grounded-answer and citation-integrity tests, no-evidence and unauthorized-evidence regressions, error-envelope serialization tests, and type checks for the finalized response path.\"\n  ],\n  \"acceptance_criteria\": [\n    \"Grounded answers do not hallucinate beyond supplied evidence\",\n    \"Responses expose answer, route, confidence, citations, and trace summary\",\n    \"AI-friendly error envelopes are returned on failure\"\n  ],\n  \"quality_gates\": [\n    \"response contract tests\",\n    \"error envelope tests\",\n    \"type checks\"\n  ],\n  \"requires_evaluator\": false\n}",
+        "summary": "Worker `codex-planner` finished with exit code 0.",
+        "timestamp": "2026-04-22T20:44:52.769794+00:00",
+        "worker": "codex-planner"
+      },
+      "quality_gate_output": {
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "response contract tests",
+            "status": "passed",
+            "stderr_tail": "Ensure unverifiable citations are rejected before answer synthesis. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_query_failures_return_ai_friendly_error_envelopes (test_query_service.QueryServiceTests.test_query_failures_return_ai_friendly_error_envelopes)\nEnsure runtime failures return the documented error envelope shape. ... ok\ntest_query_response_can_expose_ui_safe_snippets_when_enabled (test_query_service.QueryServiceTests.test_query_response_can_expose_ui_safe_snippets_when_enabled)\nEnsure extended citation snippets are available behind an explicit flag. ... ok\ntest_query_response_snippets_remain_feature_flagged_off_by_default (test_query_service.QueryServiceTests.test_query_response_snippets_remain_feature_flagged_off_by_default)\nEnsure the stable response contract does not expose new fields by default. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.002s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `response contract tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "error envelope tests",
+            "status": "passed",
+            "stderr_tail": "Ensure unverifiable citations are rejected before answer synthesis. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_query_failures_return_ai_friendly_error_envelopes (test_query_service.QueryServiceTests.test_query_failures_return_ai_friendly_error_envelopes)\nEnsure runtime failures return the documented error envelope shape. ... ok\ntest_query_response_can_expose_ui_safe_snippets_when_enabled (test_query_service.QueryServiceTests.test_query_response_can_expose_ui_safe_snippets_when_enabled)\nEnsure extended citation snippets are available behind an explicit flag. ... ok\ntest_query_response_snippets_remain_feature_flagged_off_by_default (test_query_service.QueryServiceTests.test_query_response_snippets_remain_feature_flagged_off_by_default)\nEnsure the stable response contract does not expose new fields by default. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.002s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `error envelope tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "mypy",
+              "apps",
+              "harness",
+              "scripts"
+            ],
+            "exit_code": 0,
+            "gate": "type checks",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "Success: no issues found in 60 source files",
+            "summary": "Gate `type checks` passed with exit code 0."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-22T21:50:45.473538+00:00",
+        "status": "passed",
+        "summary": "Completed 3 quality gates: 3 passed, 0 failed, 0 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "generator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S006-generator.json",
+        "planner": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S006-planner.json",
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S006-quality-gates.json"
+      },
+      "requires_evaluator": false,
+      "review_decision": null,
+      "review_history": [],
+      "review_notes": "",
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S006"
     }
   },
-  "updated_at": "2026-04-22T20:29:07.518171+00:00"
+  "updated_at": "2026-04-22T21:50:45.496312+00:00"
 }

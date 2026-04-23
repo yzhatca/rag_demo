@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Mapping, Protocol, cast
 
 from apps.backend.app.connectors.google_drive import GoogleDriveConnector
 from apps.backend.app.interfaces.connectors import RepositoryConnector
@@ -177,7 +177,9 @@ class ConnectorBackedRetriever:
             dict[str, object]: Normalized metadata used by filters and citations.
         """
 
-        metadata = dict(document.get("metadata", {}))
+        raw_metadata = document.get("metadata", {})
+        metadata_source = raw_metadata if isinstance(raw_metadata, Mapping) else {}
+        metadata = dict(cast(Mapping[str, object], metadata_source))
         metadata.update(
             {
                 "document_id": document["document_id"],
@@ -205,7 +207,9 @@ class ConnectorBackedRetriever:
         """
 
         chunk_metadata = dict(document_metadata)
-        chunk_metadata.update(dict(chunk_descriptor.get("metadata", {})))
+        raw_metadata = chunk_descriptor.get("metadata", {})
+        metadata_source = raw_metadata if isinstance(raw_metadata, Mapping) else {}
+        chunk_metadata.update(dict(cast(Mapping[str, object], metadata_source)))
         chunk_metadata.update(
             {
                 "chunk_id": chunk_descriptor.get("chunk_id", ""),

@@ -4,9 +4,10 @@
 
 - `PHASE-0` completed
 - `PHASE-1` completed
-- `PHASE-2` in progress
+- `PHASE-2` completed
 - Starter docs, contracts, SQL, and FastAPI/LangGraph scaffolding are in place
 - Deterministic retrieval is now connector-backed through the local Google Drive POC connector, with grounded answers returning richer citation metadata
+- `S006` grounded answering and stable response formatting are now implemented, with AI-friendly error envelopes and citation-safe responses
 - The query graph now has deterministic and agentic smoke coverage
 - The development harness now has a runnable LangGraph orchestrator, loop-state persistence, structured reports, and CLI runners
 - Command-backed workers now support explicit input and output modes, wrapped JSON parsing, and a mock backend for local validation
@@ -20,12 +21,13 @@
 - The harness now supports role-specific model selection through worker command configuration, and story preflight checks only require the workers needed for the selected contract
 - Durable design planning is now expanding beyond the high-level architecture into dedicated authz, retrieval, tool-catalog, and UI specifications
 - Phase delivery governance now requires explicit phase branches, story branches, and GitHub synchronization to `origin`
+- Local development now has `mypy` and `ruff` installed, and `mypy` passes for `apps/backend/app`, `harness`, and `scripts`
+- Repository-wide `ruff` cleanup is still incomplete and remains a separate codebase hygiene task outside the `PHASE-2` story contracts
 - Next priorities:
   1. Move the local Google Drive POC retriever toward live Google Drive API integration and real storage/vector persistence
-  2. Implement grounded-answer contract hardening and response shaping for `S006`
-  3. Implement the bounded ReAct read-only tool loop
-  4. Add the eval pipeline and feature flag persistence
-  5. Complete type-check enablement by installing and wiring `mypy`
+  2. Implement the bounded ReAct read-only tool loop for `S007`
+  3. Add the eval pipeline and feature flag persistence for `S008`
+  4. Clean up repository-wide `ruff` violations and broader style debt
 
 ## Working Agreements
 

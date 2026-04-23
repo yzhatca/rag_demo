@@ -8,6 +8,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from apps.backend.app.models.domain import (
+    ChunkEvidence,
     ErrorEnvelope,
     QueryExecutionResult,
     QueryInput,
@@ -57,6 +58,53 @@ class CitationModel(BaseModel):
     source_system: str
     section_path: str
     page_or_sheet_ref: str | None = None
+    evidence_snippet: str | None = None
+
+    @classmethod
+    def from_domain(
+        cls,
+        citation: ChunkEvidence,
+        include_evidence_snippet: bool = False,
+    ) -> "CitationModel":
+        """Create an API citation model from a domain evidence record.
+
+        Args:
+            citation: The citation-safe domain evidence record.
+            include_evidence_snippet: Whether to expose a UI-safe snippet field.
+
+        Returns:
+            CitationModel: The serialized citation payload.
+        """
+
+        return cls(
+            document_id=citation.document_id,
+            chunk_id=citation.chunk_id,
+            title=citation.title,
+            score=citation.score,
+            source_system=citation.source_system,
+            section_path=citation.section_path,
+            page_or_sheet_ref=citation.page_or_sheet_ref,
+            evidence_snippet=(
+                cls.build_evidence_snippet(text=citation.text) if include_evidence_snippet else None
+            ),
+        )
+
+    @staticmethod
+    def build_evidence_snippet(text: str, max_length: int = 180) -> str:
+        """Build a compact UI-safe evidence snippet.
+
+        Args:
+            text: The cited chunk text.
+            max_length: Maximum snippet length before truncation.
+
+        Returns:
+            str: A normalized snippet for citation drilldown.
+        """
+
+        compact_text = " ".join(text.split())
+        if len(compact_text) <= max_length:
+            return compact_text
+        return compact_text[: max_length - 1].rstrip() + "..."
 
 
 class QueryRequest(BaseModel):
@@ -95,11 +143,16 @@ class QueryResponse(BaseModel):
     errors: list[ErrorEnvelopeModel] = Field(default_factory=list)
 
     @classmethod
-    def from_execution_result(cls, result: QueryExecutionResult) -> "QueryResponse":
+    def from_execution_result(
+        cls,
+        result: QueryExecutionResult,
+        include_evidence_snippets: bool = False,
+    ) -> "QueryResponse":
         """Create a query response from a domain execution result.
 
         Args:
             result: The completed domain execution payload.
+            include_evidence_snippets: Whether to expose UI drilldown snippets.
 
         Returns:
             QueryResponse: The HTTP response model for query execution.
@@ -110,14 +163,9 @@ class QueryResponse(BaseModel):
             route=result.route,
             confidence=result.confidence,
             citations=[
-                CitationModel(
-                    document_id=item.document_id,
-                    chunk_id=item.chunk_id,
-                    title=item.title,
-                    score=item.score,
-                    source_system=item.source_system,
-                    section_path=item.section_path,
-                    page_or_sheet_ref=item.page_or_sheet_ref,
+                CitationModel.from_domain(
+                    citation=item,
+                    include_evidence_snippet=include_evidence_snippets,
                 )
                 for item in result.citations
             ],

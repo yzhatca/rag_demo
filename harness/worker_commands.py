@@ -75,8 +75,8 @@ def load_worker_command_config(
         return WorkerCommandConfig(
             worker=worker_key,
             command=_parse_command(env_command),
-            input_mode=explicit_input_mode or os.getenv(f"{env_prefix}_INPUT_MODE", "stdin-json"),
-            output_mode=explicit_output_mode or os.getenv(f"{env_prefix}_OUTPUT_MODE", "json"),
+            input_mode=explicit_input_mode or os.getenv(f"{env_prefix}_INPUT_MODE") or "stdin-json",
+            output_mode=explicit_output_mode or os.getenv(f"{env_prefix}_OUTPUT_MODE") or "json",
             description="Loaded from environment variables.",
         )
     return None

@@ -15,7 +15,7 @@
       "exit_code": 0,
       "gate": "retrieval tests",
       "status": "passed",
-      "stderr_tail": "test_auto_mode_can_escalate_when_feature_flag_is_enabled (test_query_service.QueryServiceTests.test_auto_mode_can_escalate_when_feature_flag_is_enabled)\nEnsure low-confidence auto mode can still escalate when explicitly enabled. ... ok\ntest_auto_mode_does_not_escalate_without_feature_flag (test_query_service.QueryServiceTests.test_auto_mode_does_not_escalate_without_feature_flag)\nEnsure deterministic mode remains the default baseline for simple requests. ... ok\ntest_complex_question_routes_to_agentic (test_query_service.QueryServiceTests.test_complex_question_routes_to_agentic)\nEnsure comparison-style questions use the agentic path. ... ok\ntest_filter_alias_is_resolved_for_retrieval (test_query_service.QueryServiceTests.test_filter_alias_is_resolved_for_retrieval)\nEnsure API-style filter aliases are mapped to retrieval metadata. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nOK",
+      "stderr_tail": "Ensure unverifiable citations are rejected before answer synthesis. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_query_failures_return_ai_friendly_error_envelopes (test_query_service.QueryServiceTests.test_query_failures_return_ai_friendly_error_envelopes)\nEnsure runtime failures return the documented error envelope shape. ... ok\ntest_query_response_can_expose_ui_safe_snippets_when_enabled (test_query_service.QueryServiceTests.test_query_response_can_expose_ui_safe_snippets_when_enabled)\nEnsure extended citation snippets are available behind an explicit flag. ... ok\ntest_query_response_snippets_remain_feature_flagged_off_by_default (test_query_service.QueryServiceTests.test_query_response_snippets_remain_feature_flagged_off_by_default)\nEnsure the stable response contract does not expose new fields by default. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.003s\n\nOK",
       "stdout_tail": "",
       "summary": "Gate `retrieval tests` passed with exit code 0."
     },
@@ -34,22 +34,29 @@
       "exit_code": 0,
       "gate": "citation integrity tests",
       "status": "passed",
-      "stderr_tail": "test_auto_mode_can_escalate_when_feature_flag_is_enabled (test_query_service.QueryServiceTests.test_auto_mode_can_escalate_when_feature_flag_is_enabled)\nEnsure low-confidence auto mode can still escalate when explicitly enabled. ... ok\ntest_auto_mode_does_not_escalate_without_feature_flag (test_query_service.QueryServiceTests.test_auto_mode_does_not_escalate_without_feature_flag)\nEnsure deterministic mode remains the default baseline for simple requests. ... ok\ntest_complex_question_routes_to_agentic (test_query_service.QueryServiceTests.test_complex_question_routes_to_agentic)\nEnsure comparison-style questions use the agentic path. ... ok\ntest_filter_alias_is_resolved_for_retrieval (test_query_service.QueryServiceTests.test_filter_alias_is_resolved_for_retrieval)\nEnsure API-style filter aliases are mapped to retrieval metadata. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nOK",
+      "stderr_tail": "Ensure unverifiable citations are rejected before answer synthesis. ... ok\ntest_missing_evidence_returns_grounded_refusal (test_query_service.QueryServiceTests.test_missing_evidence_returns_grounded_refusal)\nEnsure the service refuses to answer without evidence. ... ok\ntest_query_failures_return_ai_friendly_error_envelopes (test_query_service.QueryServiceTests.test_query_failures_return_ai_friendly_error_envelopes)\nEnsure runtime failures return the documented error envelope shape. ... ok\ntest_query_response_can_expose_ui_safe_snippets_when_enabled (test_query_service.QueryServiceTests.test_query_response_can_expose_ui_safe_snippets_when_enabled)\nEnsure extended citation snippets are available behind an explicit flag. ... ok\ntest_query_response_snippets_remain_feature_flagged_off_by_default (test_query_service.QueryServiceTests.test_query_response_snippets_remain_feature_flagged_off_by_default)\nEnsure the stable response contract does not expose new fields by default. ... ok\ntest_simple_question_routes_to_deterministic_with_citations (test_query_service.QueryServiceTests.test_simple_question_routes_to_deterministic_with_citations)\nEnsure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.002s\n\nOK",
       "stdout_tail": "",
       "summary": "Gate `citation integrity tests` passed with exit code 0."
     },
     {
-      "command": null,
-      "exit_code": null,
+      "command": [
+        "C:\\Python314\\python.exe",
+        "-m",
+        "mypy",
+        "apps",
+        "harness",
+        "scripts"
+      ],
+      "exit_code": 0,
       "gate": "type checks",
-      "status": "skipped",
+      "status": "passed",
       "stderr_tail": "",
-      "stdout_tail": "",
-      "summary": "mypy is not installed in the current environment."
+      "stdout_tail": "Success: no issues found in 60 source files",
+      "summary": "Gate `type checks` passed with exit code 0."
     }
   ],
   "passed": true,
-  "started_at": "2026-04-22T20:29:07.476731+00:00",
+  "started_at": "2026-04-22T21:50:43.278760+00:00",
   "status": "passed",
-  "summary": "Completed 3 quality gates: 2 passed, 0 failed, 1 skipped."
+  "summary": "Completed 3 quality gates: 3 passed, 0 failed, 0 skipped."
 }

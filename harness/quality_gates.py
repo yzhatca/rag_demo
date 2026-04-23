@@ -173,7 +173,17 @@ class QualityGateRunner:
 
         if shutil.which("mypy") is not None:
             return ["mypy", "apps", "harness", "scripts"]
-        return "mypy is not installed in the current environment."
+        try:
+            subprocess.run(
+                [sys.executable, "-m", "mypy", "--version"],
+                cwd=self.repo_root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError:
+            return "mypy is not installed in the current environment."
+        return [sys.executable, "-m", "mypy", "apps", "harness", "scripts"]
 
     def _tail(self, text: str, max_lines: int = 20) -> str:
         """Trim command output to the last few lines.

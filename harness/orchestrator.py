@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, Mapping, TextIO, TypedDict, cast
 
 from harness.contracts import get_contract_path, load_contract
 from harness.quality_gates import QualityGateRunner
@@ -14,11 +14,12 @@ from harness.workers.generator import GeneratorWorker
 from harness.workers.planner import PlannerWorker
 
 try:
-    from langgraph.graph import END, START, StateGraph
+    from langgraph.graph import END, START, StateGraph as _LangGraphStateGraph
+    LANGGRAPH_STATE_GRAPH: Any = _LangGraphStateGraph
 except ImportError:  # pragma: no cover - import guard for local bootstrap.
     END = "__end__"
     START = "__start__"
-    StateGraph = None
+    LANGGRAPH_STATE_GRAPH = None
 
 
 class HarnessState(TypedDict, total=False):
@@ -51,7 +52,7 @@ class HarnessState(TypedDict, total=False):
 class HarnessGraphNodes:
     """Node implementations for the real harness graph."""
 
-    def __init__(self, coordinator: "HarnessCoordinator") -> None:
+    def __init__(self, coordinator: HarnessCoordinator) -> None:
         """Store the coordinator used by graph nodes.
 
         Args:
@@ -70,6 +71,7 @@ class HarnessGraphNodes:
             HarnessState: Partial state update containing contract metadata.
         """
 
+        self.coordinator.emit_progress(state["story_id"], "Loading story contract.")
         contract = load_contract(self.coordinator.repo_root, state["story_id"])
         partial = {
             "contract_path": str(get_contract_path(self.coordinator.repo_root, state["story_id"])),
@@ -90,6 +92,7 @@ class HarnessGraphNodes:
             HarnessState: Partial state update for the graph entrypoint.
         """
 
+        self.coordinator.emit_progress(state["story_id"], "Routing story start state.")
         partial = {
             "current_step": "route_start",
         }
@@ -105,6 +108,7 @@ class HarnessGraphNodes:
             HarnessState: Partial state update containing planner output.
         """
 
+        self.coordinator.emit_progress(state["story_id"], "Running planner worker.")
         planner_output = self.coordinator.planner.plan(
             story_id=state["story_id"],
             contract=state["contract"],
@@ -119,6 +123,7 @@ class HarnessGraphNodes:
             "current_step": "run_planner",
             "reports": self.coordinator.merge_reports(state, {"planner": str(report_path)}),
         }
+        self.coordinator.emit_progress(state["story_id"], f"Planner completed. Report: {report_path.name}")
         return self.coordinator.persist_partial(state=state, partial=partial, step_name="run_planner")
 
     def run_generator(self, state: HarnessState) -> HarnessState:
@@ -131,6 +136,7 @@ class HarnessGraphNodes:
             HarnessState: Partial state update containing generator output.
         """
 
+        self.coordinator.emit_progress(state["story_id"], "Running generator worker.")
         repair_context = None
         if state.get("human_review_status") == "approved":
             repair_context = dict(state.get("evaluator_output", {}).get("output", {}))
@@ -154,6 +160,7 @@ class HarnessGraphNodes:
             "reports": self.coordinator.merge_reports(state, {"generator": str(report_path)}),
             "review_notes": "",
         }
+        self.coordinator.emit_progress(state["story_id"], f"Generator completed. Report: {report_path.name}")
         return self.coordinator.persist_partial(state=state, partial=partial, step_name="run_generator")
 
     def run_quality_gates(self, state: HarnessState) -> HarnessState:
@@ -166,6 +173,7 @@ class HarnessGraphNodes:
             HarnessState: Partial state update containing quality-gate output.
         """
 
+        self.coordinator.emit_progress(state["story_id"], "Running quality gates.")
         quality_gate_output = self.coordinator.quality_gate_runner.run_gates(
             state["contract"].get("quality_gates", [])
         )
@@ -180,6 +188,8 @@ class HarnessGraphNodes:
             "current_step": "run_quality_gates",
             "reports": self.coordinator.merge_reports(state, {"quality_gates": str(report_path)}),
         }
+        gate_summary = quality_gate_output.get("summary", "Quality gates finished.")
+        self.coordinator.emit_progress(state["story_id"], gate_summary)
         return self.coordinator.persist_partial(state=state, partial=partial, step_name="run_quality_gates")
 
     def maybe_run_evaluator(self, state: HarnessState) -> HarnessState:
@@ -193,6 +203,7 @@ class HarnessGraphNodes:
         """
 
         if not state.get("requires_evaluator", False):
+            self.coordinator.emit_progress(state["story_id"], "Evaluator not required for this story; skipping.")
             partial = {
                 "current_step": "maybe_run_evaluator",
                 "evaluator_verdict": "SKIPPED",
@@ -204,6 +215,7 @@ class HarnessGraphNodes:
                 partial=partial,
                 step_name="maybe_run_evaluator",
             )
+        self.coordinator.emit_progress(state["story_id"], "Running evaluator worker.")
         evaluator_output = self.coordinator.evaluator.evaluate(
             story_id=state["story_id"],
             contract=state["contract"],
@@ -224,6 +236,7 @@ class HarnessGraphNodes:
             "current_step": "maybe_run_evaluator",
             "reports": self.coordinator.merge_reports(state, {"evaluator": str(report_path)}),
         }
+        self.coordinator.emit_progress(state["story_id"], f"Evaluator completed with verdict `{verdict}`.")
         return self.coordinator.persist_partial(
             state=state,
             partial=partial,
@@ -242,17 +255,18 @@ class HarnessGraphNodes:
 
         review_decision = state.get("review_decision")
         if not state.get("human_review_required", False):
-            partial = {
+            self.coordinator.emit_progress(state["story_id"], "Human review not required; skipping review gate.")
+            skip_partial: HarnessState = {
                 "current_step": "human_approve_fix",
                 "human_review_status": "not_required",
                 "human_review_output": {},
             }
             return self.coordinator.persist_partial(
                 state=state,
-                partial=partial,
+                partial=skip_partial,
                 step_name="human_approve_fix",
             )
-        review_entry = {
+        review_entry: dict[str, Any] = {
             "story_id": state["story_id"],
             "decision": review_decision or "pending",
             "notes": state.get("review_notes", ""),
@@ -266,8 +280,10 @@ class HarnessGraphNodes:
             payload=review_entry,
         )
         review_history = list(state.get("review_history", [])) + [review_entry]
+        partial: HarnessState
         if review_decision == "approve":
-            partial = {
+            self.coordinator.emit_progress(state["story_id"], "Human review approved; starting repair round.")
+            partial = cast(HarnessState, {
                 "status": "running",
                 "current_step": "human_approve_fix",
                 "human_review_status": "approved",
@@ -276,9 +292,10 @@ class HarnessGraphNodes:
                 "human_review_output": review_entry,
                 "review_history": review_history,
                 "reports": self.coordinator.merge_reports(state, {"human_review": str(report_path)}),
-            }
+            })
         elif review_decision == "reject":
-            partial = {
+            self.coordinator.emit_progress(state["story_id"], "Human review rejected the story.")
+            partial = cast(HarnessState, {
                 "status": "rejected",
                 "current_step": "human_approve_fix",
                 "human_review_status": "rejected",
@@ -286,16 +303,17 @@ class HarnessGraphNodes:
                 "human_review_output": review_entry,
                 "review_history": review_history,
                 "reports": self.coordinator.merge_reports(state, {"human_review": str(report_path)}),
-            }
+            })
         else:
-            partial = {
+            self.coordinator.emit_progress(state["story_id"], "Awaiting human review decision.")
+            partial = cast(HarnessState, {
                 "status": "awaiting_human_review",
                 "current_step": "human_approve_fix",
                 "human_review_status": "pending",
                 "human_review_output": review_entry,
                 "review_history": review_history,
                 "reports": self.coordinator.merge_reports(state, {"human_review": str(report_path)}),
-            }
+            })
         return self.coordinator.persist_partial(state=state, partial=partial, step_name="human_approve_fix")
 
     def advance_story(self, state: HarnessState) -> HarnessState:
@@ -321,6 +339,7 @@ class HarnessGraphNodes:
             "status": final_status,
             "current_step": "advance_story",
         }
+        self.coordinator.emit_progress(state["story_id"], f"Advancing story with final status `{final_status}`.")
         return self.coordinator.persist_partial(state=state, partial=partial, step_name="advance_story")
 
     def choose_after_quality_gates(self, state: HarnessState) -> str:
@@ -388,6 +407,7 @@ class HarnessCoordinator:
         generator: GeneratorWorker | None = None,
         evaluator: EvaluatorWorker | None = None,
         quality_gate_runner: QualityGateRunner | None = None,
+        progress_stream: TextIO | None = None,
     ) -> None:
         """Configure the harness coordinator.
 
@@ -399,6 +419,7 @@ class HarnessCoordinator:
             generator: Optional generator worker override.
             evaluator: Optional evaluator worker override.
             quality_gate_runner: Optional quality gate runner override.
+            progress_stream: Optional text stream used for live progress output.
         """
 
         self.repo_root = repo_root
@@ -408,6 +429,7 @@ class HarnessCoordinator:
         self.generator = generator or GeneratorWorker(repo_root=repo_root)
         self.evaluator = evaluator or EvaluatorWorker(repo_root=repo_root)
         self.quality_gate_runner = quality_gate_runner or QualityGateRunner(repo_root=repo_root)
+        self.progress_stream = progress_stream
 
     def run_story(
         self,
@@ -442,19 +464,25 @@ class HarnessCoordinator:
             and persisted_state.get("evaluator_verdict") != "FAIL"
             and review_decision is None
         ):
+            self.emit_progress(story_id, "Story already completed; returning persisted state.")
             return persisted_state
         if (
             not force_rerun
             and persisted_state.get("status") == "rejected"
             and review_decision is None
         ):
+            self.emit_progress(story_id, "Story is rejected; returning persisted state.")
             return persisted_state
         if (
             not force_rerun
             and persisted_state.get("status") == "awaiting_human_review"
             and review_decision is None
         ):
+            self.emit_progress(story_id, "Story is awaiting human review; returning persisted state.")
             return persisted_state
+        if force_rerun:
+            self.emit_progress(story_id, "Force rerun requested; clearing any persisted story state.")
+        self.emit_progress(story_id, "Starting harness execution.")
         graph = build_harness_graph(coordinator=self)
         initial_state: HarnessState = {
             "story_id": story_id,
@@ -481,9 +509,19 @@ class HarnessCoordinator:
             "history": persisted_state.get("history", []),
         }
         graph.invoke(initial_state)
-        return self.loop_state_store.get_story_state(story_id=story_id) or {}
+        final_state = self.loop_state_store.get_story_state(story_id=story_id) or {}
+        self.emit_progress(
+            story_id,
+            f"Harness execution finished with status `{final_state.get('status', 'unknown')}`.",
+        )
+        return final_state
 
-    def persist_partial(self, state: HarnessState, partial: dict[str, Any], step_name: str) -> HarnessState:
+    def persist_partial(
+        self,
+        state: HarnessState,
+        partial: Mapping[str, Any],
+        step_name: str,
+    ) -> HarnessState:
         """Merge a partial state update, persist it, and return it to the graph.
 
         Args:
@@ -498,7 +536,7 @@ class HarnessCoordinator:
         persisted_story_state = self.loop_state_store.get_story_state(state["story_id"]) or {}
         merged_state = deepcopy(dict(persisted_story_state))
         merged_state.update(dict(state))
-        merged_state.update(partial)
+        merged_state.update(dict(partial))
         merged_state.setdefault("history", [])
         merged_state["history"] = list(merged_state["history"]) + [
             {
@@ -508,7 +546,7 @@ class HarnessCoordinator:
             }
         ]
         self.loop_state_store.save_story_state(merged_state)
-        return partial
+        return cast(HarnessState, partial)
 
     def write_report(self, story_id: str, report_name: str, payload: dict[str, Any]) -> Path:
         """Write a structured story report to disk.
@@ -541,6 +579,20 @@ class HarnessCoordinator:
         merged_reports.update(new_reports)
         return merged_reports
 
+    def emit_progress(self, story_id: str, message: str) -> None:
+        """Write a live progress line for the current story when enabled.
+
+        Args:
+            story_id: Story identifier such as ``S005``.
+            message: Human-readable progress message.
+        """
+
+        if self.progress_stream is None:
+            return
+        timestamp = now_utc_iso()
+        self.progress_stream.write(f"[{timestamp}] [{story_id}] {message}\n")
+        self.progress_stream.flush()
+
 
 def build_harness_graph(coordinator: HarnessCoordinator):
     """Build the development harness graph using LangGraph when available.
@@ -555,10 +607,10 @@ def build_harness_graph(coordinator: HarnessCoordinator):
         ImportError: Raised when LangGraph is unavailable in the current environment.
     """
 
-    if StateGraph is None:
+    if LANGGRAPH_STATE_GRAPH is None:
         raise ImportError("LangGraph is required. Install project dependencies before building graphs.")
     nodes = HarnessGraphNodes(coordinator=coordinator)
-    graph_builder = StateGraph(HarnessState)
+    graph_builder = LANGGRAPH_STATE_GRAPH(HarnessState)
     graph_builder.add_node("route_start", nodes.route_start)
     graph_builder.add_node("load_contract", nodes.load_contract)
     graph_builder.add_node("run_planner", nodes.run_planner)

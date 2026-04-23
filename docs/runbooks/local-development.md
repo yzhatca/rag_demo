@@ -31,6 +31,8 @@
    - `python scripts/configure_workers.py --smoke-test --use-recommended --write-config`
 9. Run a story with configured workers:
    - `python scripts/run_configured_story.py --story-id S005 --force`
+   - if you only want a readiness check, use `python scripts/run_configured_story.py --story-id S005 --preflight-only`
+   - live phase progress is printed to the console on `stderr` while the final JSON result is printed on `stdout`
 10. Run the repository quality gate:
    - `python scripts/quality_gate.py`
 11. Start the API:

@@ -231,7 +231,7 @@ def build_worker_config_payload(
     """
 
     presets = build_worker_backend_presets(platform_name=platform_name)
-    payload = {"workers": {}}
+    payload: dict[str, Any] = {"workers": {}}
     for worker_key in CONFIGURABLE_WORKERS:
         backend_id = assignments[worker_key]
         if backend_id not in presets:

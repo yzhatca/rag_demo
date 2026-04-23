@@ -152,6 +152,12 @@ After the config is written, run stories through the preflight-aware entrypoint:
 python scripts/run_configured_story.py --story-id S005 --force
 ```
 
+If you only want to check readiness and exit without starting planner or generator work, use:
+
+```powershell
+python scripts/run_configured_story.py --story-id S005 --preflight-only
+```
+
 The preflight now checks only the workers required for the selected story:
 
 - stories without evaluator review require `planner + generator`
@@ -159,6 +165,10 @@ The preflight now checks only the workers required for the selected story:
 
 If the configured backend is blocked, the script returns an AI-friendly error envelope instead of
 failing later inside the worker process.
+
+During a real story run, the CLI now prints live harness progress lines to the console on `stderr`
+for steps such as planner start, generator start, quality gates, evaluator review, and final status.
+The final machine-readable story state still prints to `stdout`.
 
 ## Codex CLI Notes
 

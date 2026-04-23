@@ -39,7 +39,7 @@
     {
       "id": "PHASE-2",
       "name": "Retrieval and answer foundation",
-      "status": "in_progress",
+      "status": "completed",
       "phase_branch": "phase/retrieval-and-answer-foundation",
       "merge_target": "main",
       "remote_sync_required": true,

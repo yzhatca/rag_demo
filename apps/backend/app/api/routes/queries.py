@@ -10,7 +10,7 @@ from apps.backend.app.services.query_service import QueryService
 router = APIRouter()
 
 
-@router.post("/queries", response_model=QueryResponse)
+@router.post("/queries", response_model=QueryResponse, response_model_exclude_none=True)
 def run_query(
     request: QueryRequest,
     query_service: QueryService = Depends(get_query_service),
@@ -26,4 +26,7 @@ def run_query(
     """
 
     execution_result = query_service.run_query(request=request.to_domain_input())
-    return QueryResponse.from_execution_result(execution_result)
+    return QueryResponse.from_execution_result(
+        execution_result,
+        include_evidence_snippets=query_service.enable_extended_citation_metadata,
+    )

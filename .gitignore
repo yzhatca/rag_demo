@@ -1,5 +1,6 @@
 .env
 .env.local
+.codex
 harness/worker-config.json
 .venv/
 __pycache__/

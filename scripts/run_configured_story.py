@@ -53,7 +53,12 @@ def main() -> int:
     parser.add_argument(
         "--print-preflight",
         action="store_true",
-        help="Print the worker preflight payload before running the story.",
+        help="Print the worker preflight payload before continuing into story execution.",
+    )
+    parser.add_argument(
+        "--preflight-only",
+        action="store_true",
+        help="Print the worker preflight payload and exit without running the story.",
     )
     args = parser.parse_args()
 
@@ -67,8 +72,10 @@ def main() -> int:
         repo_root=repo_root,
         required_workers=required_workers,
     )
-    if args.print_preflight:
+    if args.print_preflight or args.preflight_only:
         print(json.dumps(preflight, indent=2, sort_keys=True))
+    if args.preflight_only:
+        return 0 if _preflight_allows_execution(preflight=preflight) else 1
     if not _preflight_allows_execution(preflight=preflight):
         print(json.dumps(preflight["error"], indent=2, sort_keys=True))
         return 1
@@ -78,6 +85,7 @@ def main() -> int:
         generator=GeneratorWorker(repo_root=repo_root),
         evaluator=EvaluatorWorker(repo_root=repo_root),
         quality_gate_runner=QualityGateRunner(repo_root=repo_root),
+        progress_stream=sys.stderr,
     )
     final_state = coordinator.run_story(
         story_id=args.story_id,

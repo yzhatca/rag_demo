@@ -99,6 +99,7 @@ def main() -> int:
             command_output_mode=args.evaluator_output_mode,
         ),
         quality_gate_runner=QualityGateRunner(repo_root=repo_root),
+        progress_stream=sys.stderr,
     )
     final_state = coordinator.run_story(
         story_id=args.story_id,
