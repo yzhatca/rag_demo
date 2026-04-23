@@ -1,0 +1,114 @@
+{
+  "command": [
+    "npx.cmd",
+    "-y",
+    "@google/gemini-cli",
+    "--model",
+    "gemini-3.1-pro-preview",
+    "--output-format",
+    "json",
+    "--prompt",
+    " "
+  ],
+  "description": "Google Gemini CLI evaluator using the Gemini 3.1 Pro Preview model when available.",
+  "exit_code": 0,
+  "input_mode": "stdin-prompt",
+  "mode": "command",
+  "output": {
+    "_worker_wrapper": {
+      "session_id": "c7bcc238-7520-4dca-80ce-8f2c653cd41f",
+      "stats": {
+        "files": {
+          "totalLinesAdded": 0,
+          "totalLinesRemoved": 0
+        },
+        "models": {
+          "gemini-3.1-pro-preview": {
+            "api": {
+              "totalErrors": 6,
+              "totalLatencyMs": 87918,
+              "totalRequests": 9
+            },
+            "roles": {
+              "main": {
+                "tokens": {
+                  "cached": 11273,
+                  "candidates": 470,
+                  "input": 59504,
+                  "prompt": 70777,
+                  "thoughts": 1453,
+                  "tool": 0,
+                  "total": 72700
+                },
+                "totalErrors": 6,
+                "totalLatencyMs": 87918,
+                "totalRequests": 9
+              }
+            },
+            "tokens": {
+              "cached": 11273,
+              "candidates": 470,
+              "input": 59504,
+              "prompt": 70777,
+              "thoughts": 1453,
+              "tool": 0,
+              "total": 72700
+            }
+          }
+        },
+        "tools": {
+          "byName": {
+            "read_file": {
+              "count": 5,
+              "decisions": {
+                "accept": 5,
+                "auto_accept": 0,
+                "modify": 0,
+                "reject": 0
+              },
+              "durationMs": 51,
+              "fail": 0,
+              "success": 5
+            }
+          },
+          "totalCalls": 5,
+          "totalDecisions": {
+            "accept": 5,
+            "auto_accept": 0,
+            "modify": 0,
+            "reject": 0
+          },
+          "totalDurationMs": 51,
+          "totalFail": 0,
+          "totalSuccess": 5
+        }
+      }
+    },
+    "contract_acceptance_criteria": [
+      "Complex questions route to the agentic path",
+      "The loop stops at the configured step limit",
+      "Tool calls are restricted to the approved knowledge tools"
+    ],
+    "findings": [
+      "Question decomposition is implemented via decompose_complex_question and integrated into LangGraphAgenticRetriever.",
+      "The bounded retrieval loop is implemented using a LangGraph state graph with a configured step_limit to guarantee termination.",
+      "A read-only tool whitelist is enforced via RuntimeToolRegistry, which explicitly restricts execution to approved knowledge tools like search_documents, filter_by_metadata, fetch_chunk, fetch_document_context, and assemble_citations.",
+      "Open-ended autonomous tool use and external web search are properly prevented by rejecting unapproved tools.",
+      "Complex questions correctly route to the agentic path when the bounded runtime feature flag is enabled."
+    ],
+    "generator_summary": "Added `QueryService.decide_route()` so complex `auto` queries only enter the agentic branch when the bounded agentic runtime feature flag is enabled, matching the default-off release rule from the design docs. Updated the LangGraph query graph to use the same route-resolution path as the service so API and graph execution stay consistent. Added regression coverage for the feature-flag boundary while preserving existing agentic-path, step-limit, and whitelist behavior.",
+    "risk_level": "low",
+    "skipped_gates": [
+      "evaluator review"
+    ],
+    "story_id": "S007",
+    "verdict": "PASS"
+  },
+  "output_mode": "json-in-text",
+  "status": "completed",
+  "stderr_tail": "      'content-type': 'application/json; charset=UTF-8',\n      date: 'Thu, 23 Apr 2026 14:41:09 GMT',\n      server: 'ESF',\n      'server-timing': 'gfet4t7; dur=292',\n      vary: 'Origin, X-Origin, Referer',\n      'x-cloudaicompanion-trace-id': 'a58162a4e95f700b',\n      'x-content-type-options': 'nosniff',\n      'x-frame-options': 'SAMEORIGIN',\n      'x-xss-protection': '0'\n    },\n    status: 429,\n    statusText: 'Too Many Requests',\n    request: {\n      responseURL: 'https://cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse'\n    }\n  },\n  error: undefined,\n  status: 429,\n  Symbol(gaxios-gaxios-error): '6.7.1'\n}",
+  "stdout_tail": "        \"read_file\": {\n          \"count\": 5,\n          \"success\": 5,\n          \"fail\": 0,\n          \"durationMs\": 51,\n          \"decisions\": {\n            \"accept\": 5,\n            \"reject\": 0,\n            \"modify\": 0,\n            \"auto_accept\": 0\n          }\n        }\n      }\n    },\n    \"files\": {\n      \"totalLinesAdded\": 0,\n      \"totalLinesRemoved\": 0\n    }\n  }\n}",
+  "summary": "Worker `gemini-evaluator` finished with exit code 0.",
+  "timestamp": "2026-04-23T14:42:32.128865+00:00",
+  "worker": "gemini-evaluator"
+}

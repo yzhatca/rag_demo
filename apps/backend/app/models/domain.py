@@ -117,3 +117,26 @@ class QueryExecutionResult:
     citations: list[ChunkEvidence]
     trace_summary: str
     errors: list[ErrorEnvelope] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class AgenticToolCall:
+    """An auditable runtime-tool invocation made by the bounded agentic path."""
+
+    tool_name: str
+    step_index: int
+    detail: str
+
+
+@dataclass(slots=True)
+class AgenticRetrievalResult:
+    """Structured output produced by the bounded agentic retrieval loop."""
+
+    evidence: list[ChunkEvidence]
+    subquestions: list[str]
+    steps_taken: int
+    step_limit: int
+    step_limit_reached: bool
+    outcome: str
+    trace_summary: str
+    tool_calls: list[AgenticToolCall] = field(default_factory=list)

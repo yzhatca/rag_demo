@@ -10,7 +10,12 @@ from pathlib import Path
 from harness.contracts import load_contract
 from harness.orchestrator import HarnessCoordinator
 from harness.quality_gates import QualityGateRunner
-from harness.worker_commands import WorkerCommandConfig, load_worker_command_config, run_command_worker
+from harness.worker_commands import (
+    WorkerCommandConfig,
+    _parse_output_payload,
+    load_worker_command_config,
+    run_command_worker,
+)
 from harness.workers.evaluator import EvaluatorWorker
 from harness.workers.generator import GeneratorWorker
 from harness.workers.planner import PlannerWorker
@@ -84,6 +89,18 @@ class CommandWorkerTests(unittest.TestCase):
         self.assertEqual(result["output"]["story_id"], "S003")
         self.assertEqual(result["output_mode"], "json-in-text")
 
+    def test_json_in_text_output_mode_unwraps_nested_response_payload(self) -> None:
+        """Ensure JSON wrappers with a response field expose the nested worker payload."""
+
+        wrapped_stdout = (
+            '{"response":"```json\\n{\\"story_id\\":\\"S007\\",\\"verdict\\":\\"PASS\\"}\\n```",'
+            '"session_id":"session-123","stats":{"tools":{"totalCalls":0}}}'
+        )
+        payload = _parse_output_payload(stdout=wrapped_stdout, output_mode="json-in-text")
+        self.assertEqual(payload["story_id"], "S007")
+        self.assertEqual(payload["verdict"], "PASS")
+        self.assertEqual(payload["_worker_wrapper"]["session_id"], "session-123")
+
     def test_prompt_file_arg_mode_passes_prompt_content(self) -> None:
         """Ensure prompt-file input mode passes the rendered prompt to the worker."""
 
@@ -98,6 +115,32 @@ class CommandWorkerTests(unittest.TestCase):
                 "prompt-file-arg",
             ],
             input_mode="prompt-file-arg",
+            output_mode="json",
+        )
+        result = run_command_worker(
+            worker_name="codex-planner",
+            config=config,
+            repo_root=self.repo_root,
+            payload={"story_id": "S003"},
+            prompt="Story ID: S003\nReturn planning JSON.",
+        )
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["output"]["story_id"], "S003")
+
+    def test_stdin_prompt_mode_passes_prompt_content(self) -> None:
+        """Ensure stdin-prompt mode sends the rendered prompt over standard input."""
+
+        config = WorkerCommandConfig(
+            worker="planner",
+            command=[
+                sys.executable,
+                "scripts/mock_ai_worker.py",
+                "--role",
+                "planner",
+                "--input-mode",
+                "stdin-prompt",
+            ],
+            input_mode="stdin-prompt",
             output_mode="json",
         )
         result = run_command_worker(

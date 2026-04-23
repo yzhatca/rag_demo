@@ -6,6 +6,7 @@ from dataclasses import asdict
 from typing import Any, TypedDict, cast
 
 from apps.backend.app.models.domain import ChunkEvidence, QueryInput, QueryMode, QueryRoute
+from apps.backend.app.services.query_processing import rewrite_query
 from apps.backend.app.services.query_service import QueryService
 
 try:
@@ -30,6 +31,7 @@ class QueryGraphState(TypedDict, total=False):
     route: str
     route_reason: str
     route_confidence: float
+    agentic_trace_summary: str
     evidence: list[dict[str, Any]]
     answer: str
     confidence: float
@@ -48,6 +50,23 @@ class QueryGraphNodes:
         """
 
         self.query_service = query_service
+
+    def build_request(self, state: QueryGraphState) -> QueryInput:
+        """Build a domain query input from the current graph state.
+
+        Args:
+            state: The current graph state.
+
+        Returns:
+            QueryInput: The normalized request shape used by downstream service helpers.
+        """
+
+        return QueryInput(
+            question=state["question"],
+            mode=QueryMode(state.get("mode", "auto")),
+            filters=cast(dict[str, Any], state.get("filters", {})),
+            top_k=int(state.get("top_k", 5)),
+        )
 
     def normalize_query(self, state: QueryGraphState) -> QueryGraphState:
         """Normalize the incoming question.
@@ -100,7 +119,7 @@ class QueryGraphNodes:
             QueryGraphState: Partial state update containing route metadata.
         """
 
-        decision = self.query_service.router.decide_route(
+        decision = self.query_service.decide_route(
             question=state["normalized_question"],
             mode=QueryMode(state.get("mode", "auto")),
             filters=state.get("resolved_filters", {}),
@@ -126,7 +145,7 @@ class QueryGraphNodes:
             filters=state.get("resolved_filters", {}),
             top_k=state.get("top_k", 5),
             access_context=self.query_service.resolve_access_context(
-                request=QueryInput(question=state["question"])
+                request=self.build_request(state)
             ),
         )
         return {"evidence": [asdict(item) for item in evidence]}
@@ -141,15 +160,19 @@ class QueryGraphNodes:
             QueryGraphState: Partial state update containing aggregated evidence.
         """
 
-        evidence = self.query_service.run_agentic_retrieval(
+        agentic_result = self.query_service.run_agentic_retrieval(
             question=state["normalized_question"],
             filters=state.get("resolved_filters", {}),
             top_k=state.get("top_k", 5),
             access_context=self.query_service.resolve_access_context(
-                request=QueryInput(question=state["question"])
+                request=self.build_request(state)
             ),
         )
-        return {"evidence": [asdict(item) for item in evidence]}
+        return {
+            "evidence": [asdict(item) for item in agentic_result.evidence],
+            "agentic_trace_summary": agentic_result.trace_summary,
+            "trace_summary": agentic_result.trace_summary,
+        }
 
     def grounded_answer(self, state: QueryGraphState) -> QueryGraphState:
         """Construct a grounded answer from graph evidence.
@@ -181,11 +204,15 @@ class QueryGraphNodes:
             evidence=evidence_objects,
             route=QueryRoute(state["route"]),
         )
+        existing_trace = state.get("trace_summary", "")
+        combined_trace = answer_result.trace_summary
+        if existing_trace:
+            combined_trace = f"{existing_trace}; {answer_result.trace_summary}"
         return {
             "answer": answer_result.answer,
             "confidence": answer_result.confidence,
             "evidence": [asdict(item) for item in answer_result.citations],
-            "trace_summary": answer_result.trace_summary,
+            "trace_summary": combined_trace,
             "errors": [asdict(item) for item in answer_result.errors],
         }
 
@@ -199,7 +226,17 @@ class QueryGraphNodes:
             QueryGraphState: Partial state update containing a formatted trace summary.
         """
 
-        return {"trace_summary": state.get("trace_summary", "query graph completed")}
+        base_trace = (
+            f"route={state.get('route', 'deterministic')}; "
+            f"reason={state.get('route_reason', 'The query graph completed.')}; "
+            f"router_confidence={state.get('route_confidence', 0.0):.2f}; "
+            f"retrieval_query={rewrite_query(state.get('normalized_question', ''))}; "
+            f"filters={state.get('resolved_filters', {})}"
+        )
+        existing_trace = state.get("trace_summary", "")
+        if existing_trace:
+            return {"trace_summary": f"{base_trace}; {existing_trace}"}
+        return {"trace_summary": base_trace}
 
     def record_query_trace(self, state: QueryGraphState) -> QueryGraphState:
         """Record a final trace marker for graph completion.

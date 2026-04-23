@@ -40,9 +40,9 @@ class WorkerRuntimeTests(unittest.TestCase):
                     worker_key: {
                         "backend_id": "gemini-npx",
                         "enabled": True,
-                        "input_mode": "prompt-arg",
+                        "input_mode": "stdin-prompt",
                         "output_mode": "json-in-text",
-                        "command": ["npx.cmd", "-y", "@google/gemini-cli", "--output-format", "json", "-p"],
+                        "command": ["npx.cmd", "-y", "@google/gemini-cli", "--output-format", "json", "--prompt", " "],
                     }
                     for worker_key in ("planner", "generator", "evaluator")
                 }
@@ -115,9 +115,9 @@ class WorkerRuntimeTests(unittest.TestCase):
                     "evaluator": {
                         "backend_id": "gemini-npx",
                         "enabled": True,
-                        "input_mode": "prompt-arg",
+                        "input_mode": "stdin-prompt",
                         "output_mode": "json-in-text",
-                        "command": ["npx.cmd", "-y", "@google/gemini-cli", "--output-format", "json", "-p"],
+                        "command": ["npx.cmd", "-y", "@google/gemini-cli", "--output-format", "json", "--prompt", " "],
                     },
                 }
             },

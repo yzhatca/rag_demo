@@ -82,7 +82,8 @@ class HybridQueryRouter:
             str: ``complex`` when the query needs the agentic path, otherwise ``simple``.
         """
 
-        return "complex" if self._is_complex_by_rules(question=question, filters=filters) else "simple"
+        is_complex = self._is_complex_by_rules(question=question, filters=filters)
+        return "complex" if is_complex else "simple"
 
     def _is_complex_by_rules(self, question: str, filters: dict[str, object]) -> bool:
         """Determine whether rules are sufficient to classify a query as complex.
@@ -100,10 +101,23 @@ class HybridQueryRouter:
             "compare",
             "difference",
             "differences",
+            "different",
             "summarize across",
+            "synthesize",
+            "synthesis",
             "plan",
             "recommend",
             "analyze",
+            "analysis",
+            "across documents",
+            "across sources",
+            "multi-hop",
+            "versus",
+            " vs ",
+            "tradeoff",
+            "tradeoffs",
+            "pros and cons",
+            "between",
             "\u5f52\u7eb3",
             "\u6bd4\u8f83",
             "\u5dee\u5f02",
@@ -111,9 +125,17 @@ class HybridQueryRouter:
         ]
         if any(signal in lowered_question for signal in complex_signals):
             return True
+        multi_hop_starters = ("how do", "which", "what", "when")
+        if lowered_question.startswith(multi_hop_starters) and " and " in lowered_question:
+            return True
         if " and " in lowered_question and len(lowered_question.split()) > 8:
             return True
         if len(filters) > 1:
+            return True
+        if filters and any(
+            phrase in lowered_question
+            for phrase in ("across", "within", "for each", "per ", "by ")
+        ):
             return True
         return False
 
