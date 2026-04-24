@@ -1,0 +1,72 @@
+{
+  "story_id": "S010",
+  "phase_id": "PHASE-4",
+  "title": "Implement open-source embedding provider and pgvector indexing",
+  "goal": "Add a real open-source embedding provider and persist vectors for deterministic retrieval without introducing paid embedding APIs.",
+  "in_scope": [
+    "Implement a concrete EmbeddingProvider using BAAI/bge-m3",
+    "Run embeddings locally in process for the POC",
+    "Extract readable text from PDF, DOCX, XLSX, Markdown, and plain text inputs before embedding",
+    "Preserve format-aware metadata needed for chunk drilldown and citation snippets",
+    "Generate chunk embeddings during ingestion",
+    "Generate query embeddings at query time",
+    "Persist vectors into chunk_embeddings",
+    "Switch deterministic retrieval to pgvector similarity instead of local-only scoring",
+    "Keep retrieval metadata and traceability intact",
+    "Gate live vector retrieval behind a default-off feature flag until validated"
+  ],
+  "out_of_scope": [
+    "External hosted embedding APIs",
+    "Semantic rechunking",
+    "Required-by-default reranking",
+    "Sparse retrieval in the v1 runtime path",
+    "ColBERT retrieval in the v1 runtime path"
+  ],
+  "acceptance_criteria": [
+    "Supported document formats produce readable chunk text rather than raw binary payloads",
+    "Citation snippets and evidence drilldown remain traceable to readable extracted content",
+    "Chunk embeddings are generated with dimension 1024",
+    "pgvector retrieval returns deterministic top-k hits from stored vectors",
+    "Query embeddings use the same provider and dimension as chunk embeddings",
+    "The deterministic path still returns grounded citations and confidence",
+    "Embedding and extraction failures produce AI-friendly error envelopes"
+  ],
+  "design_inputs": [
+    "docs/security-authz.md",
+    "docs/retrieval-design.md",
+    "docs/tools-catalog.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/live-source-and-runtime-providers",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": [
+    "retrieval tests",
+    "citation integrity tests",
+    "type checks",
+    "schema validation",
+    "evaluator review"
+  ],
+  "requires_evaluator": true,
+  "required_env": [
+    "EMBEDDING_MODEL_ID",
+    "EMBEDDING_RUNTIME_SHAPE",
+    "EMBEDDING_VECTOR_DIMENSION"
+  ],
+  "runtime_defaults": {
+    "embedding_model_id": "BAAI/bge-m3",
+    "embedding_runtime_shape": "local_in_process",
+    "embedding_vector_dimension": 1024,
+    "embedding_selection_policy": "open_source_cost_controlled"
+  },
+  "feature_flags": [
+    "enable_live_embedding_provider",
+    "enable_pgvector_retrieval"
+  ],
+  "external_dependencies": [
+    "Postgres/pgvector",
+    "FlagEmbedding or compatible local embedding runtime",
+    "Format-aware parsing libraries for PDF, DOCX, XLSX, Markdown, and plain text"
+  ]
+}

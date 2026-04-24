@@ -6,6 +6,9 @@
 - `PHASE-1` completed
 - `PHASE-2` completed
 - `PHASE-3` completed
+- `PHASE-4` in progress
+- `PHASE-5` planned
+- `PHASE-6` planned
 - Starter docs, contracts, SQL, and FastAPI/LangGraph scaffolding are in place
 - Deterministic retrieval is now connector-backed through the local Google Drive POC connector, with grounded answers returning richer citation metadata
 - `S006` grounded answering and stable response formatting are now implemented, with AI-friendly error envelopes and citation-safe responses
@@ -28,10 +31,12 @@
 - Local development now has `mypy` and `ruff` installed, and `mypy` passes for `apps/backend/app`, `harness`, and `scripts`
 - Repository-wide `ruff` cleanup is still incomplete and remains a separate codebase hygiene task outside the completed story contracts
 - Next priorities:
-  1. Formalize the next provider-integration phase in the PRD and contracts for live Google Drive, open-source embeddings, and Groq runtime routing
-  2. Move the local Google Drive POC retriever toward live Google Drive API integration and real storage/vector persistence
-  3. Add open-source embedding and pgvector-backed retrieval to replace the remaining local-only retrieval shortcuts
-  4. Clean up repository-wide `ruff` violations and broader style debt
+  1. Complete `PHASE-4 / S010` to add format-aware extraction, local open-source embeddings, and pgvector-backed retrieval
+  2. Complete `PHASE-4 / S011` for Groq runtime routing, runtime healthchecks, and AI-friendly outbound failure handling
+  3. Start `PHASE-5 / S012` to scaffold the React SPA shell and frontend-backend integration baseline
+  4. Deliver `S013` and `S014` to close the product query UI loop before operator-console work begins
+  5. Begin `PHASE-6` only after the product query UI is usable end to end
+  6. Clean up repository-wide `ruff` violations and broader style debt
 
 ## Working Agreements
 

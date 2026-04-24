@@ -1,0 +1,56 @@
+{
+  "story_id": "S012",
+  "phase_id": "PHASE-5",
+  "title": "Scaffold React SPA frontend shell",
+  "goal": "Establish a real React SPA shell and safe frontend-backend integration baseline for the local POC.",
+  "in_scope": [
+    "Create the formal React SPA inside apps/frontend",
+    "Add a shared app shell, routes, and page layout for future product and operator surfaces",
+    "Add a typed backend API client for local FastAPI integration",
+    "Add local frontend runtime configuration and backend base URL handling",
+    "Add backend CORS support for the local frontend origin",
+    "Release the frontend shell behind a default-off feature flag"
+  ],
+  "out_of_scope": [
+    "Full product query UX",
+    "Operator console pages",
+    "Enterprise SSO",
+    "SSR or Next.js migration",
+    "Production CDN deployment"
+  ],
+  "acceptance_criteria": [
+    "The React SPA starts locally and can reach the FastAPI backend through configured local settings",
+    "Shared frontend routing and API client infrastructure exist for future product and operator pages",
+    "The frontend shell is gated behind enable_product_query_ui by default",
+    "Local backend CORS is restricted to the configured frontend origin"
+  ],
+  "design_inputs": [
+    "docs/product-spec.md",
+    "docs/architecture.md",
+    "docs/security-authz.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/product-query-ui-and-frontend-integration",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": [
+    "schema validation",
+    "type checks",
+    "evaluator review"
+  ],
+  "requires_evaluator": true,
+  "runtime_defaults": {
+    "frontend_runtime": "react_spa",
+    "frontend_delivery_mode": "local_poc_shell",
+    "api_client_mode": "typed_backend_client"
+  },
+  "feature_flags": [
+    "enable_product_query_ui"
+  ],
+  "external_dependencies": [
+    "Node.js",
+    "React toolchain",
+    "FastAPI local API"
+  ]
+}

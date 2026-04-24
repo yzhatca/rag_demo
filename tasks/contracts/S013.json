@@ -1,0 +1,56 @@
+{
+  "story_id": "S013",
+  "phase_id": "PHASE-5",
+  "title": "Implement backend access profiles and real document drilldown APIs",
+  "goal": "Replace placeholder frontend-facing auth context and document drilldown behavior with backend-managed access profiles and real APIs.",
+  "in_scope": [
+    "Add GET /access-profiles for local POC profile selection",
+    "Extend POST /queries to accept access_profile_id",
+    "Resolve access_profile_id into UserAccessContext on the backend",
+    "Replace placeholder GET /documents/{id} responses with real document metadata",
+    "Replace placeholder GET /documents/{id}/chunks responses with real chunk drilldown data",
+    "Keep authorization deny-by-default when a profile is missing or invalid"
+  ],
+  "out_of_scope": [
+    "Enterprise login",
+    "Browser-supplied raw principals",
+    "Multi-tenant identity management",
+    "SharePoint-specific access resolution"
+  ],
+  "acceptance_criteria": [
+    "The backend returns selectable local access profiles without exposing raw secret material",
+    "POST /queries resolves access_profile_id into an authorization-safe access context",
+    "Document and chunk drilldown APIs return real indexed metadata instead of placeholders",
+    "Invalid or missing access profiles fail conservatively with AI-friendly error envelopes"
+  ],
+  "design_inputs": [
+    "docs/product-spec.md",
+    "docs/architecture.md",
+    "docs/security-authz.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/product-query-ui-and-frontend-integration",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": [
+    "auth and error-envelope tests",
+    "retrieval tests",
+    "response contract tests",
+    "schema validation",
+    "evaluator review"
+  ],
+  "requires_evaluator": true,
+  "runtime_defaults": {
+    "access_profile_mode": "backend_managed_local_profiles",
+    "query_request_identity_field": "access_profile_id",
+    "document_drilldown_mode": "real_backend_apis"
+  },
+  "feature_flags": [
+    "enable_product_query_ui"
+  ],
+  "external_dependencies": [
+    "FastAPI local API",
+    "Postgres/pgvector"
+  ]
+}
