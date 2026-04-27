@@ -9,7 +9,7 @@ from apps.backend.app.evals.service import EvalService
 from apps.backend.app.services.answering import GroundedAnswerBuilder
 from apps.backend.app.services.feature_flags import FeatureFlagService
 from apps.backend.app.services.query_service import QueryService
-from apps.backend.app.services.retrieval import ConnectorBackedRetriever
+from apps.backend.app.services.retrieval import ConnectorBackedRetriever, PgvectorBackedRetriever
 from apps.backend.app.services.router import HybridQueryRouter
 
 
@@ -44,9 +44,22 @@ def build_query_service(
     """
 
     runtime_flags = flag_overrides or {}
+    enable_live_embedding_provider = runtime_flags.get(
+        "enable_live_embedding_provider",
+        feature_flag_service.is_enabled("enable_live_embedding_provider"),
+    )
+    enable_pgvector_retrieval = runtime_flags.get(
+        "enable_pgvector_retrieval",
+        feature_flag_service.is_enabled("enable_pgvector_retrieval"),
+    )
+    retriever = (
+        PgvectorBackedRetriever.build_default()
+        if enable_live_embedding_provider and enable_pgvector_retrieval
+        else ConnectorBackedRetriever.build_default()
+    )
     return QueryService(
         router=HybridQueryRouter(),
-        retriever=ConnectorBackedRetriever.build_default(),
+        retriever=retriever,
         answer_builder=GroundedAnswerBuilder(),
         enable_bounded_agentic_runtime=runtime_flags.get(
             "bounded_agentic_runtime",

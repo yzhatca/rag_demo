@@ -35,8 +35,10 @@ CREATE TABLE IF NOT EXISTS chunks (
 
 CREATE TABLE IF NOT EXISTS chunk_embeddings (
     chunk_id TEXT PRIMARY KEY REFERENCES chunks(chunk_id) ON DELETE CASCADE,
-    embedding vector(1536) NOT NULL,
+    embedding vector(1024) NOT NULL,
     embedding_model TEXT NOT NULL,
+    embedding_dimension INTEGER NOT NULL DEFAULT 1024,
+    runtime_backend TEXT NOT NULL DEFAULT 'local_in_process',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

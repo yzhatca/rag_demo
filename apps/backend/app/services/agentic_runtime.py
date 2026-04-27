@@ -355,15 +355,24 @@ class LangGraphAgenticRetriever:
             AgenticGraphState: The final state after sequential bounded execution.
         """
 
-        current_state = dict(state)
+        current_state = self._copy_state(state=state)
         current_state.update(self.decompose_question(current_state))
         current_state.update(self.plan_retrieval_steps(current_state))
-        while (
-            self.choose_next_after_plan(cast(AgenticGraphState, current_state))
-            == "run_retrieval_step"
-        ):
-            current_state.update(self.run_retrieval_step(cast(AgenticGraphState, current_state)))
-            if self.choose_next_after_step(cast(AgenticGraphState, current_state)) == "finalize":
+        while self.choose_next_after_plan(current_state) == "run_retrieval_step":
+            current_state.update(self.run_retrieval_step(current_state))
+            if self.choose_next_after_step(current_state) == "finalize":
                 break
-        current_state.update(self.finalize(cast(AgenticGraphState, current_state)))
-        return cast(AgenticGraphState, current_state)
+        current_state.update(self.finalize(current_state))
+        return current_state
+
+    def _copy_state(self, state: AgenticGraphState) -> AgenticGraphState:
+        """Create a typed mutable copy of a graph state payload.
+
+        Args:
+            state: The source graph state to copy.
+
+        Returns:
+            AgenticGraphState: A shallow typed copy for local mutation.
+        """
+
+        return cast(AgenticGraphState, dict(state))

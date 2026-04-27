@@ -42,6 +42,16 @@ class CoreSchemaTests(unittest.TestCase):
         self.assertIn("owner TEXT NOT NULL", schema_sql)
         self.assertIn("description TEXT NOT NULL", schema_sql)
 
+    def test_chunk_embeddings_capture_story_s010_vector_contract(self) -> None:
+        """Ensure chunk embeddings store the 1024-dimension pgvector contract."""
+
+        schema_sql = (REPO_ROOT / "infra" / "sql" / "001_core_schema.sql").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("embedding vector(1024)", schema_sql)
+        self.assertIn("embedding_dimension INTEGER", schema_sql)
+        self.assertIn("runtime_backend TEXT", schema_sql)
+
 
 if __name__ == "__main__":
     unittest.main()
