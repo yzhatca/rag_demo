@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from apps.backend.app.core.errors import build_error_envelope
+from apps.backend.app.core.errors import AiFriendlyRuntimeError, build_error_envelope
 from apps.backend.app.models.domain import (
     AgenticRetrievalResult,
     ChunkEvidence,
@@ -424,22 +424,29 @@ class QueryService:
             QueryExecutionResult: A conservative failure result with an AI-friendly envelope.
         """
 
-        envelope = build_error_envelope(
-            error_code="query.execution_failed",
-            message="The query workflow failed before a grounded answer could be completed.",
-            cause=f"{error.__class__.__name__} interrupted the {stage} stage.",
-            suggested_fix=(
-                "Inspect the query stage, connector health, and authorization "
-                "metadata before retrying."
-            ),
-            retryable=True,
-            context={
-                "stage": stage,
-                "route": route_decision.route.value,
-                "mode": request.mode.value,
-                "top_k": request.top_k,
-            },
-        )
+        if isinstance(error, AiFriendlyRuntimeError):
+            envelope = error.envelope
+            envelope.context.setdefault("stage", stage)
+            envelope.context.setdefault("route", route_decision.route.value)
+            envelope.context.setdefault("mode", request.mode.value)
+            envelope.context.setdefault("top_k", request.top_k)
+        else:
+            envelope = build_error_envelope(
+                error_code="query.execution_failed",
+                message="The query workflow failed before a grounded answer could be completed.",
+                cause=f"{error.__class__.__name__} interrupted the {stage} stage.",
+                suggested_fix=(
+                    "Inspect the query stage, connector health, and authorization "
+                    "metadata before retrying."
+                ),
+                retryable=True,
+                context={
+                    "stage": stage,
+                    "route": route_decision.route.value,
+                    "mode": request.mode.value,
+                    "top_k": request.top_k,
+                },
+            )
         trace_summary = (
             f"route={route_decision.route.value}; stage={stage}; "
             "query workflow failed and returned an AI-friendly error envelope."

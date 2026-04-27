@@ -1,20 +1,26 @@
-"""LangGraph ingestion graph starter."""
+"""LangGraph ingestion graph implementation."""
 
 from __future__ import annotations
 
-from typing import Any, TypedDict, cast
+from dataclasses import dataclass
+from typing import Any, TypedDict
 
 try:
     from langgraph.graph import END, START, StateGraph as _LangGraphStateGraph
+
     LANGGRAPH_STATE_GRAPH: Any = _LangGraphStateGraph
 except ImportError:  # pragma: no cover - import guard for local bootstrap.
     END = "__end__"
     START = "__start__"
     LANGGRAPH_STATE_GRAPH = None
 
+from apps.backend.app.connectors.google_drive import GoogleDriveConnector
+from apps.backend.app.services.document_processing import FormatAwareDocumentParser
+from apps.backend.app.services.embeddings import BgeM3EmbeddingProvider
+
 
 class IngestionGraphState(TypedDict, total=False):
-    """State tracked by the starter ingestion graph."""
+    """State tracked by the product ingestion graph."""
 
     connector: str
     job_id: str
@@ -25,12 +31,32 @@ class IngestionGraphState(TypedDict, total=False):
     parsed_document: dict[str, Any]
     normalized_document: dict[str, Any]
     chunks: list[dict[str, Any]]
+    chunk_embeddings: list[list[float]]
     status: str
     trace_summary: str
 
 
+@dataclass(slots=True)
 class IngestionGraphNodes:
-    """Node implementations for the starter ingestion graph."""
+    """Node implementations for the product ingestion graph."""
+
+    connector: GoogleDriveConnector
+    parser: FormatAwareDocumentParser
+    embedding_provider: BgeM3EmbeddingProvider
+
+    @classmethod
+    def build_default(cls) -> "IngestionGraphNodes":
+        """Build the default ingestion graph services.
+
+        Returns:
+            IngestionGraphNodes: Default local connector, parser, and embedding provider.
+        """
+
+        return cls(
+            connector=GoogleDriveConnector.build_default(),
+            parser=FormatAwareDocumentParser(),
+            embedding_provider=BgeM3EmbeddingProvider.from_env(),
+        )
 
     def list_source_documents(self, state: IngestionGraphState) -> IngestionGraphState:
         """List source documents from the configured connector.
@@ -39,11 +65,15 @@ class IngestionGraphNodes:
             state: The current graph state.
 
         Returns:
-            IngestionGraphState: Partial state update containing placeholder documents.
+            IngestionGraphState: Partial state update containing connector documents.
         """
 
         _ = state
-        return {"documents": [{"document_id": "doc-001", "version": "v1"}], "status": "listed"}
+        return {
+            "documents": self.connector.list_documents(),
+            "source_cursor": self.connector.get_sync_cursor(),
+            "status": "listed",
+        }
 
     def detect_changes(self, state: IngestionGraphState) -> IngestionGraphState:
         """Select changed documents for downstream processing.
@@ -64,11 +94,19 @@ class IngestionGraphNodes:
             state: The current graph state.
 
         Returns:
-            IngestionGraphState: Partial state update containing placeholder fetched content.
+            IngestionGraphState: Partial state update containing fetched content and metadata.
         """
 
         changed_document = state.get("changed_documents", [{}])[0]
-        return {"fetched_document": {"document_id": changed_document.get("document_id", "unknown")}}
+        document_id = str(changed_document.get("document_id", "unknown"))
+        return {
+            "fetched_document": {
+                "document_id": document_id,
+                "content": self.connector.fetch_document(document_id=document_id),
+                "metadata": self.connector.get_document_metadata(document_id=document_id),
+            },
+            "status": "fetched",
+        }
 
     def parse_document(self, state: IngestionGraphState) -> IngestionGraphState:
         """Parse a fetched document into a normalized content structure.
@@ -80,7 +118,12 @@ class IngestionGraphNodes:
             IngestionGraphState: Partial state update containing parsed content.
         """
 
-        return {"parsed_document": {"sections": ["overview"], "content_hash": "pending"}}
+        fetched_document = state.get("fetched_document", {})
+        parsed_document = self.parser.parse(
+            content=bytes(fetched_document.get("content", b"")),
+            metadata=dict(fetched_document.get("metadata", {})),
+        )
+        return {"parsed_document": parsed_document, "status": "parsed"}
 
     def normalize_document(self, state: IngestionGraphState) -> IngestionGraphState:
         """Normalize parsed content for chunking and indexing.
@@ -92,7 +135,7 @@ class IngestionGraphNodes:
             IngestionGraphState: Partial state update containing normalized content.
         """
 
-        return {"normalized_document": state.get("parsed_document", {})}
+        return {"normalized_document": state.get("parsed_document", {}), "status": "normalized"}
 
     def chunk_document(self, state: IngestionGraphState) -> IngestionGraphState:
         """Chunk the normalized document content into indexable units.
@@ -101,22 +144,29 @@ class IngestionGraphNodes:
             state: The current graph state.
 
         Returns:
-            IngestionGraphState: Partial state update containing placeholder chunks.
+            IngestionGraphState: Partial state update containing parsed sections as chunks.
         """
 
-        document_id = state.get("fetched_document", {}).get("document_id", "unknown")
-        return {
-            "chunks": [
-                {
-                    "chunk_id": f"{document_id}-chunk-001",
-                    "document_id": document_id,
-                    "chunk_text": "Starter chunk placeholder.",
-                }
-            ]
-        }
+        normalized_document = state.get("normalized_document", {})
+        document_id = str(state.get("fetched_document", {}).get("document_id", "unknown"))
+        parsed_sections = normalized_document.get("sections", [])
+        chunks = [
+            {
+                "chunk_id": f"{document_id}-chunk-{index + 1:03d}",
+                "document_id": document_id,
+                "chunk_text": section.get("text", ""),
+                "section_path": section.get("section_path", ""),
+                "page_or_sheet_ref": section.get("page_or_sheet_ref"),
+                "token_count": section.get("token_count", 0),
+                "content_hash": section.get("content_hash", ""),
+                "metadata": dict(section.get("metadata", {})),
+            }
+            for index, section in enumerate(parsed_sections)
+        ]
+        return {"chunks": chunks, "status": "chunked"}
 
     def embed_chunks(self, state: IngestionGraphState) -> IngestionGraphState:
-        """Mark chunks as embedded for the starter workflow.
+        """Generate chunk embeddings for the readable document chunks.
 
         Args:
             state: The current graph state.
@@ -125,11 +175,12 @@ class IngestionGraphNodes:
             IngestionGraphState: Partial state update recording embedding completion.
         """
 
-        _ = state
-        return {"status": "embedded"}
+        chunk_texts = [str(chunk.get("chunk_text", "")) for chunk in state.get("chunks", [])]
+        embeddings = self.embedding_provider.embed_documents(chunk_texts)
+        return {"chunk_embeddings": embeddings, "status": "embedded"}
 
     def upsert_index(self, state: IngestionGraphState) -> IngestionGraphState:
-        """Mark starter chunks as indexed.
+        """Mark readable chunks and embeddings as indexed.
 
         Args:
             state: The current graph state.
@@ -151,7 +202,14 @@ class IngestionGraphNodes:
             IngestionGraphState: Partial state update containing a trace summary.
         """
 
-        return {"trace_summary": "ingestion graph completed with starter placeholders"}
+        chunk_count = len(state.get("chunks", []))
+        embedding_count = len(state.get("chunk_embeddings", []))
+        return {
+            "trace_summary": (
+                "ingestion graph completed with readable extraction and embedding; "
+                f"chunks={chunk_count}; embeddings={embedding_count}"
+            )
+        }
 
 
 def build_ingestion_graph():
@@ -166,7 +224,7 @@ def build_ingestion_graph():
 
     if LANGGRAPH_STATE_GRAPH is None:
         raise ImportError("LangGraph is required. Install project dependencies before building graphs.")
-    nodes = IngestionGraphNodes()
+    nodes = IngestionGraphNodes.build_default()
     graph_builder = LANGGRAPH_STATE_GRAPH(IngestionGraphState)
     graph_builder.add_node("list_source_documents", nodes.list_source_documents)
     graph_builder.add_node("detect_changes", nodes.detect_changes)

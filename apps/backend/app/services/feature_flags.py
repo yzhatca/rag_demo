@@ -38,6 +38,24 @@ DEFAULT_FEATURE_FLAGS = [
         created_at="2026-04-23T00:00:00+00:00",
         updated_at="2026-04-23T00:00:00+00:00",
     ),
+    FeatureFlagRecord(
+        flag_key="enable_live_embedding_provider",
+        owner="platform-runtime",
+        description="Enable local open-source chunk and query embeddings for the runtime index.",
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-24T00:00:00+00:00",
+        updated_at="2026-04-24T00:00:00+00:00",
+    ),
+    FeatureFlagRecord(
+        flag_key="enable_pgvector_retrieval",
+        owner="platform-runtime",
+        description="Enable pgvector-backed deterministic retrieval over stored chunk embeddings.",
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-24T00:00:00+00:00",
+        updated_at="2026-04-24T00:00:00+00:00",
+    ),
 ]
 
 
@@ -55,7 +73,9 @@ class FeatureFlagService:
         """
 
         payload = self._load_payload()
-        flags = [self._deserialize_flag(item) for item in payload.get("flags", [])]
+        raw_flags = payload.get("flags", [])
+        serialized_flags = raw_flags if isinstance(raw_flags, list) else []
+        flags = [self._deserialize_flag(item) for item in serialized_flags]
         return sorted(flags, key=lambda item: item.flag_key)
 
     def get_flag(self, flag_key: str) -> FeatureFlagRecord:

@@ -86,7 +86,9 @@ class EvalService:
         """
 
         payload = self._load_payload()
-        runs = [self._deserialize_run(item) for item in payload.get("runs", [])]
+        raw_runs = payload.get("runs", [])
+        serialized_runs = raw_runs if isinstance(raw_runs, list) else []
+        runs = [self._deserialize_run(item) for item in serialized_runs]
         return sorted(runs, key=lambda item: item.created_at, reverse=True)
 
     def get_run(self, run_id: str) -> EvalRunRecord:

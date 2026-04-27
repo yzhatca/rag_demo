@@ -9,6 +9,7 @@ from pathlib import Path
 from apps.backend.app.api.dependencies import build_query_service
 from apps.backend.app.models.domain import QueryInput, QueryRoute
 from apps.backend.app.services.feature_flags import FeatureFlagService
+from apps.backend.app.services.retrieval import PgvectorBackedRetriever
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +63,24 @@ class FeatureFlagServiceTests(unittest.TestCase):
             QueryInput(question="Compare deterministic and agentic query routing approaches")
         )
         self.assertEqual(enabled_result.route, QueryRoute.AGENTIC)
+
+    def test_vector_retrieval_requires_both_embedding_and_pgvector_flags(self) -> None:
+        """Ensure the live vector path stays disabled until both new flags are enabled."""
+
+        embedding_only_service = build_query_service(
+            feature_flag_service=self.service,
+            flag_overrides={"enable_live_embedding_provider": True},
+        )
+        self.assertNotIsInstance(embedding_only_service.retriever, PgvectorBackedRetriever)
+
+        vector_service = build_query_service(
+            feature_flag_service=self.service,
+            flag_overrides={
+                "enable_live_embedding_provider": True,
+                "enable_pgvector_retrieval": True,
+            },
+        )
+        self.assertIsInstance(vector_service.retriever, PgvectorBackedRetriever)
 
 
 if __name__ == "__main__":
