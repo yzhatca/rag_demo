@@ -2,6 +2,11 @@
 .env.local
 .codex
 harness/worker-config.json
+tasks/reports/S*-planner.json
+tasks/reports/S*-generator.json
+tasks/reports/S*-evaluator.json
+tasks/reports/S*-human-review.json
+tasks/reports/S*-quality-gates.json
 .venv/
 __pycache__/
 *.py[cod]
