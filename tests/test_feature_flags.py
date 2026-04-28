@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from apps.backend.app.api.dependencies import build_query_service
@@ -101,6 +102,26 @@ class FeatureFlagServiceTests(unittest.TestCase):
         enabled_service = build_query_service(feature_flag_service=self.service)
         self.assertTrue(enabled_service.enable_groq_runtime_answers)
         self.assertTrue(enabled_service.enable_cost_optimized_reasoning)
+
+    def test_live_google_drive_connector_flag_defaults_off(self) -> None:
+        """Ensure the live Google Drive connector remains disabled by default."""
+
+        flag = self.service.get_flag("enable_live_google_drive_connector")
+        self.assertEqual(flag.owner, "platform-ingestion")
+        self.assertFalse(flag.default_enabled)
+        self.assertFalse(flag.current_enabled)
+
+    def test_live_connector_env_failures_are_returned_as_query_error_envelopes(self) -> None:
+        """Ensure live-connector startup failures stay structured inside query results."""
+
+        with patch.dict("os.environ", {}, clear=True):
+            query_service = build_query_service(
+                feature_flag_service=self.service,
+                flag_overrides={"enable_live_google_drive_connector": True},
+            )
+
+        result = query_service.run_query(QueryInput(question="What document formats are supported?"))
+        self.assertEqual(result.errors[0].error_code, "google_drive.missing_folder_id")
 
 
 if __name__ == "__main__":

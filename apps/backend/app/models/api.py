@@ -20,6 +20,7 @@ from apps.backend.app.models.domain import (
     QueryRoute,
     ReasoningCostMode,
 )
+from apps.backend.app.services.ingestion import IngestionDocumentRecord, IngestionJobRecord
 
 
 class ErrorEnvelopeModel(BaseModel):
@@ -249,15 +250,95 @@ class IngestionJobCreateResponse(BaseModel):
     connector: str
     created_at: datetime
 
+    @classmethod
+    def from_record(cls, record: IngestionJobRecord) -> "IngestionJobCreateResponse":
+        """Create a creation response from an ingestion job record.
+
+        Args:
+            record: The ingestion job record to serialize.
+
+        Returns:
+            IngestionJobCreateResponse: The serialized creation response.
+        """
+
+        return cls(
+            job_id=record.job_id,
+            status=record.status,
+            connector=record.connector,
+            created_at=record.created_at,
+        )
+
+
+class IngestionDocumentModel(BaseModel):
+    """Serialized source document metadata for operator ingestion views."""
+
+    document_id: str
+    external_id: str
+    title: str
+    source_path: str
+    mime_type: str
+    modified_time: str
+    permissions_ref: str
+    permissions_status: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @classmethod
+    def from_record(cls, record: IngestionDocumentRecord) -> "IngestionDocumentModel":
+        """Create a source-document model from an ingestion record.
+
+        Args:
+            record: The ingestion document record to serialize.
+
+        Returns:
+            IngestionDocumentModel: The serialized document model.
+        """
+
+        return cls(
+            document_id=record.document_id,
+            external_id=record.external_id,
+            title=record.title,
+            source_path=record.source_path,
+            mime_type=record.mime_type,
+            modified_time=record.modified_time,
+            permissions_ref=record.permissions_ref,
+            permissions_status=record.permissions_status,
+            metadata=record.metadata,
+        )
+
 
 class IngestionJobStatusResponse(BaseModel):
     """Ingestion job status response."""
 
     job_id: str
     status: str
+    connector: str
+    created_at: datetime
     source_cursor: str | None
     documents_seen: int
+    documents: list[IngestionDocumentModel] = Field(default_factory=list)
     errors: list[ErrorEnvelopeModel]
+
+    @classmethod
+    def from_record(cls, record: IngestionJobRecord) -> "IngestionJobStatusResponse":
+        """Create a status response from an ingestion job record.
+
+        Args:
+            record: The ingestion job record to serialize.
+
+        Returns:
+            IngestionJobStatusResponse: The serialized ingestion job status.
+        """
+
+        return cls(
+            job_id=record.job_id,
+            status=record.status,
+            connector=record.connector,
+            created_at=record.created_at,
+            source_cursor=record.source_cursor,
+            documents_seen=record.documents_seen,
+            documents=[IngestionDocumentModel.from_record(item) for item in record.documents],
+            errors=[ErrorEnvelopeModel.from_domain(item) for item in record.errors],
+        )
 
 
 class DocumentResponse(BaseModel):

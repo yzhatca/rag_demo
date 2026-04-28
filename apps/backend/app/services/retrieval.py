@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Protocol, cast
 
-from apps.backend.app.connectors.google_drive import GoogleDriveConnector
+from apps.backend.app.connectors.google_drive import (
+    GoogleDriveConnector,
+    build_synthetic_chunk_descriptor,
+    decode_google_drive_bytes,
+)
 from apps.backend.app.core.errors import raise_ai_friendly_error
 from apps.backend.app.interfaces.connectors import RepositoryConnector
 from apps.backend.app.interfaces.parsers import DocumentParser
@@ -120,7 +125,7 @@ class ConnectorBackedRetriever:
             ):
                 continue
             document_metadata = self._build_document_metadata(document=document)
-            for chunk in document.get("chunks", []):
+            for chunk in self._get_chunk_descriptors(document=document):
                 chunk_metadata = self._build_chunk_metadata(
                     document_metadata=document_metadata,
                     chunk_descriptor=chunk,
@@ -169,7 +174,7 @@ class ConnectorBackedRetriever:
             ):
                 continue
             document_metadata = self._build_document_metadata(document=document)
-            for chunk in document.get("chunks", []):
+            for chunk in self._get_chunk_descriptors(document=document):
                 if str(chunk.get("chunk_id", "")) != chunk_id:
                     continue
                 chunk_metadata = self._build_chunk_metadata(
@@ -212,7 +217,7 @@ class ConnectorBackedRetriever:
             ):
                 return []
             document_metadata = self._build_document_metadata(document=document)
-            chunks = list(document.get("chunks", []))
+            chunks = self._get_chunk_descriptors(document=document)
             for index, chunk in enumerate(chunks):
                 if str(chunk.get("chunk_id", "")) != chunk_id:
                     continue
@@ -289,6 +294,43 @@ class ConnectorBackedRetriever:
         if not filters:
             return 0.0
         return 0.02 * sum(1 for key, value in filters.items() if metadata.get(key) == value)
+
+    def _get_chunk_descriptors(self, document: dict[str, object]) -> list[dict[str, object]]:
+        """Return explicit or synthetic chunk descriptors for one connector document.
+
+        Args:
+            document: The connector document descriptor.
+
+        Returns:
+            list[dict[str, object]]: Chunk descriptors ready for retrieval scoring.
+        """
+
+        raw_chunks = document.get("chunks", [])
+        if isinstance(raw_chunks, list) and raw_chunks:
+            return [item for item in raw_chunks if isinstance(item, dict)]
+
+        document_id = str(document.get("document_id", ""))
+        if not document_id:
+            return []
+        raw_bytes = self.connector.fetch_document(document_id=document_id)
+        document_metadata = self._build_document_metadata(document=document)
+        text = decode_google_drive_bytes(
+            raw_bytes=raw_bytes,
+            mime_type=str(document_metadata.get("mime_type", "")),
+        )
+        if not text.strip():
+            return []
+        synthetic_chunk = build_synthetic_chunk_descriptor(
+            document_id=document_id,
+            title=str(document.get("title", "Untitled document")),
+            text=text,
+            metadata={
+                "doc_type": document_metadata.get("doc_type", ""),
+                "generated_from_source": True,
+                "content_hash": hashlib.sha256(raw_bytes).hexdigest(),
+            },
+        )
+        return [synthetic_chunk]
 
     def _build_document_metadata(self, document: dict[str, object]) -> dict[str, object]:
         """Build normalized document-level retrieval metadata.
@@ -673,15 +715,18 @@ class PgvectorBackedRetriever:
     _indexed: bool = field(default=False, init=False, repr=False)
 
     @classmethod
-    def build_default(cls) -> "PgvectorBackedRetriever":
+    def build_default(cls, connector: RepositoryConnector | None = None) -> "PgvectorBackedRetriever":
         """Build the default pgvector-style retriever for the local POC.
+
+        Args:
+            connector: Optional repository connector override.
 
         Returns:
             PgvectorBackedRetriever: A retriever backed by parsed chunks and stored vectors.
         """
 
         return cls(
-            connector=GoogleDriveConnector.build_default(),
+            connector=connector or GoogleDriveConnector.build_default(),
             parser=FormatAwareDocumentParser(),
             embedding_provider=BgeM3EmbeddingProvider.from_env(),
             vector_store=InMemoryPgvectorStore(),

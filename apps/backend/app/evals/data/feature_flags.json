@@ -4,6 +4,15 @@
       "created_at": "2026-04-23T00:00:00+00:00",
       "current_enabled": false,
       "default_enabled": false,
+      "description": "Enable the live folder-scoped Google Drive connector for ingestion and retrieval.",
+      "flag_key": "enable_live_google_drive_connector",
+      "owner": "platform-ingestion",
+      "updated_at": "2026-04-24T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-23T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
       "description": "Allow low-confidence deterministic queries to retry on the bounded agentic path.",
       "flag_key": "auto_agentic_escalation",
       "owner": "platform-runtime",

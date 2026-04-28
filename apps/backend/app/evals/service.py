@@ -279,7 +279,8 @@ class EvalService:
         if not self.storage_path.exists():
             self._write_payload(runs=[])
         raw_text = self.storage_path.read_text(encoding="utf-8")
-        payload = json.loads(raw_text)
+        raw_payload = json.loads(raw_text)
+        payload = raw_payload if isinstance(raw_payload, dict) else {}
         if "runs" not in payload:
             payload = {"runs": []}
         return payload

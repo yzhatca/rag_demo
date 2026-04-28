@@ -9,6 +9,7 @@ from apps.backend.app.interfaces.providers import LLMProvider
 from apps.backend.app.models.domain import (
     AgenticRetrievalResult,
     ChunkEvidence,
+    ErrorEnvelope,
     QueryExecutionResult,
     QueryInput,
     QueryMode,
@@ -585,31 +586,15 @@ class QueryService:
             QueryExecutionResult: A conservative failure result with an AI-friendly envelope.
         """
 
-        if isinstance(error, AiFriendlyRuntimeError):
-            envelope = error.envelope
-            envelope.context.setdefault("stage", stage)
-            envelope.context.setdefault("route", route_decision.route.value)
-            envelope.context.setdefault("mode", request.mode.value)
-            envelope.context.setdefault("top_k", request.top_k)
-        else:
-            envelope = build_error_envelope(
-                error_code="query.execution_failed",
-                message="The query workflow failed before a grounded answer could be completed.",
-                cause=f"{error.__class__.__name__} interrupted the {stage} stage.",
-                suggested_fix=(
-                    "Inspect the query stage, connector health, and authorization "
-                    "metadata before retrying."
-                ),
-                retryable=True,
-                context={
-                    "stage": stage,
-                    "route": route_decision.route.value,
-                    "mode": request.mode.value,
-                    "top_k": request.top_k,
-                },
-            )
+        envelope = self._resolve_failure_envelope(
+            request=request,
+            route_decision=route_decision,
+            stage=stage,
+            error=error,
+        )
         trace_summary = (
             f"route={route_decision.route.value}; stage={stage}; "
+            f"error_code={envelope.error_code}; "
             "query workflow failed and returned an AI-friendly error envelope."
         )
         return QueryExecutionResult(
@@ -620,4 +605,54 @@ class QueryService:
             citations=[],
             trace_summary=trace_summary if request.include_trace_summary else "",
             errors=[envelope],
+        )
+
+    def _resolve_failure_envelope(
+        self,
+        request: QueryInput,
+        route_decision: RouteDecision,
+        stage: str,
+        error: Exception,
+    ) -> ErrorEnvelope:
+        """Resolve the most specific AI-friendly error envelope for a query failure.
+
+        Args:
+            request: The original domain request.
+            route_decision: The latest known route decision.
+            stage: The query stage that raised the failure.
+            error: The raised exception.
+
+        Returns:
+            ErrorEnvelope: The structured envelope to surface to callers.
+        """
+
+        if isinstance(error, AiFriendlyRuntimeError):
+            envelope = error.envelope
+            envelope.context.setdefault("stage", stage)
+            envelope.context.setdefault("route", route_decision.route.value)
+            envelope.context.setdefault("mode", request.mode.value)
+            envelope.context.setdefault("top_k", request.top_k)
+            return envelope
+        existing_envelope = getattr(error, "envelope", None)
+        if isinstance(existing_envelope, ErrorEnvelope):
+            existing_envelope.context.setdefault("stage", stage)
+            existing_envelope.context.setdefault("route", route_decision.route.value)
+            existing_envelope.context.setdefault("mode", request.mode.value)
+            existing_envelope.context.setdefault("top_k", request.top_k)
+            return existing_envelope
+        return build_error_envelope(
+            error_code="query.execution_failed",
+            message="The query workflow failed before a grounded answer could be completed.",
+            cause=f"{error.__class__.__name__} interrupted the {stage} stage.",
+            suggested_fix=(
+                "Inspect the query stage, connector health, and authorization "
+                "metadata before retrying."
+            ),
+            retryable=True,
+            context={
+                "stage": stage,
+                "route": route_decision.route.value,
+                "mode": request.mode.value,
+                "top_k": request.top_k,
+            },
         )
