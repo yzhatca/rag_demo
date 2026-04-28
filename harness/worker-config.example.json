@@ -3,18 +3,18 @@
     "planner": {
       "backend_id": "codex-wsl",
       "enabled": false,
-      "description": "Example planner configuration using Codex via WSL with GPT-5.4 and xhigh reasoning effort.",
+      "description": "Example planner configuration using Codex via WSL with GPT-5.5 and xhigh reasoning effort.",
       "input_mode": "prompt-arg",
       "output_mode": "json",
-      "command": ["python", "scripts/codex_wsl_worker.py", "--model", "gpt-5.4", "--reasoning-effort", "xhigh"]
+      "command": ["python", "scripts/codex_wsl_worker.py", "--model", "gpt-5.5", "--reasoning-effort", "xhigh"]
     },
     "generator": {
       "backend_id": "codex-wsl",
       "enabled": false,
-      "description": "Example generator configuration using Codex via WSL with GPT-5.4, high reasoning effort, and direct-write mode for repository edits.",
+      "description": "Example generator configuration using Codex via WSL with GPT-5.5, high reasoning effort, and direct-write mode for repository edits.",
       "input_mode": "prompt-arg",
       "output_mode": "json",
-      "command": ["python", "scripts/codex_wsl_worker.py", "--model", "gpt-5.4", "--unsafe-write", "--reasoning-effort", "high"]
+      "command": ["python", "scripts/codex_wsl_worker.py", "--model", "gpt-5.5", "--unsafe-write", "--reasoning-effort", "high"]
     },
     "evaluator": {
       "backend_id": "gemini-npx",
