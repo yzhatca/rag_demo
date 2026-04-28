@@ -1,5 +1,5 @@
 {
-  "active_story_id": "S011",
+  "active_story_id": "S009",
   "stories": {
     "S003": {
       "contract": {
@@ -1615,6 +1615,186 @@
       "status": "completed",
       "story_id": "S008"
     },
+    "S009": {
+      "contract": {
+        "acceptance_criteria": [
+          "Configured folder can be listed and documents fetched successfully",
+          "Only documents inside the configured folder scope are returned",
+          "Missing or invalid GOOGLE_DRIVE_FOLDER_ID fails conservatively with structured errors",
+          "Source permission metadata is captured well enough for document-level authz checks",
+          "Live connector remains behind a feature flag by default"
+        ],
+        "design_inputs": [
+          "docs/security-authz.md",
+          "docs/retrieval-design.md",
+          "docs/tools-catalog.md",
+          "docs/ui-spec.md"
+        ],
+        "external_dependencies": [
+          "Google Drive API"
+        ],
+        "feature_flags": [
+          "enable_live_google_drive_connector"
+        ],
+        "goal": "Replace the seeded local Google Drive connector with a live folder-scoped product connector for the POC.",
+        "in_scope": [
+          "Use product-service Google Drive OAuth credentials from env",
+          "Require GOOGLE_DRIVE_FOLDER_ID as the single ingestion root",
+          "List, fetch, and read metadata only from that folder subtree",
+          "Capture source identifiers, folder context, modified time, mime type, and permission references",
+          "Return AI-friendly error envelopes for invalid credentials, missing folder id, inaccessible folder, and fetch failures",
+          "Wire the live connector behind a default-off feature flag"
+        ],
+        "merge_target": "phase/live-source-and-runtime-providers",
+        "out_of_scope": [
+          "Whole-drive crawling",
+          "Multi-folder ingestion",
+          "SharePoint integration",
+          "Webhook or delta push sync",
+          "Enterprise service-account rollout"
+        ],
+        "phase_id": "PHASE-4",
+        "quality_gates": [
+          "google drive connector contract tests",
+          "ingestion integration tests",
+          "auth and error-envelope tests",
+          "type checks"
+        ],
+        "remote_sync_on_phase_completion": true,
+        "required_env": [
+          "GOOGLE_DRIVE_CLIENT_ID",
+          "GOOGLE_DRIVE_CLIENT_SECRET",
+          "GOOGLE_DRIVE_REFRESH_TOKEN",
+          "GOOGLE_DRIVE_FOLDER_ID"
+        ],
+        "requires_evaluator": false,
+        "requires_phase_branch": true,
+        "runtime_defaults": {
+          "connector_mode": "live_google_drive_api",
+          "google_drive_folder_id_env": "GOOGLE_DRIVE_FOLDER_ID",
+          "google_drive_scope": "single_folder",
+          "sync_behavior": "folder_subtree_pull"
+        },
+        "story_id": "S009",
+        "title": "Implement live Google Drive folder connector",
+        "working_branch_pattern": "feature/<story-id>-<slug>"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S009.json",
+      "current_step": "refresh_quality_gates",
+      "evaluator_output": {},
+      "evaluator_verdict": "NOT_RUN",
+      "generator_output": {},
+      "history": [
+        {
+          "status": "running",
+          "step": "refresh_quality_gates_start",
+          "timestamp": "2026-04-28T01:43:41.733579+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "refresh_quality_gates",
+          "timestamp": "2026-04-28T01:43:46.718744+00:00"
+        }
+      ],
+      "human_review_output": {},
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {},
+      "quality_gate_output": {
+        "gate_scope": "contract",
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_google_drive_connector.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "google drive connector contract tests",
+            "status": "passed",
+            "stderr_tail": "test_fetch_document_rejects_out_of_scope_files (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_fetch_document_rejects_out_of_scope_files)\nEnsure fetches fail when the file does not belong to the configured folder subtree. ... ok\ntest_invalid_credentials_fail_with_a_structured_error (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_invalid_credentials_fail_with_a_structured_error)\nEnsure OAuth refresh failures surface the documented error envelope. ... ok\ntest_list_documents_is_scoped_to_the_configured_folder_and_captures_permissions (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_list_documents_is_scoped_to_the_configured_folder_and_captures_permissions)\nEnsure recursive listing stays inside the configured folder subtree. ... ok\ntest_missing_folder_id_fails_with_a_structured_error (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_missing_folder_id_fails_with_a_structured_error)\nEnsure missing GOOGLE_DRIVE_FOLDER_ID fails conservatively. ... ok\ntest_permission_lookup_failures_are_conservative (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_permission_lookup_failures_are_conservative)\nEnsure failed permission reads stop listing with a structured envelope. ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `google drive connector contract tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_ingestion_api.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "ingestion integration tests",
+            "status": "passed",
+            "stderr_tail": "test_ingestion_job_lists_and_fetches_documents (test_ingestion_api.IngestionApiTests.test_ingestion_job_lists_and_fetches_documents)\nEnsure the operator API returns completed ingestion validation status. ... ok\ntest_ingestion_job_surfaces_structured_connector_failures (test_ingestion_api.IngestionApiTests.test_ingestion_job_surfaces_structured_connector_failures)\nEnsure the operator API returns AI-friendly error envelopes on connector failure. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.022s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `ingestion integration tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_feature_flags.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "auth and error-envelope tests",
+            "status": "passed",
+            "stderr_tail": "Ensure runtime behavior is driven from stored flag values. ... C:\\Users\\YuZh\\AppData\\Roaming\\Python\\Python314\\site-packages\\langgraph\\_internal\\_runnable.py:485: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n  asyncio.iscoroutinefunction(func)\nC:\\Users\\YuZh\\AppData\\Roaming\\Python\\Python314\\site-packages\\langgraph\\_internal\\_runnable.py:487: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n  and asyncio.iscoroutinefunction(func.__call__)\nok\ntest_groq_runtime_flags_default_off_and_drive_query_service_state (test_feature_flags.FeatureFlagServiceTests.test_groq_runtime_flags_default_off_and_drive_query_service_state)\nEnsure Groq runtime-answer flags stay default-off and wire into the service. ... ok\ntest_live_connector_env_failures_are_returned_as_query_error_envelopes (test_feature_flags.FeatureFlagServiceTests.test_live_connector_env_failures_are_returned_as_query_error_envelopes)\nEnsure live-connector startup failures stay structured inside query results. ... ok\ntest_live_google_drive_connector_flag_defaults_off (test_feature_flags.FeatureFlagServiceTests.test_live_google_drive_connector_flag_defaults_off)\nEnsure the live Google Drive connector remains disabled by default. ... ok\ntest_update_persists_owner_description_and_current_state (test_feature_flags.FeatureFlagServiceTests.test_update_persists_owner_description_and_current_state)\nEnsure local POC flag edits preserve metadata and persist current state. ... ok\ntest_vector_retrieval_requires_both_embedding_and_pgvector_flags (test_feature_flags.FeatureFlagServiceTests.test_vector_retrieval_requires_both_embedding_and_pgvector_flags)\nEnsure the live vector path stays disabled until both new flags are enabled. ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.126s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `auth and error-envelope tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "mypy",
+              "apps",
+              "harness",
+              "scripts"
+            ],
+            "exit_code": 0,
+            "gate": "type checks",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "Success: no issues found in 71 source files",
+            "summary": "Gate `type checks` passed with exit code 0."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-28T01:43:46.696421+00:00",
+        "status": "passed",
+        "summary": "Completed 4 quality gates: 4 passed, 0 failed, 0 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S009-quality-gates.json"
+      },
+      "requires_evaluator": false,
+      "review_decision": null,
+      "review_history": [],
+      "review_notes": "",
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S009"
+    },
     "S010": {
       "contract": {
         "acceptance_criteria": [
@@ -2525,5 +2705,5 @@
       "story_id": "S011"
     }
   },
-  "updated_at": "2026-04-27T00:47:48.960688+00:00"
+  "updated_at": "2026-04-28T01:43:46.720420+00:00"
 }

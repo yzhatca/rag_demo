@@ -62,6 +62,52 @@ class QualityGateRunnerTests(unittest.TestCase):
             ],
         )
 
+    def test_google_drive_story_gates_resolve_to_executable_test_commands(self) -> None:
+        """Ensure S009 contract gates map to dedicated executable test suites."""
+
+        self.assertEqual(
+            self.runner._command_for_gate("google drive connector contract tests"),
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_google_drive_connector.py",
+                "-v",
+            ],
+        )
+        self.assertEqual(
+            self.runner._command_for_gate("ingestion integration tests"),
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_ingestion_api.py",
+                "-v",
+            ],
+        )
+        self.assertEqual(
+            self.runner._command_for_gate("auth and error-envelope tests"),
+            [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_feature_flags.py",
+                "-v",
+            ],
+        )
+
     def test_evaluator_review_gate_explains_separate_worker_step(self) -> None:
         """Ensure evaluator review is documented as an orchestrator-owned step."""
 

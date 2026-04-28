@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, TypedDict
 
+from apps.backend.app.interfaces.connectors import RepositoryConnector
+
 try:
     from langgraph.graph import END, START, StateGraph as _LangGraphStateGraph
 
@@ -40,20 +42,23 @@ class IngestionGraphState(TypedDict, total=False):
 class IngestionGraphNodes:
     """Node implementations for the product ingestion graph."""
 
-    connector: GoogleDriveConnector
+    connector: RepositoryConnector
     parser: FormatAwareDocumentParser
     embedding_provider: BgeM3EmbeddingProvider
 
     @classmethod
-    def build_default(cls) -> "IngestionGraphNodes":
+    def build_default(cls, connector: RepositoryConnector | None = None) -> "IngestionGraphNodes":
         """Build the default ingestion graph services.
+
+        Args:
+            connector: Optional repository connector override.
 
         Returns:
             IngestionGraphNodes: Default local connector, parser, and embedding provider.
         """
 
         return cls(
-            connector=GoogleDriveConnector.build_default(),
+            connector=connector or GoogleDriveConnector.build_default(),
             parser=FormatAwareDocumentParser(),
             embedding_provider=BgeM3EmbeddingProvider.from_env(),
         )
@@ -212,8 +217,11 @@ class IngestionGraphNodes:
         }
 
 
-def build_ingestion_graph():
+def build_ingestion_graph(connector: RepositoryConnector | None = None):
     """Build the product ingestion graph using LangGraph when available.
+
+    Args:
+        connector: Optional repository connector override.
 
     Returns:
         object: A compiled LangGraph object when dependencies are installed.
@@ -224,7 +232,7 @@ def build_ingestion_graph():
 
     if LANGGRAPH_STATE_GRAPH is None:
         raise ImportError("LangGraph is required. Install project dependencies before building graphs.")
-    nodes = IngestionGraphNodes.build_default()
+    nodes = IngestionGraphNodes.build_default(connector=connector)
     graph_builder = LANGGRAPH_STATE_GRAPH(IngestionGraphState)
     graph_builder.add_node("list_source_documents", nodes.list_source_documents)
     graph_builder.add_node("detect_changes", nodes.detect_changes)

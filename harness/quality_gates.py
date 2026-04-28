@@ -132,6 +132,42 @@ class QualityGateRunner:
                 "test_project_layout.py",
                 "-v",
             ]
+        if gate_name == "google drive connector contract tests":
+            return [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_google_drive_connector.py",
+                "-v",
+            ]
+        if gate_name == "ingestion integration tests":
+            return [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_ingestion_api.py",
+                "-v",
+            ]
+        if gate_name == "auth and error-envelope tests":
+            return [
+                sys.executable,
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "tests",
+                "-p",
+                "test_feature_flags.py",
+                "-v",
+            ]
         if gate_name == "retrieval tests":
             return [
                 sys.executable,

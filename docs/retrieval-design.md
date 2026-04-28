@@ -12,6 +12,12 @@ Version one uses `LangGraph` as the product runtime orchestrator for both ingest
 
 The current POC source strategy is `Google Drive only`.
 
+The next provider-integration phase after the current baseline is `PHASE-4`, which adds:
+
+- `S009`: a live Google Drive folder connector
+- `S010`: a real local embedding provider plus pgvector indexing
+- `S011`: a Groq runtime provider for grounded synthesis and bounded reasoning
+
 ## Runtime Model
 
 ### Ingestion graph
@@ -27,6 +33,8 @@ The ingestion graph owns the fixed sequence:
 7. `embed_chunks`
 8. `upsert_index`
 9. `record_ingestion_result`
+
+The `embed_chunks` step becomes a concrete runtime delivery item in `S010`.
 
 ### Query graph
 
@@ -57,6 +65,12 @@ The v1 baseline is:
 
 `connector -> fetch -> parse -> normalize -> chunk -> embed -> pgvector upsert -> retrieve -> grounded answer`
 
+For the planned live embedding phase:
+
+- default embedding model: `BAAI/bge-m3`
+- embedding runtime shape: `local_in_process`
+- dense vector dimension: `1024`
+
 ### Out of baseline
 
 - semantic/adaptive chunking
@@ -64,6 +78,12 @@ The v1 baseline is:
 - web search
 - open-ended tool use
 - app-defined ACL overlay
+
+### Phase-4 implementation notes
+
+- `S009` replaces the seeded connector with a folder-scoped live Google Drive connector using `GOOGLE_DRIVE_FOLDER_ID`
+- `S010` replaces remaining local-only embedding shortcuts with real `BAAI/bge-m3` vectors stored in `pgvector`
+- `S011` keeps retrieval grounded, but adds a real runtime answer provider for synthesis and bounded reasoning
 
 ## Core Interfaces
 
@@ -181,6 +201,8 @@ The current schema already maps the baseline design into:
 
 The existing schema stores metadata on both `documents` and `chunks`, which should remain true in v1 because retrieval, citations, and future permission enforcement all depend on that metadata.
 
+In `S010`, `chunk_embeddings` is expected to store real `BAAI/bge-m3` dense vectors with dimension `1024`.
+
 ## Deterministic Query Flow
 
 The deterministic path follows this sequence:
@@ -200,6 +222,7 @@ The deterministic path follows this sequence:
 - no evidence means no strong answer
 - citations must bind to `document_id + chunk_id`
 - answer text must stay grounded in retrieved evidence
+- when `S011` lands, ordinary grounded synthesis should default to `llama-3.1-8b-instant` rather than the higher-cost reasoning model
 
 ## Future Hybrid Mode
 
@@ -212,6 +235,8 @@ The future shape is:
 - bounded `ReAct` branch for complex requests
 
 The bounded `ReAct` branch remains constrained by the runtime tool catalog and read-only safety rules.
+
+When the Groq runtime provider is introduced in `S011`, bounded `ReAct` reasoning should default to `openai/gpt-oss-120b`, with `meta-llama/llama-4-scout-17b-16e-instruct` available only as an explicit cost-optimized reasoning fallback.
 
 ## End-to-end Query Sequence
 

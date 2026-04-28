@@ -12,6 +12,17 @@ from apps.backend.app.models.domain import FeatureFlagRecord
 
 DEFAULT_FEATURE_FLAGS = [
     FeatureFlagRecord(
+        flag_key="enable_live_google_drive_connector",
+        owner="platform-ingestion",
+        description=(
+            "Enable the live folder-scoped Google Drive connector for ingestion and retrieval."
+        ),
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-23T00:00:00+00:00",
+        updated_at="2026-04-23T00:00:00+00:00",
+    ),
+    FeatureFlagRecord(
         flag_key="bounded_agentic_runtime",
         owner="platform-runtime",
         description="Enable the bounded LangGraph agentic retrieval branch for complex questions.",
@@ -171,7 +182,8 @@ class FeatureFlagService:
         if not self.storage_path.exists():
             self._write_payload(flags=DEFAULT_FEATURE_FLAGS)
         raw_text = self.storage_path.read_text(encoding="utf-8")
-        payload = json.loads(raw_text)
+        raw_payload = json.loads(raw_text)
+        payload = raw_payload if isinstance(raw_payload, dict) else {}
         if "flags" not in payload:
             payload = {"flags": []}
         return payload
