@@ -44,6 +44,24 @@
       "flag_key": "enable_pgvector_retrieval",
       "owner": "platform-runtime",
       "updated_at": "2026-04-24T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-26T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
+      "description": "Enable Groq-backed runtime grounded answers and bounded reasoning calls.",
+      "flag_key": "enable_groq_runtime_answers",
+      "owner": "platform-runtime",
+      "updated_at": "2026-04-26T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-26T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
+      "description": "Allow the bounded reasoning path to use the Groq cost-optimized model.",
+      "flag_key": "enable_cost_optimized_reasoning",
+      "owner": "platform-runtime",
+      "updated_at": "2026-04-26T00:00:00+00:00"
     }
   ]
 }

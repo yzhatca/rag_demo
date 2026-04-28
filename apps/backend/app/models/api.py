@@ -13,10 +13,12 @@ from apps.backend.app.models.domain import (
     EvalRunRecord,
     EvalScenarioOutcome,
     FeatureFlagRecord,
+    ProviderReadiness,
     QueryExecutionResult,
     QueryInput,
     QueryMode,
     QueryRoute,
+    ReasoningCostMode,
 )
 
 
@@ -118,6 +120,7 @@ class QueryRequest(BaseModel):
     filters: dict[str, Any] = Field(default_factory=dict)
     top_k: int = 5
     include_trace_summary: bool = True
+    reasoning_cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD
 
     def to_domain_input(self) -> QueryInput:
         """Convert the API model into a domain query input.
@@ -132,6 +135,7 @@ class QueryRequest(BaseModel):
             filters=self.filters,
             top_k=self.top_k,
             include_trace_summary=self.include_trace_summary,
+            reasoning_cost_mode=self.reasoning_cost_mode,
         )
 
 
@@ -177,12 +181,57 @@ class QueryResponse(BaseModel):
         )
 
 
+class ProviderReadinessModel(BaseModel):
+    """Serializable provider-readiness payload for `/health`."""
+
+    provider_name: str
+    feature_enabled: bool
+    ready: bool
+    auth_configured: bool
+    reachable: bool
+    synthesis_model: str
+    reasoning_model_default: str
+    reasoning_model_cost_optimized: str
+    selection_policy: str
+    error: ErrorEnvelopeModel | None = None
+
+    @classmethod
+    def from_domain(cls, readiness: ProviderReadiness) -> "ProviderReadinessModel":
+        """Create an API model from a provider-readiness domain object.
+
+        Args:
+            readiness: The domain-layer readiness payload.
+
+        Returns:
+            ProviderReadinessModel: The serialized readiness payload.
+        """
+
+        return cls(
+            provider_name=readiness.provider_name,
+            feature_enabled=readiness.feature_enabled,
+            ready=readiness.ready,
+            auth_configured=readiness.auth_configured,
+            reachable=readiness.reachable,
+            synthesis_model=readiness.synthesis_model,
+            reasoning_model_default=readiness.reasoning_model_default,
+            reasoning_model_cost_optimized=readiness.reasoning_model_cost_optimized,
+            selection_policy=readiness.selection_policy,
+            error=(
+                ErrorEnvelopeModel.from_domain(readiness.error)
+                if readiness.error is not None
+                else None
+            ),
+        )
+
+
 class HealthResponse(BaseModel):
     """Health endpoint payload."""
 
     status: str
     service: str
     environment: str
+    providers: list[ProviderReadinessModel] = Field(default_factory=list)
+    errors: list[ErrorEnvelopeModel] = Field(default_factory=list)
 
 
 class IngestionJobCreateRequest(BaseModel):

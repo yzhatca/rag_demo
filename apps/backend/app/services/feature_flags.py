@@ -56,6 +56,24 @@ DEFAULT_FEATURE_FLAGS = [
         created_at="2026-04-24T00:00:00+00:00",
         updated_at="2026-04-24T00:00:00+00:00",
     ),
+    FeatureFlagRecord(
+        flag_key="enable_groq_runtime_answers",
+        owner="platform-runtime",
+        description="Enable Groq-backed runtime grounded answers and bounded reasoning calls.",
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-26T00:00:00+00:00",
+        updated_at="2026-04-26T00:00:00+00:00",
+    ),
+    FeatureFlagRecord(
+        flag_key="enable_cost_optimized_reasoning",
+        owner="platform-runtime",
+        description="Allow the bounded reasoning path to use the Groq cost-optimized model.",
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-26T00:00:00+00:00",
+        updated_at="2026-04-26T00:00:00+00:00",
+    ),
 ]
 
 

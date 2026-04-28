@@ -22,6 +22,20 @@ class QueryRoute(str, Enum):
     AGENTIC = "agentic"
 
 
+class ReasoningCostMode(str, Enum):
+    """Supported runtime cost modes for agentic reasoning."""
+
+    STANDARD = "standard"
+    OPTIMIZED = "optimized"
+
+
+class RuntimeLlmTask(str, Enum):
+    """Supported runtime LLM task categories."""
+
+    SYNTHESIS = "synthesis"
+    REASONING = "reasoning"
+
+
 @dataclass(slots=True)
 class UserAccessContext:
     """Request-scoped source authorization context."""
@@ -55,6 +69,7 @@ class QueryInput:
     filters: dict[str, Any] = field(default_factory=dict)
     top_k: int = 5
     include_trace_summary: bool = True
+    reasoning_cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD
     access_context: UserAccessContext | None = None
 
 
@@ -103,6 +118,7 @@ class GroundedAnswerResult:
     confidence: float
     citations: list[ChunkEvidence]
     trace_summary: str
+    model_id: str | None = None
     errors: list[ErrorEnvelope] = field(default_factory=list)
 
 
@@ -162,6 +178,34 @@ class FeatureFlagRecord:
         """
 
         return self.current_enabled
+
+
+@dataclass(slots=True)
+class RuntimeModelSelection:
+    """One resolved runtime-model selection decision."""
+
+    provider_name: str
+    model_id: str
+    task: RuntimeLlmTask
+    route: QueryRoute
+    cost_mode: ReasoningCostMode
+    selection_policy: str
+
+
+@dataclass(slots=True)
+class ProviderReadiness:
+    """Redacted provider-readiness report for runtime health checks."""
+
+    provider_name: str
+    feature_enabled: bool
+    ready: bool
+    auth_configured: bool
+    reachable: bool
+    synthesis_model: str
+    reasoning_model_default: str
+    reasoning_model_cost_optimized: str
+    selection_policy: str
+    error: ErrorEnvelope | None = None
 
 
 @dataclass(slots=True)
