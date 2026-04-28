@@ -1,5 +1,5 @@
 {
-  "active_story_id": "S009",
+  "active_story_id": "S011",
   "stories": {
     "S003": {
       "contract": {
@@ -1879,7 +1879,7 @@
         "working_branch_pattern": "feature/<story-id>-<slug>"
       },
       "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S010.json",
-      "current_step": "advance_story",
+      "current_step": "refresh_quality_gates",
       "evaluator_output": {
         "command": [
           "npx.cmd",
@@ -2055,6 +2055,16 @@
           "status": "completed",
           "step": "advance_story",
           "timestamp": "2026-04-27T00:12:47.603179+00:00"
+        },
+        {
+          "status": "running",
+          "step": "refresh_quality_gates_start",
+          "timestamp": "2026-04-28T01:45:31.358785+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "refresh_quality_gates",
+          "timestamp": "2026-04-28T01:45:35.695802+00:00"
         }
       ],
       "human_review_output": {
@@ -2146,6 +2156,7 @@
         "worker": "codex-planner"
       },
       "quality_gate_output": {
+        "gate_scope": "contract",
         "gates": [
           {
             "command": [
@@ -2162,7 +2173,7 @@
             "exit_code": 0,
             "gate": "retrieval tests",
             "status": "passed",
-            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.173s\n\nOK",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.067s\n\nOK",
             "stdout_tail": "",
             "summary": "Gate `retrieval tests` passed with exit code 0."
           },
@@ -2181,7 +2192,7 @@
             "exit_code": 0,
             "gate": "citation integrity tests",
             "status": "passed",
-            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 0.078s\n\nOK",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.068s\n\nOK",
             "stdout_tail": "",
             "summary": "Gate `citation integrity tests` passed with exit code 0."
           },
@@ -2198,7 +2209,7 @@
             "gate": "type checks",
             "status": "passed",
             "stderr_tail": "",
-            "stdout_tail": "Success: no issues found in 69 source files",
+            "stdout_tail": "Success: no issues found in 71 source files",
             "summary": "Gate `type checks` passed with exit code 0."
           },
           {
@@ -2224,7 +2235,7 @@
           }
         ],
         "passed": true,
-        "started_at": "2026-04-27T00:12:31.470875+00:00",
+        "started_at": "2026-04-28T01:45:35.660404+00:00",
         "status": "passed",
         "summary": "Completed 5 quality gates: 4 passed, 0 failed, 1 skipped."
       },
@@ -2237,7 +2248,7 @@
         "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S010-quality-gates.json"
       },
       "requires_evaluator": true,
-      "review_decision": "approve",
+      "review_decision": null,
       "review_history": [
         {
           "decision": "pending",
@@ -2332,7 +2343,7 @@
         "working_branch_pattern": "feature/<story-id>-<slug>"
       },
       "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S011.json",
-      "current_step": "advance_story",
+      "current_step": "refresh_quality_gates",
       "evaluator_output": {
         "command": [
           "npx.cmd",
@@ -2534,6 +2545,16 @@
           "status": "completed",
           "step": "advance_story",
           "timestamp": "2026-04-27T00:47:48.959107+00:00"
+        },
+        {
+          "status": "running",
+          "step": "refresh_quality_gates_start",
+          "timestamp": "2026-04-28T01:45:31.430080+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "refresh_quality_gates",
+          "timestamp": "2026-04-28T01:45:35.778128+00:00"
         }
       ],
       "human_review_output": {},
@@ -2617,6 +2638,7 @@
         "worker": "codex-planner"
       },
       "quality_gate_output": {
+        "gate_scope": "contract",
         "gates": [
           {
             "command": [
@@ -2633,7 +2655,7 @@
             "exit_code": 0,
             "gate": "retrieval tests",
             "status": "passed",
-            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.174s\n\nOK",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.069s\n\nOK",
             "stdout_tail": "",
             "summary": "Gate `retrieval tests` passed with exit code 0."
           },
@@ -2652,7 +2674,7 @@
             "exit_code": 0,
             "gate": "error envelope tests",
             "status": "passed",
-            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.062s\n\nOK",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.070s\n\nOK",
             "stdout_tail": "",
             "summary": "Gate `error envelope tests` passed with exit code 0."
           },
@@ -2669,7 +2691,7 @@
             "gate": "type checks",
             "status": "passed",
             "stderr_tail": "",
-            "stdout_tail": "Success: no issues found in 70 source files",
+            "stdout_tail": "Success: no issues found in 71 source files",
             "summary": "Gate `type checks` passed with exit code 0."
           },
           {
@@ -2695,7 +2717,7 @@
           }
         ],
         "passed": true,
-        "started_at": "2026-04-27T00:47:29.973433+00:00",
+        "started_at": "2026-04-28T01:45:35.771871+00:00",
         "status": "passed",
         "summary": "Completed 5 quality gates: 4 passed, 0 failed, 1 skipped."
       },
@@ -2715,5 +2737,5 @@
       "story_id": "S011"
     }
   },
-  "updated_at": "2026-04-28T01:45:03.575759+00:00"
+  "updated_at": "2026-04-28T01:45:35.780351+00:00"
 }
