@@ -1694,6 +1694,16 @@
           "status": "completed",
           "step": "refresh_quality_gates",
           "timestamp": "2026-04-28T01:43:46.718744+00:00"
+        },
+        {
+          "status": "running",
+          "step": "refresh_quality_gates_start",
+          "timestamp": "2026-04-28T01:44:58.452996+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "refresh_quality_gates",
+          "timestamp": "2026-04-28T01:45:03.573850+00:00"
         }
       ],
       "human_review_output": {},
@@ -1738,7 +1748,7 @@
             "exit_code": 0,
             "gate": "ingestion integration tests",
             "status": "passed",
-            "stderr_tail": "test_ingestion_job_lists_and_fetches_documents (test_ingestion_api.IngestionApiTests.test_ingestion_job_lists_and_fetches_documents)\nEnsure the operator API returns completed ingestion validation status. ... ok\ntest_ingestion_job_surfaces_structured_connector_failures (test_ingestion_api.IngestionApiTests.test_ingestion_job_surfaces_structured_connector_failures)\nEnsure the operator API returns AI-friendly error envelopes on connector failure. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.022s\n\nOK",
+            "stderr_tail": "test_ingestion_job_lists_and_fetches_documents (test_ingestion_api.IngestionApiTests.test_ingestion_job_lists_and_fetches_documents)\nEnsure the operator API returns completed ingestion validation status. ... ok\ntest_ingestion_job_surfaces_structured_connector_failures (test_ingestion_api.IngestionApiTests.test_ingestion_job_surfaces_structured_connector_failures)\nEnsure the operator API returns AI-friendly error envelopes on connector failure. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.027s\n\nOK",
             "stdout_tail": "",
             "summary": "Gate `ingestion integration tests` passed with exit code 0."
           },
@@ -1757,7 +1767,7 @@
             "exit_code": 0,
             "gate": "auth and error-envelope tests",
             "status": "passed",
-            "stderr_tail": "Ensure runtime behavior is driven from stored flag values. ... C:\\Users\\YuZh\\AppData\\Roaming\\Python\\Python314\\site-packages\\langgraph\\_internal\\_runnable.py:485: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n  asyncio.iscoroutinefunction(func)\nC:\\Users\\YuZh\\AppData\\Roaming\\Python\\Python314\\site-packages\\langgraph\\_internal\\_runnable.py:487: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n  and asyncio.iscoroutinefunction(func.__call__)\nok\ntest_groq_runtime_flags_default_off_and_drive_query_service_state (test_feature_flags.FeatureFlagServiceTests.test_groq_runtime_flags_default_off_and_drive_query_service_state)\nEnsure Groq runtime-answer flags stay default-off and wire into the service. ... ok\ntest_live_connector_env_failures_are_returned_as_query_error_envelopes (test_feature_flags.FeatureFlagServiceTests.test_live_connector_env_failures_are_returned_as_query_error_envelopes)\nEnsure live-connector startup failures stay structured inside query results. ... ok\ntest_live_google_drive_connector_flag_defaults_off (test_feature_flags.FeatureFlagServiceTests.test_live_google_drive_connector_flag_defaults_off)\nEnsure the live Google Drive connector remains disabled by default. ... ok\ntest_update_persists_owner_description_and_current_state (test_feature_flags.FeatureFlagServiceTests.test_update_persists_owner_description_and_current_state)\nEnsure local POC flag edits preserve metadata and persist current state. ... ok\ntest_vector_retrieval_requires_both_embedding_and_pgvector_flags (test_feature_flags.FeatureFlagServiceTests.test_vector_retrieval_requires_both_embedding_and_pgvector_flags)\nEnsure the live vector path stays disabled until both new flags are enabled. ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.126s\n\nOK",
+            "stderr_tail": "Ensure runtime behavior is driven from stored flag values. ... C:\\Users\\YuZh\\AppData\\Roaming\\Python\\Python314\\site-packages\\langgraph\\_internal\\_runnable.py:485: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n  asyncio.iscoroutinefunction(func)\nC:\\Users\\YuZh\\AppData\\Roaming\\Python\\Python314\\site-packages\\langgraph\\_internal\\_runnable.py:487: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n  and asyncio.iscoroutinefunction(func.__call__)\nok\ntest_groq_runtime_flags_default_off_and_drive_query_service_state (test_feature_flags.FeatureFlagServiceTests.test_groq_runtime_flags_default_off_and_drive_query_service_state)\nEnsure Groq runtime-answer flags stay default-off and wire into the service. ... ok\ntest_live_connector_env_failures_are_returned_as_query_error_envelopes (test_feature_flags.FeatureFlagServiceTests.test_live_connector_env_failures_are_returned_as_query_error_envelopes)\nEnsure live-connector startup failures stay structured inside query results. ... ok\ntest_live_google_drive_connector_flag_defaults_off (test_feature_flags.FeatureFlagServiceTests.test_live_google_drive_connector_flag_defaults_off)\nEnsure the live Google Drive connector remains disabled by default. ... ok\ntest_update_persists_owner_description_and_current_state (test_feature_flags.FeatureFlagServiceTests.test_update_persists_owner_description_and_current_state)\nEnsure local POC flag edits preserve metadata and persist current state. ... ok\ntest_vector_retrieval_requires_both_embedding_and_pgvector_flags (test_feature_flags.FeatureFlagServiceTests.test_vector_retrieval_requires_both_embedding_and_pgvector_flags)\nEnsure the live vector path stays disabled until both new flags are enabled. ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.137s\n\nOK",
             "stdout_tail": "",
             "summary": "Gate `auth and error-envelope tests` passed with exit code 0."
           },
@@ -1779,7 +1789,7 @@
           }
         ],
         "passed": true,
-        "started_at": "2026-04-28T01:43:46.696421+00:00",
+        "started_at": "2026-04-28T01:45:03.550900+00:00",
         "status": "passed",
         "summary": "Completed 4 quality gates: 4 passed, 0 failed, 0 skipped."
       },
@@ -2705,5 +2715,5 @@
       "story_id": "S011"
     }
   },
-  "updated_at": "2026-04-28T01:43:46.720420+00:00"
+  "updated_at": "2026-04-28T01:45:03.575759+00:00"
 }
