@@ -13,9 +13,11 @@ from apps.backend.app.api.dependencies import (
     build_query_service,
     get_eval_service,
     get_feature_flag_service,
+    get_runtime_llm_provider,
 )
 from apps.backend.app.evals.service import EvalService
 from apps.backend.app.main import app
+from apps.backend.app.models.domain import ProviderReadiness
 from apps.backend.app.services.feature_flags import FeatureFlagService
 
 
@@ -45,6 +47,7 @@ class QueryApiTests(unittest.TestCase):
         self.eval_runs_path = Path(self.temp_dir.name) / "eval_runs.json"
         self.eval_runs_path.write_text(json.dumps({"runs": []}) + "\n", encoding="utf-8")
         self.feature_flag_service = FeatureFlagService(storage_path=self.feature_flag_path)
+        self.runtime_provider = RuntimeProviderStub()
         self.eval_service = EvalService(
             storage_path=self.eval_runs_path,
             query_service_factory=lambda: build_query_service(
@@ -58,6 +61,7 @@ class QueryApiTests(unittest.TestCase):
         )
         app.dependency_overrides[get_feature_flag_service] = lambda: self.feature_flag_service
         app.dependency_overrides[get_eval_service] = lambda: self.eval_service
+        app.dependency_overrides[get_runtime_llm_provider] = lambda: self.runtime_provider
         self.client = TestClient(app)
 
     def tearDown(self) -> None:
@@ -197,6 +201,44 @@ class QueryApiTests(unittest.TestCase):
         self.assertEqual(detail_payload["run_id"], recorded_runs[0].run_id)
         self.assertIn("scenario_outcomes", detail_payload)
         self.assertIn("trace_context", detail_payload)
+
+    def test_health_endpoint_reports_redacted_groq_readiness(self) -> None:
+        """Ensure runtime health exposes provider readiness without leaking secrets."""
+
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["status"], "ok")
+        self.assertEqual(payload["providers"][0]["provider_name"], "groq")
+        self.assertIn("synthesis_model", payload["providers"][0])
+        self.assertNotIn("api_key", json.dumps(payload))
+        self.assertEqual(payload["errors"], [])
+
+
+class RuntimeProviderStub:
+    """Health-only runtime provider stub for API tests."""
+
+    def healthcheck(self, feature_enabled: bool = False) -> ProviderReadiness:
+        """Return a deterministic redacted readiness payload.
+
+        Args:
+            feature_enabled: Whether the runtime-answer feature flag is enabled.
+
+        Returns:
+            ProviderReadiness: A redacted healthy provider payload.
+        """
+
+        return ProviderReadiness(
+            provider_name="groq",
+            feature_enabled=feature_enabled,
+            ready=True,
+            auth_configured=True,
+            reachable=True,
+            synthesis_model="llama-3.1-8b-instant",
+            reasoning_model_default="openai/gpt-oss-120b",
+            reasoning_model_cost_optimized="meta-llama/llama-4-scout-17b-16e-instruct",
+            selection_policy="task_complexity_plus_cost_mode",
+        )
 
 
 if __name__ == "__main__":

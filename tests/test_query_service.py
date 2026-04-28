@@ -4,9 +4,20 @@ from __future__ import annotations
 
 import unittest
 from dataclasses import dataclass
+from typing import cast
 
+from apps.backend.app.core.errors import AiFriendlyRuntimeError, build_error_envelope
 from apps.backend.app.models.api import QueryResponse
-from apps.backend.app.models.domain import ChunkEvidence, QueryInput, QueryRoute, UserAccessContext
+from apps.backend.app.models.domain import (
+    ChunkEvidence,
+    ProviderReadiness,
+    QueryInput,
+    QueryRoute,
+    ReasoningCostMode,
+    RuntimeLlmTask,
+    RuntimeModelSelection,
+    UserAccessContext,
+)
 from apps.backend.app.services.agentic_tools import RuntimeToolRegistry
 from apps.backend.app.services.answering import GroundedAnswerBuilder
 from apps.backend.app.services.query_service import QueryService
@@ -88,6 +99,108 @@ class FailingRetriever:
 
         _ = (document_id, chunk_id, access_context, window_size)
         raise RuntimeError("connector unavailable")
+
+
+@dataclass(slots=True)
+class RecordingRuntimeProvider:
+    """Provider double that records runtime model selections and prompts."""
+
+    synthesis_response: str = "Grounded answer from Groq."
+    reasoning_response: str = "- compare deterministic routing\n- compare agentic routing"
+    fail_task: RuntimeLlmTask | None = None
+    recorded_calls: list[tuple[RuntimeLlmTask, str, ReasoningCostMode]] | None = None
+
+    def select_model(
+        self,
+        route: QueryRoute,
+        task: RuntimeLlmTask,
+        cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD,
+    ) -> RuntimeModelSelection:
+        """Resolve a deterministic fake model id for one test call.
+
+        Args:
+            route: The routed query path.
+            task: The runtime task category.
+            cost_mode: The requested reasoning-cost mode.
+
+        Returns:
+            RuntimeModelSelection: The deterministic fake selection.
+        """
+
+        _ = route
+        if task == RuntimeLlmTask.SYNTHESIS:
+            model_id = "llama-3.1-8b-instant"
+            effective_cost_mode = ReasoningCostMode.STANDARD
+        elif cost_mode == ReasoningCostMode.OPTIMIZED:
+            model_id = "meta-llama/llama-4-scout-17b-16e-instruct"
+            effective_cost_mode = ReasoningCostMode.OPTIMIZED
+        else:
+            model_id = "openai/gpt-oss-120b"
+            effective_cost_mode = ReasoningCostMode.STANDARD
+        return RuntimeModelSelection(
+            provider_name="groq",
+            model_id=model_id,
+            task=task,
+            route=route,
+            cost_mode=effective_cost_mode,
+            selection_policy="task_complexity_plus_cost_mode",
+        )
+
+    def generate(
+        self,
+        prompt: str,
+        route: QueryRoute,
+        task: RuntimeLlmTask,
+        cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD,
+    ) -> str:
+        """Record a provider call and return deterministic fake content.
+
+        Args:
+            prompt: The runtime prompt.
+            route: The routed query path.
+            task: The runtime task category.
+            cost_mode: The requested reasoning-cost mode.
+
+        Returns:
+            str: The fake completion text.
+
+        Raises:
+            AiFriendlyRuntimeError: Raised when the configured task should fail.
+        """
+
+        _ = route
+        if self.recorded_calls is None:
+            self.recorded_calls = []
+        self.recorded_calls.append((task, prompt, cost_mode))
+        if task == self.fail_task:
+            raise AiFriendlyRuntimeError(
+                envelope=build_error_envelope(
+                    error_code="provider.authentication_failed",
+                    message="The Groq runtime provider rejected the configured credentials.",
+                    cause="Groq returned an authentication failure for the runtime request.",
+                    suggested_fix="Verify GROQ_API_KEY and the Groq project permissions.",
+                    retryable=False,
+                    context={"provider": "groq", "task": task.value},
+                )
+            )
+        if task == RuntimeLlmTask.SYNTHESIS:
+            return self.synthesis_response
+        return self.reasoning_response
+
+    def healthcheck(self, feature_enabled: bool = False) -> ProviderReadiness:
+        """Unused placeholder required by the provider protocol."""
+
+        return ProviderReadiness(
+            provider_name="groq",
+            feature_enabled=feature_enabled,
+            ready=True,
+            auth_configured=True,
+            reachable=True,
+            synthesis_model="llama-3.1-8b-instant",
+            reasoning_model_default="openai/gpt-oss-120b",
+            reasoning_model_cost_optimized="meta-llama/llama-4-scout-17b-16e-instruct",
+            selection_policy="task_complexity_plus_cost_mode",
+        )
 
 
 class QueryServiceTests(unittest.TestCase):
@@ -252,6 +365,121 @@ class QueryServiceTests(unittest.TestCase):
         self.assertIn("steps_taken=2/2", result.trace_summary)
         self.assertIn("step_limit_reached=True", result.trace_summary)
         self.assertIn("outcome=step_limit_reached", result.trace_summary)
+
+    def test_groq_synthesis_model_is_used_for_grounded_answers_when_enabled(self) -> None:
+        """Ensure deterministic grounded synthesis uses the default Groq synthesis model."""
+
+        runtime_provider = RecordingRuntimeProvider()
+        query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=ConnectorBackedRetriever.build_default(),
+            answer_builder=GroundedAnswerBuilder(
+                llm_provider=runtime_provider,
+                enable_groq_runtime_answers=True,
+            ),
+            runtime_llm_provider=runtime_provider,
+            enable_groq_runtime_answers=True,
+        )
+        result = query_service.run_query(
+            QueryInput(question="What document formats are supported?")
+        )
+        self.assertEqual(result.route, QueryRoute.DETERMINISTIC)
+        self.assertEqual(result.answer, "Grounded answer from Groq.")
+        self.assertIn("synthesis_model=llama-3.1-8b-instant", result.trace_summary)
+        assert runtime_provider.recorded_calls is not None
+        self.assertEqual(runtime_provider.recorded_calls[0][0], RuntimeLlmTask.SYNTHESIS)
+
+    def test_agentic_reasoning_uses_default_reasoning_model(self) -> None:
+        """Ensure bounded reasoning uses the default Groq reasoning model."""
+
+        runtime_provider = RecordingRuntimeProvider()
+        query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=ConnectorBackedRetriever.build_default(),
+            answer_builder=GroundedAnswerBuilder(
+                llm_provider=runtime_provider,
+                enable_groq_runtime_answers=True,
+            ),
+            runtime_llm_provider=runtime_provider,
+            enable_groq_runtime_answers=True,
+            enable_bounded_agentic_runtime=True,
+        )
+        result = query_service.run_query(
+            QueryInput(question="Compare deterministic and agentic query routing approaches")
+        )
+        self.assertEqual(result.route, QueryRoute.AGENTIC)
+        self.assertIn("reasoning_model=openai/gpt-oss-120b", result.trace_summary)
+        assert runtime_provider.recorded_calls is not None
+        self.assertEqual(runtime_provider.recorded_calls[0][0], RuntimeLlmTask.REASONING)
+
+    def test_cost_optimized_reasoning_model_requires_flag_and_request(self) -> None:
+        """Ensure the cost-optimized reasoning model is used only when explicitly allowed."""
+
+        runtime_provider = RecordingRuntimeProvider()
+        query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=ConnectorBackedRetriever.build_default(),
+            answer_builder=GroundedAnswerBuilder(
+                llm_provider=runtime_provider,
+                enable_groq_runtime_answers=True,
+            ),
+            runtime_llm_provider=runtime_provider,
+            enable_groq_runtime_answers=True,
+            enable_bounded_agentic_runtime=True,
+            enable_cost_optimized_reasoning=True,
+        )
+        result = query_service.run_query(
+            QueryInput(
+                question="Compare deterministic and agentic query routing approaches",
+                reasoning_cost_mode=ReasoningCostMode.OPTIMIZED,
+            )
+        )
+        self.assertEqual(result.route, QueryRoute.AGENTIC)
+        self.assertIn(
+            "reasoning_model=meta-llama/llama-4-scout-17b-16e-instruct",
+            result.trace_summary,
+        )
+
+        default_cost_query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=ConnectorBackedRetriever.build_default(),
+            answer_builder=GroundedAnswerBuilder(
+                llm_provider=runtime_provider,
+                enable_groq_runtime_answers=True,
+            ),
+            runtime_llm_provider=runtime_provider,
+            enable_groq_runtime_answers=True,
+            enable_bounded_agentic_runtime=True,
+            enable_cost_optimized_reasoning=False,
+        )
+        default_result = default_cost_query_service.run_query(
+            QueryInput(
+                question="Compare deterministic and agentic query routing approaches",
+                reasoning_cost_mode=ReasoningCostMode.OPTIMIZED,
+            )
+        )
+        self.assertIn("reasoning_model=openai/gpt-oss-120b", default_result.trace_summary)
+
+    def test_provider_failures_are_wrapped_for_runtime_synthesis(self) -> None:
+        """Ensure Groq synthesis failures return the standard AI-friendly envelope."""
+
+        runtime_provider = RecordingRuntimeProvider(fail_task=RuntimeLlmTask.SYNTHESIS)
+        query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=ConnectorBackedRetriever.build_default(),
+            answer_builder=GroundedAnswerBuilder(
+                llm_provider=runtime_provider,
+                enable_groq_runtime_answers=True,
+            ),
+            runtime_llm_provider=runtime_provider,
+            enable_groq_runtime_answers=True,
+        )
+        result = query_service.run_query(
+            QueryInput(question="What document formats are supported?")
+        )
+        self.assertEqual(result.errors[0].error_code, "provider.authentication_failed")
+        self.assertEqual(result.errors[0].context["stage"], "grounded_answer")
+        self.assertEqual(result.errors[0].context["provider"], "groq")
 
     def test_stale_permissions_default_to_deny(self) -> None:
         """Ensure stale permission metadata produces a grounded refusal."""
@@ -425,6 +653,7 @@ class RuntimeToolRegistryTests(unittest.TestCase):
             top_k=5,
             access_context=self.access_context,
         )
+        results = cast(list[ChunkEvidence], results)
         self.assertEqual([item.chunk_id for item in results], ["chunk-public"])
 
     def test_filter_by_metadata_preserves_authorization_boundaries(self) -> None:
@@ -435,6 +664,7 @@ class RuntimeToolRegistryTests(unittest.TestCase):
             candidates=self.retriever.corpus,
             filters={"topic": "routing"},
         )
+        results = cast(list[ChunkEvidence], results)
         self.assertEqual([item.chunk_id for item in results], ["chunk-public"])
 
     def test_fetch_chunk_returns_none_for_unauthorized_evidence(self) -> None:
@@ -455,9 +685,11 @@ class RuntimeToolRegistryTests(unittest.TestCase):
             chunk_id="chunk-public",
             access_context=self.access_context,
         )
+        public_result = cast(ChunkEvidence | None, public_result)
         self.assertIsNone(stale_result)
         self.assertIsNone(denied_result)
         self.assertIsNotNone(public_result)
+        assert public_result is not None
         self.assertEqual(public_result.chunk_id, "chunk-public")
 
     def test_fetch_document_context_filters_unauthorized_neighbors(self) -> None:
@@ -470,6 +702,7 @@ class RuntimeToolRegistryTests(unittest.TestCase):
             access_context=self.access_context,
             window_size=2,
         )
+        results = cast(list[ChunkEvidence], results)
         self.assertEqual([item.chunk_id for item in results], ["chunk-public"])
 
     def test_assemble_citations_drops_unauthorized_evidence(self) -> None:
@@ -480,6 +713,7 @@ class RuntimeToolRegistryTests(unittest.TestCase):
             evidence=self.retriever.corpus,
             top_k=5,
         )
+        results = cast(list[ChunkEvidence], results)
         self.assertEqual([item.chunk_id for item in results], ["chunk-public"])
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from apps.backend.app.core.errors import AiFriendlyRuntimeError, build_error_envelope
+from apps.backend.app.interfaces.providers import LLMProvider
 from apps.backend.app.models.domain import (
     AgenticRetrievalResult,
     ChunkEvidence,
@@ -12,8 +13,10 @@ from apps.backend.app.models.domain import (
     QueryInput,
     QueryMode,
     QueryRoute,
+    ReasoningCostMode,
     RouteDecision,
     UserAccessContext,
+    RuntimeLlmTask,
 )
 from apps.backend.app.services.agentic_runtime import LangGraphAgenticRetriever
 from apps.backend.app.services.agentic_tools import RuntimeToolRegistry
@@ -34,10 +37,13 @@ class QueryService:
     router: HybridQueryRouter
     retriever: Retriever
     answer_builder: GroundedAnswerBuilder
+    runtime_llm_provider: LLMProvider | None = None
     agentic_step_limit: int = 4
     enable_auto_agentic_escalation: bool = False
     enable_bounded_agentic_runtime: bool = False
     enable_extended_citation_metadata: bool = False
+    enable_groq_runtime_answers: bool = False
+    enable_cost_optimized_reasoning: bool = False
 
     def decide_route(
         self,
@@ -130,6 +136,7 @@ class QueryService:
                     filters=resolved_filters,
                     top_k=request.top_k,
                     access_context=access_context,
+                    reasoning_cost_mode=request.reasoning_cost_mode,
                 )
                 evidence = agentic_result.evidence
                 agentic_trace_summary = agentic_result.trace_summary
@@ -138,6 +145,7 @@ class QueryService:
                 question=normalized_question,
                 evidence=evidence,
                 route=route_decision.route,
+                reasoning_cost_mode=request.reasoning_cost_mode,
             )
             trace_summary = self.build_trace_summary(
                 route_decision=route_decision,
@@ -146,6 +154,7 @@ class QueryService:
                 access_context=access_context,
                 answer_trace=answer_result.trace_summary,
                 agentic_trace=agentic_trace_summary,
+                reasoning_cost_mode=request.reasoning_cost_mode,
             )
             return QueryExecutionResult(
                 answer=answer_result.answer,
@@ -244,6 +253,7 @@ class QueryService:
         filters: dict[str, object],
         top_k: int,
         access_context: UserAccessContext,
+        reasoning_cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD,
     ) -> AgenticRetrievalResult:
         """Run the bounded agentic retrieval path.
 
@@ -252,27 +262,47 @@ class QueryService:
             filters: Normalized metadata filters.
             top_k: Maximum number of final chunks to return.
             access_context: The source authorization context for the request.
+            reasoning_cost_mode: The requested reasoning-cost mode for runtime calls.
 
         Returns:
             AgenticRetrievalResult: Aggregated evidence and an auditable loop summary.
         """
 
+        reasoning_plan = self.build_agentic_reasoning_plan(
+            question=question,
+            filters=filters,
+            top_k=top_k,
+            route=QueryRoute.AGENTIC,
+            cost_mode=reasoning_cost_mode,
+        )
         if self.enable_bounded_agentic_runtime:
             graph_runtime = LangGraphAgenticRetriever(
                 tool_registry=self.build_runtime_tool_registry()
             )
-            return graph_runtime.run(
+            agentic_result = graph_runtime.run(
                 question=question,
                 filters=filters,
                 top_k=top_k,
                 access_context=access_context,
                 step_limit=self.agentic_step_limit,
+                reasoning_plan=reasoning_plan,
             )
-        return self.run_legacy_agentic_retrieval(
+            return self.attach_reasoning_model_trace(
+                result=agentic_result,
+                route=QueryRoute.AGENTIC,
+                cost_mode=reasoning_cost_mode,
+            )
+        agentic_result = self.run_legacy_agentic_retrieval(
             question=question,
             filters=filters,
             top_k=top_k,
             access_context=access_context,
+            reasoning_plan=reasoning_plan,
+        )
+        return self.attach_reasoning_model_trace(
+            result=agentic_result,
+            route=QueryRoute.AGENTIC,
+            cost_mode=reasoning_cost_mode,
         )
 
     def run_legacy_agentic_retrieval(
@@ -281,6 +311,7 @@ class QueryService:
         filters: dict[str, object],
         top_k: int,
         access_context: UserAccessContext,
+        reasoning_plan: str = "",
     ) -> AgenticRetrievalResult:
         """Run the pre-LangGraph bounded agentic shortcut as a fallback.
 
@@ -289,12 +320,16 @@ class QueryService:
             filters: Normalized metadata filters.
             top_k: Maximum number of final chunks to return.
             access_context: The source authorization context for the request.
+            reasoning_plan: Optional runtime reasoning hint for subquestion planning.
 
         Returns:
             AgenticRetrievalResult: Aggregated evidence and a legacy trace summary.
         """
 
-        subqueries = self.decompose_question(question=question)
+        subqueries = self.decompose_question(
+            question=question,
+            reasoning_plan=reasoning_plan,
+        )
         aggregated: dict[str, ChunkEvidence] = {}
         for subquery in subqueries[: self.agentic_step_limit]:
             step_results = self.retriever.search(
@@ -330,16 +365,22 @@ class QueryService:
             ),
         )
 
-    def decompose_question(self, question: str) -> list[str]:
+    def decompose_question(self, question: str, reasoning_plan: str = "") -> list[str]:
         """Split a complex question into bounded retrieval steps.
 
         Args:
             question: The normalized question text.
+            reasoning_plan: Optional runtime reasoning hint for subquestion planning.
 
         Returns:
             list[str]: A bounded list of subqueries for the agentic path.
         """
 
+        plan_subquestions = self.extract_subquestions_from_reasoning_plan(
+            reasoning_plan=reasoning_plan
+        )
+        if plan_subquestions:
+            return plan_subquestions
         return decompose_complex_question(question=question)
 
     def build_runtime_tool_registry(self) -> RuntimeToolRegistry:
@@ -380,6 +421,7 @@ class QueryService:
         access_context: UserAccessContext,
         answer_trace: str,
         agentic_trace: str = "",
+        reasoning_cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD,
     ) -> str:
         """Build the bounded operational trace summary for a completed query.
 
@@ -390,6 +432,7 @@ class QueryService:
             access_context: The resolved authorization context.
             answer_trace: The grounded-answer summary built after citation verification.
             agentic_trace: The agentic loop summary when the agentic path was used.
+            reasoning_cost_mode: The requested reasoning-cost mode for runtime calls.
 
         Returns:
             str: A compact trace summary suitable for API and operator views.
@@ -399,11 +442,129 @@ class QueryService:
             f"route={route_decision.route.value}; reason={route_decision.reason}; "
             f"router_confidence={route_decision.confidence:.2f}; "
             f"retrieval_query={rewrite_query(normalized_question)}; "
-            f"filters={resolved_filters}; access_tenant={access_context.tenant_id}"
+            f"filters={resolved_filters}; access_tenant={access_context.tenant_id}; "
+            f"reasoning_cost_mode={reasoning_cost_mode.value}"
         )
         if agentic_trace:
             base_trace = f"{base_trace}; {agentic_trace}"
         return f"{base_trace}; {answer_trace}"
+
+    def build_agentic_reasoning_plan(
+        self,
+        question: str,
+        filters: dict[str, object],
+        top_k: int,
+        route: QueryRoute,
+        cost_mode: ReasoningCostMode,
+    ) -> str:
+        """Optionally generate a bounded reasoning plan for the agentic path.
+
+        Args:
+            question: The normalized question text.
+            filters: The normalized metadata filters.
+            top_k: Maximum number of chunks requested for the path.
+            route: The routed query path.
+            cost_mode: The requested reasoning-cost mode.
+
+        Returns:
+            str: A provider-generated reasoning plan, or an empty string when disabled.
+        """
+
+        if not self.enable_groq_runtime_answers or self.runtime_llm_provider is None:
+            return ""
+        effective_cost_mode = self.resolve_reasoning_cost_mode(cost_mode=cost_mode)
+        prompt = "\n".join(
+            [
+                "Create up to three short retrieval subquestions for a read-only knowledge search.",
+                f"Question: {question}",
+                f"Filters: {filters}",
+                f"Top K: {top_k}",
+                "Return plain text bullet points only.",
+            ]
+        )
+        return self.runtime_llm_provider.generate(
+            prompt=prompt,
+            route=route,
+            task=RuntimeLlmTask.REASONING,
+            cost_mode=effective_cost_mode,
+        )
+
+    def resolve_reasoning_cost_mode(
+        self,
+        cost_mode: ReasoningCostMode,
+    ) -> ReasoningCostMode:
+        """Resolve the effective reasoning-cost mode for runtime planning calls.
+
+        Args:
+            cost_mode: The caller-requested reasoning-cost mode.
+
+        Returns:
+            ReasoningCostMode: The effective cost mode allowed by feature flags.
+        """
+
+        if (
+            cost_mode == ReasoningCostMode.OPTIMIZED
+            and self.enable_cost_optimized_reasoning
+        ):
+            return ReasoningCostMode.OPTIMIZED
+        return ReasoningCostMode.STANDARD
+
+    def attach_reasoning_model_trace(
+        self,
+        result: AgenticRetrievalResult,
+        route: QueryRoute,
+        cost_mode: ReasoningCostMode,
+    ) -> AgenticRetrievalResult:
+        """Attach reasoning-model selection data to an agentic trace summary.
+
+        Args:
+            result: The original agentic retrieval result.
+            route: The routed query path.
+            cost_mode: The requested reasoning-cost mode.
+
+        Returns:
+            AgenticRetrievalResult: The result with model-selection trace metadata attached.
+        """
+
+        if not self.enable_groq_runtime_answers or self.runtime_llm_provider is None:
+            return result
+        selection = self.runtime_llm_provider.select_model(
+            route=route,
+            task=RuntimeLlmTask.REASONING,
+            cost_mode=self.resolve_reasoning_cost_mode(cost_mode=cost_mode),
+        )
+        return AgenticRetrievalResult(
+            evidence=result.evidence,
+            subquestions=result.subquestions,
+            steps_taken=result.steps_taken,
+            step_limit=result.step_limit,
+            step_limit_reached=result.step_limit_reached,
+            outcome=result.outcome,
+            trace_summary=(
+                f"{result.trace_summary}; reasoning_model={selection.model_id}; "
+                f"reasoning_cost_mode={selection.cost_mode.value}"
+            ),
+            tool_calls=result.tool_calls,
+        )
+
+    def extract_subquestions_from_reasoning_plan(self, reasoning_plan: str) -> list[str]:
+        """Parse retrieval subquestions from provider-generated reasoning text.
+
+        Args:
+            reasoning_plan: The provider-generated reasoning text.
+
+        Returns:
+            list[str]: Parsed unique subquestions, or an empty list when unusable.
+        """
+
+        parsed_subquestions: list[str] = []
+        for raw_line in reasoning_plan.splitlines():
+            normalized_line = raw_line.strip().lstrip("-*0123456789. ").strip()
+            if len(normalized_line) < 8:
+                continue
+            if normalized_line not in parsed_subquestions:
+                parsed_subquestions.append(normalized_line)
+        return parsed_subquestions
 
     def build_failure_result(
         self,

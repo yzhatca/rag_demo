@@ -4,19 +4,30 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from apps.backend.app.interfaces.providers import LLMProvider
 from apps.backend.app.core.errors import build_error_envelope
-from apps.backend.app.models.domain import ChunkEvidence, GroundedAnswerResult, QueryRoute
+from apps.backend.app.models.domain import (
+    ChunkEvidence,
+    GroundedAnswerResult,
+    QueryRoute,
+    ReasoningCostMode,
+    RuntimeLlmTask,
+)
 
 
 @dataclass(slots=True)
 class GroundedAnswerBuilder:
     """Build grounded answers from retrieved evidence."""
 
+    llm_provider: LLMProvider | None = None
+    enable_groq_runtime_answers: bool = False
+
     def answer(
         self,
         question: str,
         evidence: list[ChunkEvidence],
         route: QueryRoute,
+        reasoning_cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD,
     ) -> GroundedAnswerResult:
         """Create a grounded answer and trace summary.
 
@@ -24,6 +35,7 @@ class GroundedAnswerBuilder:
             question: The user question after normalization.
             evidence: Ranked evidence used to ground the response.
             route: The routed execution path.
+            reasoning_cost_mode: The requested reasoning-cost mode for runtime calls.
 
         Returns:
             GroundedAnswerResult: The grounded answer, filtered citations, trace data,
@@ -41,7 +53,21 @@ class GroundedAnswerBuilder:
                 dropped_unauthorized=dropped_unauthorized,
                 dropped_unverifiable=dropped_unverifiable,
             )
-        answer_text = self._compose_grounded_answer(citations=citations)
+        model_id: str | None = None
+        if self.enable_groq_runtime_answers and self.llm_provider is not None:
+            answer_text = self._compose_runtime_grounded_answer(
+                question=question,
+                citations=citations,
+                route=route,
+                reasoning_cost_mode=reasoning_cost_mode,
+            )
+            model_id = self.llm_provider.select_model(
+                route=route,
+                task=RuntimeLlmTask.SYNTHESIS,
+                cost_mode=reasoning_cost_mode,
+            ).model_id
+        else:
+            answer_text = self._compose_grounded_answer(citations=citations)
         confidence = round(
             min(0.99, sum(item.score for item in citations[:3]) / max(1, len(citations[:3]))),
             2,
@@ -50,13 +76,15 @@ class GroundedAnswerBuilder:
             f"{route.value} grounded answer used {len(citations)} authorized citations; "
             f"dropped_unauthorized={dropped_unauthorized}; "
             f"dropped_unverifiable={dropped_unverifiable}; "
-            f"top_citation={citations[0].document_id}/{citations[0].chunk_id}."
+            f"top_citation={citations[0].document_id}/{citations[0].chunk_id}; "
+            f"synthesis_model={model_id or 'deterministic-local'}."
         )
         return GroundedAnswerResult(
             answer=answer_text,
             confidence=confidence,
             citations=citations,
             trace_summary=trace_summary,
+            model_id=model_id,
         )
 
     def _verify_citations(
@@ -186,3 +214,46 @@ class GroundedAnswerBuilder:
             if segment and segment not in grounded_segments:
                 grounded_segments.append(segment)
         return " ".join(grounded_segments)
+
+    def _compose_runtime_grounded_answer(
+        self,
+        question: str,
+        citations: list[ChunkEvidence],
+        route: QueryRoute,
+        reasoning_cost_mode: ReasoningCostMode,
+    ) -> str:
+        """Generate a grounded answer through the configured runtime provider.
+
+        Args:
+            question: The normalized user question.
+            citations: Citation-safe evidence records.
+            route: The routed execution path.
+            reasoning_cost_mode: The requested reasoning-cost mode for runtime calls.
+
+        Returns:
+            str: The provider-generated grounded answer text.
+        """
+
+        assert self.llm_provider is not None
+        evidence_lines = [
+            (
+                f"- citation={item.document_id}/{item.chunk_id}; title={item.title}; "
+                f"section={item.section_path}; evidence={item.text}"
+            )
+            for item in citations
+        ]
+        prompt = "\n".join(
+            [
+                "Answer the question using only the supplied evidence.",
+                f"Question: {question}",
+                "Evidence:",
+                *evidence_lines,
+                "If the evidence is incomplete, state that explicitly.",
+            ]
+        )
+        return self.llm_provider.generate(
+            prompt=prompt,
+            route=route,
+            task=RuntimeLlmTask.SYNTHESIS,
+            cost_mode=reasoning_cost_mode,
+        )

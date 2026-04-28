@@ -1,13 +1,14 @@
 """Dependency helpers for FastAPI routes."""
 
-from pathlib import Path
 from functools import lru_cache
+from pathlib import Path
 
 from fastapi import Depends
 
 from apps.backend.app.evals.service import EvalService
 from apps.backend.app.services.answering import GroundedAnswerBuilder
 from apps.backend.app.services.feature_flags import FeatureFlagService
+from apps.backend.app.services.groq_provider import GroqLlmProvider
 from apps.backend.app.services.query_service import QueryService
 from apps.backend.app.services.retrieval import ConnectorBackedRetriever, PgvectorBackedRetriever
 from apps.backend.app.services.router import HybridQueryRouter
@@ -31,7 +32,7 @@ def get_feature_flag_service() -> FeatureFlagService:
 
 def build_query_service(
     feature_flag_service: FeatureFlagService,
-    flag_overrides: dict[str, bool] | None = None,
+    flag_overrides: dict[str, object] | None = None,
 ) -> QueryService:
     """Create a query service from persisted feature-flag state.
 
@@ -52,6 +53,13 @@ def build_query_service(
         "enable_pgvector_retrieval",
         feature_flag_service.is_enabled("enable_pgvector_retrieval"),
     )
+    enable_groq_runtime_answers = bool(
+        runtime_flags.get(
+            "enable_groq_runtime_answers",
+            feature_flag_service.is_enabled("enable_groq_runtime_answers"),
+        )
+    )
+    runtime_llm_provider = get_runtime_llm_provider()
     retriever = (
         PgvectorBackedRetriever.build_default()
         if enable_live_embedding_provider and enable_pgvector_retrieval
@@ -60,20 +68,48 @@ def build_query_service(
     return QueryService(
         router=HybridQueryRouter(),
         retriever=retriever,
-        answer_builder=GroundedAnswerBuilder(),
-        enable_bounded_agentic_runtime=runtime_flags.get(
+        answer_builder=GroundedAnswerBuilder(
+            llm_provider=runtime_llm_provider,
+            enable_groq_runtime_answers=enable_groq_runtime_answers,
+        ),
+        runtime_llm_provider=runtime_llm_provider,
+        enable_bounded_agentic_runtime=bool(
+            runtime_flags.get(
             "bounded_agentic_runtime",
             feature_flag_service.is_enabled("bounded_agentic_runtime"),
+            )
         ),
-        enable_auto_agentic_escalation=runtime_flags.get(
+        enable_auto_agentic_escalation=bool(
+            runtime_flags.get(
             "auto_agentic_escalation",
             feature_flag_service.is_enabled("auto_agentic_escalation"),
+            )
         ),
-        enable_extended_citation_metadata=runtime_flags.get(
+        enable_extended_citation_metadata=bool(
+            runtime_flags.get(
             "extended_citation_metadata",
             feature_flag_service.is_enabled("extended_citation_metadata"),
+            )
+        ),
+        enable_groq_runtime_answers=enable_groq_runtime_answers,
+        enable_cost_optimized_reasoning=bool(
+            runtime_flags.get(
+                "enable_cost_optimized_reasoning",
+                feature_flag_service.is_enabled("enable_cost_optimized_reasoning"),
+            )
         ),
     )
+
+
+@lru_cache(maxsize=1)
+def get_runtime_llm_provider() -> GroqLlmProvider:
+    """Create the shared Groq runtime provider for product-service model calls.
+
+    Returns:
+        GroqLlmProvider: The env-configured Groq runtime provider.
+    """
+
+    return GroqLlmProvider.from_env()
 
 
 def get_query_service(

@@ -82,6 +82,26 @@ class FeatureFlagServiceTests(unittest.TestCase):
         )
         self.assertIsInstance(vector_service.retriever, PgvectorBackedRetriever)
 
+    def test_groq_runtime_flags_default_off_and_drive_query_service_state(self) -> None:
+        """Ensure Groq runtime-answer flags stay default-off and wire into the service."""
+
+        groq_flag = self.service.get_flag("enable_groq_runtime_answers")
+        optimized_flag = self.service.get_flag("enable_cost_optimized_reasoning")
+        self.assertFalse(groq_flag.default_enabled)
+        self.assertFalse(groq_flag.current_enabled)
+        self.assertFalse(optimized_flag.default_enabled)
+        self.assertFalse(optimized_flag.current_enabled)
+
+        disabled_service = build_query_service(feature_flag_service=self.service)
+        self.assertFalse(disabled_service.enable_groq_runtime_answers)
+        self.assertFalse(disabled_service.enable_cost_optimized_reasoning)
+
+        self.service.update_flag(flag_key="enable_groq_runtime_answers", current_enabled=True)
+        self.service.update_flag(flag_key="enable_cost_optimized_reasoning", current_enabled=True)
+        enabled_service = build_query_service(feature_flag_service=self.service)
+        self.assertTrue(enabled_service.enable_groq_runtime_answers)
+        self.assertTrue(enabled_service.enable_cost_optimized_reasoning)
+
 
 if __name__ == "__main__":
     unittest.main()
