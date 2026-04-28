@@ -1,0 +1,63 @@
+{
+  "story_id": "S009",
+  "phase_id": "PHASE-4",
+  "title": "Implement live Google Drive folder connector",
+  "goal": "Replace the seeded local Google Drive connector with a live folder-scoped product connector for the POC.",
+  "in_scope": [
+    "Use product-service Google Drive OAuth credentials from env",
+    "Require GOOGLE_DRIVE_FOLDER_ID as the single ingestion root",
+    "List, fetch, and read metadata only from that folder subtree",
+    "Capture source identifiers, folder context, modified time, mime type, and permission references",
+    "Return AI-friendly error envelopes for invalid credentials, missing folder id, inaccessible folder, and fetch failures",
+    "Wire the live connector behind a default-off feature flag"
+  ],
+  "out_of_scope": [
+    "Whole-drive crawling",
+    "Multi-folder ingestion",
+    "SharePoint integration",
+    "Webhook or delta push sync",
+    "Enterprise service-account rollout"
+  ],
+  "acceptance_criteria": [
+    "Configured folder can be listed and documents fetched successfully",
+    "Only documents inside the configured folder scope are returned",
+    "Missing or invalid GOOGLE_DRIVE_FOLDER_ID fails conservatively with structured errors",
+    "Source permission metadata is captured well enough for document-level authz checks",
+    "Live connector remains behind a feature flag by default"
+  ],
+  "design_inputs": [
+    "docs/security-authz.md",
+    "docs/retrieval-design.md",
+    "docs/tools-catalog.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/live-source-and-runtime-providers",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": [
+    "google drive connector contract tests",
+    "ingestion integration tests",
+    "auth and error-envelope tests",
+    "type checks"
+  ],
+  "requires_evaluator": false,
+  "required_env": [
+    "GOOGLE_DRIVE_CLIENT_ID",
+    "GOOGLE_DRIVE_CLIENT_SECRET",
+    "GOOGLE_DRIVE_REFRESH_TOKEN",
+    "GOOGLE_DRIVE_FOLDER_ID"
+  ],
+  "runtime_defaults": {
+    "google_drive_scope": "single_folder",
+    "google_drive_folder_id_env": "GOOGLE_DRIVE_FOLDER_ID",
+    "connector_mode": "live_google_drive_api",
+    "sync_behavior": "folder_subtree_pull"
+  },
+  "feature_flags": [
+    "enable_live_google_drive_connector"
+  ],
+  "external_dependencies": [
+    "Google Drive API"
+  ]
+}

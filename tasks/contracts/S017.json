@@ -1,0 +1,54 @@
+{
+  "story_id": "S017",
+  "phase_id": "PHASE-6",
+  "title": "Deliver feature flag dashboard and frontend hardening",
+  "goal": "Complete the operator console with local feature-flag control and consistent frontend integration behavior.",
+  "in_scope": [
+    "Implement the local feature flag dashboard",
+    "Show flag key, owner, description, default state, and current local state",
+    "Support local POC flag editing through backend APIs",
+    "Normalize loading, empty, partial-failure, and AI-friendly error states across the frontend",
+    "Complete feature-flag-based route guards for product and operator surfaces"
+  ],
+  "out_of_scope": [
+    "Multi-environment release orchestration",
+    "Approval workflows",
+    "Enterprise rollout policies"
+  ],
+  "acceptance_criteria": [
+    "Operators can view and edit local POC feature flags through the frontend",
+    "Frontend routes rely on documented feature flags instead of implied enterprise auth flows",
+    "Loading, empty, partial-failure, and AI-friendly error states are normalized across product and operator surfaces",
+    "Frontend-backend interaction stays within the documented local POC API contract"
+  ],
+  "design_inputs": [
+    "docs/product-spec.md",
+    "docs/architecture.md",
+    "docs/tools-catalog.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/operator-console-and-frontend-hardening",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": [
+    "auth and error-envelope tests",
+    "response contract tests",
+    "schema validation",
+    "evaluator review"
+  ],
+  "requires_evaluator": true,
+  "runtime_defaults": {
+    "operator_surface": "feature_flag_dashboard",
+    "frontend_hardening_scope": "shared_states_and_route_guards",
+    "release_control_mode": "local_poc_feature_flags"
+  },
+  "feature_flags": [
+    "enable_operator_console_ui",
+    "enable_product_query_ui"
+  ],
+  "external_dependencies": [
+    "React SPA frontend",
+    "FastAPI feature flag APIs"
+  ]
+}

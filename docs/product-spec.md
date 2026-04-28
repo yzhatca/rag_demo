@@ -82,6 +82,19 @@ Complex queries should default to the `agentic path`.
 - the deterministic path is the default baseline for the POC
 - the bounded agentic path is introduced later for complex questions and remains constrained by a read-only tool whitelist
 
+## Planned Provider Integrations
+
+The next provider-integration phase after `PHASE-3` is `PHASE-4`.
+
+- `S009` introduces a live Google Drive folder connector scoped by `GOOGLE_DRIVE_FOLDER_ID`
+- `S010` introduces a local open-source embedding provider with `BAAI/bge-m3` using `1024`-dimension vectors
+- `S011` introduces Groq runtime model routing:
+  - `openai/gpt-oss-120b` for bounded `ReAct` reasoning by default
+  - `meta-llama/llama-4-scout-17b-16e-instruct` as a cost-optimized reasoning fallback when explicitly enabled
+  - `llama-3.1-8b-instant` for ordinary grounded synthesis over retrieved evidence
+
+These provider integrations are part of the planned platform roadmap, not already-delivered `PHASE-3` functionality.
+
 ## In Scope For MVP
 
 - harness-first repository structure and file-based state
@@ -92,6 +105,9 @@ Complex queries should default to the `agentic path`.
 - deterministic retrieval path
 - hybrid query router design
 - bounded ReAct agentic path
+- planned live Google Drive folder integration for the next provider phase
+- planned open-source embedding provider integration for the next provider phase
+- planned Groq runtime answer provider integration with task-complexity routing
 - Postgres + pgvector data model
 - built-in eval pipeline design
 - full user-facing UI specification
@@ -102,6 +118,7 @@ Complex queries should default to the `agentic path`.
 - production SharePoint integration
 - web search
 - multi-model runtime routing in production
+- live runtime provider integration before the planned `PHASE-4` provider stories land
 - using personal subscription sessions as a dependency for CI or deployed server workloads
 - side-effect tool execution
 - enterprise login and multi-tenant access flows

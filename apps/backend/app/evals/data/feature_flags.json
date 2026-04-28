@@ -4,6 +4,15 @@
       "created_at": "2026-04-23T00:00:00+00:00",
       "current_enabled": false,
       "default_enabled": false,
+      "description": "Enable the live folder-scoped Google Drive connector for ingestion and retrieval.",
+      "flag_key": "enable_live_google_drive_connector",
+      "owner": "platform-ingestion",
+      "updated_at": "2026-04-24T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-23T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
       "description": "Allow low-confidence deterministic queries to retry on the bounded agentic path.",
       "flag_key": "auto_agentic_escalation",
       "owner": "platform-runtime",
@@ -26,6 +35,42 @@
       "flag_key": "extended_citation_metadata",
       "owner": "operator-console",
       "updated_at": "2026-04-23T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-24T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
+      "description": "Enable local open-source chunk and query embeddings for the runtime index.",
+      "flag_key": "enable_live_embedding_provider",
+      "owner": "platform-runtime",
+      "updated_at": "2026-04-24T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-24T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
+      "description": "Enable pgvector-backed deterministic retrieval over stored chunk embeddings.",
+      "flag_key": "enable_pgvector_retrieval",
+      "owner": "platform-runtime",
+      "updated_at": "2026-04-24T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-26T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
+      "description": "Enable Groq-backed runtime grounded answers and bounded reasoning calls.",
+      "flag_key": "enable_groq_runtime_answers",
+      "owner": "platform-runtime",
+      "updated_at": "2026-04-26T00:00:00+00:00"
+    },
+    {
+      "created_at": "2026-04-26T00:00:00+00:00",
+      "current_enabled": false,
+      "default_enabled": false,
+      "description": "Allow the bounded reasoning path to use the Groq cost-optimized model.",
+      "flag_key": "enable_cost_optimized_reasoning",
+      "owner": "platform-runtime",
+      "updated_at": "2026-04-26T00:00:00+00:00"
     }
   ]
 }

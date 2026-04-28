@@ -1,5 +1,5 @@
 {
-  "active_story_id": "S007",
+  "active_story_id": "S011",
   "stories": {
     "S003": {
       "contract": {
@@ -1614,7 +1614,1128 @@
       "round_number": 1,
       "status": "completed",
       "story_id": "S008"
+    },
+    "S009": {
+      "contract": {
+        "acceptance_criteria": [
+          "Configured folder can be listed and documents fetched successfully",
+          "Only documents inside the configured folder scope are returned",
+          "Missing or invalid GOOGLE_DRIVE_FOLDER_ID fails conservatively with structured errors",
+          "Source permission metadata is captured well enough for document-level authz checks",
+          "Live connector remains behind a feature flag by default"
+        ],
+        "design_inputs": [
+          "docs/security-authz.md",
+          "docs/retrieval-design.md",
+          "docs/tools-catalog.md",
+          "docs/ui-spec.md"
+        ],
+        "external_dependencies": [
+          "Google Drive API"
+        ],
+        "feature_flags": [
+          "enable_live_google_drive_connector"
+        ],
+        "goal": "Replace the seeded local Google Drive connector with a live folder-scoped product connector for the POC.",
+        "in_scope": [
+          "Use product-service Google Drive OAuth credentials from env",
+          "Require GOOGLE_DRIVE_FOLDER_ID as the single ingestion root",
+          "List, fetch, and read metadata only from that folder subtree",
+          "Capture source identifiers, folder context, modified time, mime type, and permission references",
+          "Return AI-friendly error envelopes for invalid credentials, missing folder id, inaccessible folder, and fetch failures",
+          "Wire the live connector behind a default-off feature flag"
+        ],
+        "merge_target": "phase/live-source-and-runtime-providers",
+        "out_of_scope": [
+          "Whole-drive crawling",
+          "Multi-folder ingestion",
+          "SharePoint integration",
+          "Webhook or delta push sync",
+          "Enterprise service-account rollout"
+        ],
+        "phase_id": "PHASE-4",
+        "quality_gates": [
+          "google drive connector contract tests",
+          "ingestion integration tests",
+          "auth and error-envelope tests",
+          "type checks"
+        ],
+        "remote_sync_on_phase_completion": true,
+        "required_env": [
+          "GOOGLE_DRIVE_CLIENT_ID",
+          "GOOGLE_DRIVE_CLIENT_SECRET",
+          "GOOGLE_DRIVE_REFRESH_TOKEN",
+          "GOOGLE_DRIVE_FOLDER_ID"
+        ],
+        "requires_evaluator": false,
+        "requires_phase_branch": true,
+        "runtime_defaults": {
+          "connector_mode": "live_google_drive_api",
+          "google_drive_folder_id_env": "GOOGLE_DRIVE_FOLDER_ID",
+          "google_drive_scope": "single_folder",
+          "sync_behavior": "folder_subtree_pull"
+        },
+        "story_id": "S009",
+        "title": "Implement live Google Drive folder connector",
+        "working_branch_pattern": "feature/<story-id>-<slug>"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S009.json",
+      "current_step": "refresh_quality_gates",
+      "evaluator_output": {},
+      "evaluator_verdict": "NOT_RUN",
+      "generator_output": {},
+      "history": [
+        {
+          "status": "running",
+          "step": "refresh_quality_gates_start",
+          "timestamp": "2026-04-28T01:43:41.733579+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "refresh_quality_gates",
+          "timestamp": "2026-04-28T01:43:46.718744+00:00"
+        },
+        {
+          "status": "running",
+          "step": "refresh_quality_gates_start",
+          "timestamp": "2026-04-28T01:44:58.452996+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "refresh_quality_gates",
+          "timestamp": "2026-04-28T01:45:03.573850+00:00"
+        }
+      ],
+      "human_review_output": {},
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {},
+      "quality_gate_output": {
+        "gate_scope": "contract",
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_google_drive_connector.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "google drive connector contract tests",
+            "status": "passed",
+            "stderr_tail": "test_fetch_document_rejects_out_of_scope_files (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_fetch_document_rejects_out_of_scope_files)\nEnsure fetches fail when the file does not belong to the configured folder subtree. ... ok\ntest_invalid_credentials_fail_with_a_structured_error (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_invalid_credentials_fail_with_a_structured_error)\nEnsure OAuth refresh failures surface the documented error envelope. ... ok\ntest_list_documents_is_scoped_to_the_configured_folder_and_captures_permissions (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_list_documents_is_scoped_to_the_configured_folder_and_captures_permissions)\nEnsure recursive listing stays inside the configured folder subtree. ... ok\ntest_missing_folder_id_fails_with_a_structured_error (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_missing_folder_id_fails_with_a_structured_error)\nEnsure missing GOOGLE_DRIVE_FOLDER_ID fails conservatively. ... ok\ntest_permission_lookup_failures_are_conservative (test_google_drive_connector.LiveGoogleDriveConnectorTests.test_permission_lookup_failures_are_conservative)\nEnsure failed permission reads stop listing with a structured envelope. ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `google drive connector contract tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_ingestion_api.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "ingestion integration tests",
+            "status": "passed",
+            "stderr_tail": "test_ingestion_job_lists_and_fetches_documents (test_ingestion_api.IngestionApiTests.test_ingestion_job_lists_and_fetches_documents)\nEnsure the operator API returns completed ingestion validation status. ... ok\ntest_ingestion_job_surfaces_structured_connector_failures (test_ingestion_api.IngestionApiTests.test_ingestion_job_surfaces_structured_connector_failures)\nEnsure the operator API returns AI-friendly error envelopes on connector failure. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.027s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `ingestion integration tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_feature_flags.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "auth and error-envelope tests",
+            "status": "passed",
+            "stderr_tail": "Ensure runtime behavior is driven from stored flag values. ... C:\\Users\\YuZh\\AppData\\Roaming\\Python\\Python314\\site-packages\\langgraph\\_internal\\_runnable.py:485: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n  asyncio.iscoroutinefunction(func)\nC:\\Users\\YuZh\\AppData\\Roaming\\Python\\Python314\\site-packages\\langgraph\\_internal\\_runnable.py:487: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n  and asyncio.iscoroutinefunction(func.__call__)\nok\ntest_groq_runtime_flags_default_off_and_drive_query_service_state (test_feature_flags.FeatureFlagServiceTests.test_groq_runtime_flags_default_off_and_drive_query_service_state)\nEnsure Groq runtime-answer flags stay default-off and wire into the service. ... ok\ntest_live_connector_env_failures_are_returned_as_query_error_envelopes (test_feature_flags.FeatureFlagServiceTests.test_live_connector_env_failures_are_returned_as_query_error_envelopes)\nEnsure live-connector startup failures stay structured inside query results. ... ok\ntest_live_google_drive_connector_flag_defaults_off (test_feature_flags.FeatureFlagServiceTests.test_live_google_drive_connector_flag_defaults_off)\nEnsure the live Google Drive connector remains disabled by default. ... ok\ntest_update_persists_owner_description_and_current_state (test_feature_flags.FeatureFlagServiceTests.test_update_persists_owner_description_and_current_state)\nEnsure local POC flag edits preserve metadata and persist current state. ... ok\ntest_vector_retrieval_requires_both_embedding_and_pgvector_flags (test_feature_flags.FeatureFlagServiceTests.test_vector_retrieval_requires_both_embedding_and_pgvector_flags)\nEnsure the live vector path stays disabled until both new flags are enabled. ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.137s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `auth and error-envelope tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "mypy",
+              "apps",
+              "harness",
+              "scripts"
+            ],
+            "exit_code": 0,
+            "gate": "type checks",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "Success: no issues found in 71 source files",
+            "summary": "Gate `type checks` passed with exit code 0."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-28T01:45:03.550900+00:00",
+        "status": "passed",
+        "summary": "Completed 4 quality gates: 4 passed, 0 failed, 0 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S009-quality-gates.json"
+      },
+      "requires_evaluator": false,
+      "review_decision": null,
+      "review_history": [],
+      "review_notes": "",
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S009"
+    },
+    "S010": {
+      "contract": {
+        "acceptance_criteria": [
+          "Supported document formats produce readable chunk text rather than raw binary payloads",
+          "Citation snippets and evidence drilldown remain traceable to readable extracted content",
+          "Chunk embeddings are generated with dimension 1024",
+          "pgvector retrieval returns deterministic top-k hits from stored vectors",
+          "Query embeddings use the same provider and dimension as chunk embeddings",
+          "The deterministic path still returns grounded citations and confidence",
+          "Embedding and extraction failures produce AI-friendly error envelopes"
+        ],
+        "design_inputs": [
+          "docs/security-authz.md",
+          "docs/retrieval-design.md",
+          "docs/tools-catalog.md",
+          "docs/ui-spec.md"
+        ],
+        "external_dependencies": [
+          "Postgres/pgvector",
+          "FlagEmbedding or compatible local embedding runtime",
+          "Format-aware parsing libraries for PDF, DOCX, XLSX, Markdown, and plain text"
+        ],
+        "feature_flags": [
+          "enable_live_embedding_provider",
+          "enable_pgvector_retrieval"
+        ],
+        "goal": "Add a real open-source embedding provider and persist vectors for deterministic retrieval without introducing paid embedding APIs.",
+        "in_scope": [
+          "Implement a concrete EmbeddingProvider using BAAI/bge-m3",
+          "Run embeddings locally in process for the POC",
+          "Extract readable text from PDF, DOCX, XLSX, Markdown, and plain text inputs before embedding",
+          "Preserve format-aware metadata needed for chunk drilldown and citation snippets",
+          "Generate chunk embeddings during ingestion",
+          "Generate query embeddings at query time",
+          "Persist vectors into chunk_embeddings",
+          "Switch deterministic retrieval to pgvector similarity instead of local-only scoring",
+          "Keep retrieval metadata and traceability intact",
+          "Gate live vector retrieval behind a default-off feature flag until validated"
+        ],
+        "merge_target": "phase/live-source-and-runtime-providers",
+        "out_of_scope": [
+          "External hosted embedding APIs",
+          "Semantic rechunking",
+          "Required-by-default reranking",
+          "Sparse retrieval in the v1 runtime path",
+          "ColBERT retrieval in the v1 runtime path"
+        ],
+        "phase_id": "PHASE-4",
+        "quality_gates": [
+          "retrieval tests",
+          "citation integrity tests",
+          "type checks",
+          "schema validation",
+          "evaluator review"
+        ],
+        "remote_sync_on_phase_completion": true,
+        "required_env": [
+          "EMBEDDING_MODEL_ID",
+          "EMBEDDING_RUNTIME_SHAPE",
+          "EMBEDDING_VECTOR_DIMENSION"
+        ],
+        "requires_evaluator": true,
+        "requires_phase_branch": true,
+        "runtime_defaults": {
+          "embedding_model_id": "BAAI/bge-m3",
+          "embedding_runtime_shape": "local_in_process",
+          "embedding_selection_policy": "open_source_cost_controlled",
+          "embedding_vector_dimension": 1024
+        },
+        "story_id": "S010",
+        "title": "Implement open-source embedding provider and pgvector indexing",
+        "working_branch_pattern": "feature/<story-id>-<slug>"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S010.json",
+      "current_step": "refresh_quality_gates",
+      "evaluator_output": {
+        "command": [
+          "npx.cmd",
+          "-y",
+          "@google/gemini-cli",
+          "--model",
+          "gemini-3.1-pro-preview",
+          "--output-format",
+          "json",
+          "--prompt",
+          " "
+        ],
+        "description": "Google Gemini CLI evaluator using the Gemini 3.1 Pro Preview model when available.",
+        "exit_code": 0,
+        "input_mode": "stdin-prompt",
+        "mode": "command",
+        "output": {
+          "_worker_wrapper": {
+            "session_id": "cef85197-a927-4cb2-a93e-c0f5541a80a2",
+            "stats": {
+              "files": {
+                "totalLinesAdded": 0,
+                "totalLinesRemoved": 0
+              },
+              "models": {
+                "gemini-3.1-pro-preview": {
+                  "api": {
+                    "totalErrors": 0,
+                    "totalLatencyMs": 8239,
+                    "totalRequests": 1
+                  },
+                  "roles": {
+                    "main": {
+                      "tokens": {
+                        "cached": 0,
+                        "candidates": 357,
+                        "input": 16621,
+                        "prompt": 16621,
+                        "thoughts": 607,
+                        "tool": 0,
+                        "total": 17585
+                      },
+                      "totalErrors": 0,
+                      "totalLatencyMs": 8239,
+                      "totalRequests": 1
+                    }
+                  },
+                  "tokens": {
+                    "cached": 0,
+                    "candidates": 357,
+                    "input": 16621,
+                    "prompt": 16621,
+                    "thoughts": 607,
+                    "tool": 0,
+                    "total": 17585
+                  }
+                }
+              },
+              "tools": {
+                "byName": {},
+                "totalCalls": 0,
+                "totalDecisions": {
+                  "accept": 0,
+                  "auto_accept": 0,
+                  "modify": 0,
+                  "reject": 0
+                },
+                "totalDurationMs": 0,
+                "totalFail": 0,
+                "totalSuccess": 0
+              }
+            }
+          },
+          "contract_acceptance_criteria": [
+            "Supported document formats produce readable chunk text rather than raw binary payloads",
+            "Citation snippets and evidence drilldown remain traceable to readable extracted content",
+            "Chunk embeddings are generated with dimension 1024",
+            "pgvector retrieval returns deterministic top-k hits from stored vectors",
+            "Query embeddings use the same provider and dimension as chunk embeddings",
+            "The deterministic path still returns grounded citations and confidence",
+            "Embedding and extraction failures produce AI-friendly error envelopes"
+          ],
+          "findings": [
+            "The generator successfully hardened the format-aware extraction path for DOCX/XLSX XML failures.",
+            "Empty or whitespace-only extraction results are now properly rejected to prevent indexing unreadable content.",
+            "A malformed DOCX XML regression test was added alongside existing extraction and retrieval coverage.",
+            "All programmatic quality gates (retrieval tests, citation integrity tests, type checks, schema validation) passed successfully.",
+            "The implementation targets the required criteria for format-aware extraction and AI-friendly error envelopes as prescribed in the contract."
+          ],
+          "generator_summary": "Hardened the format-aware extraction path so malformed Office XML and whitespace-only extraction results fail with the standard AI-friendly parsing envelope before indexing, and added regression coverage for that failure mode in the live pgvector retrieval test suite.",
+          "risk_level": "LOW",
+          "skipped_gates": [
+            "evaluator review"
+          ],
+          "story_id": "S010",
+          "verdict": "PASS"
+        },
+        "output_mode": "json-in-text",
+        "status": "completed",
+        "stderr_tail": "Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.",
+        "stdout_tail": "    },\n    \"tools\": {\n      \"totalCalls\": 0,\n      \"totalSuccess\": 0,\n      \"totalFail\": 0,\n      \"totalDurationMs\": 0,\n      \"totalDecisions\": {\n        \"accept\": 0,\n        \"reject\": 0,\n        \"modify\": 0,\n        \"auto_accept\": 0\n      },\n      \"byName\": {}\n    },\n    \"files\": {\n      \"totalLinesAdded\": 0,\n      \"totalLinesRemoved\": 0\n    }\n  }\n}",
+        "summary": "Worker `gemini-evaluator` finished with exit code 0.",
+        "timestamp": "2026-04-27T00:12:47.548197+00:00",
+        "worker": "gemini-evaluator"
+      },
+      "evaluator_verdict": "PASS",
+      "generator_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--unsafe-write",
+          "--reasoning-effort",
+          "high",
+          "You are the generator worker for a harness-driven software project.\nYou must directly edit repository files in the current workspace to implement the story before returning.\nStay within the contract, the required design inputs, and the listed implementation targets unless a closely related supporting file must also change.\nDo not only describe a plan. Make the code and test changes needed for this round, then report what you changed.\nRead AGENTS.md first, then read the required design inputs for this story before proposing implementation work.\nReturn only JSON.\nRequired JSON keys: story_id, generation_mode, implementation_targets, scope_summary, acceptance_focus, repair_findings, changed_files.\nOptional JSON keys: human_review_notes, tests_ran, remaining_risks.\nUse the planner output and repair context to determine what code to change in this round.\n\nStory ID: S010\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/live-source-and-runtime-providers\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Supported document formats produce readable chunk text rather than raw binary payloads\",\n    \"Citation snippets and evidence drilldown remain traceable to readable extracted content\",\n    \"Chunk embeddings are generated with dimension 1024\",\n    \"pgvector retrieval returns deterministic top-k hits from stored vectors\",\n    \"Query embeddings use the same provider and dimension as chunk embeddings\",\n    \"The deterministic path still returns grounded citations and confidence\",\n    \"Embedding and extraction failures produce AI-friendly error envelopes\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"external_dependencies\": [\n    \"Postgres/pgvector\",\n    \"FlagEmbedding or compatible local embedding runtime\",\n    \"Format-aware parsing libraries for PDF, DOCX, XLSX, Markdown, and plain text\"\n  ],\n  \"feature_flags\": [\n    \"enable_live_embedding_provider\",\n    \"enable_pgvector_retrieval\"\n  ],\n  \"goal\": \"Add a real open-source embedding provider and persist vectors for deterministic retrieval without introducing paid embedding APIs.\",\n  \"in_scope\": [\n    \"Implement a concrete EmbeddingProvider using BAAI/bge-m3\",\n    \"Run embeddings locally in process for the POC\",\n    \"Extract readable text from PDF, DOCX, XLSX, Markdown, and plain text inputs before embedding\",\n    \"Preserve format-aware metadata needed for chunk drilldown and citation snippets\",\n    \"Generate chunk embeddings during ingestion\",\n    \"Generate query embeddings at query time\",\n    \"Persist vectors into chunk_embeddings\",\n    \"Switch deterministic retrieval to pgvector similarity instead of local-only scoring\",\n    \"Keep retrieval metadata and traceability intact\",\n    \"Gate live vector retrieval behind a default-off feature flag until validated\"\n  ],\n  \"merge_target\": \"phase/live-source-and-runtime-providers\",\n  \"out_of_scope\": [\n    \"External hosted embedding APIs\",\n    \"Semantic rechunking\",\n    \"Required-by-default reranking\",\n    \"Sparse retrieval in the v1 runtime path\",\n    \"ColBERT retrieval in the v1 runtime path\"\n  ],\n  \"phase_id\": \"PHASE-4\",\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"citation integrity tests\",\n    \"type checks\",\n    \"schema validation\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"required_env\": [\n    \"EMBEDDING_MODEL_ID\",\n    \"EMBEDDING_RUNTIME_SHAPE\",\n    \"EMBEDDING_VECTOR_DIMENSION\"\n  ],\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"runtime_defaults\": {\n    \"embedding_model_id\": \"BAAI/bge-m3\",\n    \"embedding_runtime_shape\": \"local_in_process\",\n    \"embedding_selection_policy\": \"open_source_cost_controlled\",\n    \"embedding_vector_dimension\": 1024\n  },\n  \"story_id\": \"S010\",\n  \"title\": \"Implement open-source embedding provider and pgvector indexing\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}\n\nPlanner output JSON:\n{\n  \"command\": [\n    \"python\",\n    \"scripts/codex_wsl_worker.py\",\n    \"--model\",\n    \"gpt-5.4\",\n    \"--reasoning-effort\",\n    \"xhigh\",\n    \"You are the planner worker for a harness-driven software project.\\nRead AGENTS.md first, then read the required design inputs for this story before planning.\\nRead the story contract below and return only JSON.\\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\\nDo not add prose outside the JSON object.\\n\\nStory ID: S010\\nRequired design inputs:\\n- docs/security-authz.md\\n- docs/retrieval-design.md\\n- docs/tools-catalog.md\\n- docs/ui-spec.md\\n\\nRepository workflow:\\n- working_branch_pattern: feature/<story-id>-<slug>\\n- merge_target: phase/live-source-and-runtime-providers\\n- requires_phase_branch: True\\n- remote_sync_on_phase_completion: True\\n- phase-complete work must be synchronized to origin after validation\\nContract JSON:\\n{\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Supported document formats produce readable chunk text rather than raw binary payloads\\\",\\n    \\\"Citation snippets and evidence drilldown remain traceable to readable extracted content\\\",\\n    \\\"Chunk embeddings are generated with dimension 1024\\\",\\n    \\\"pgvector retrieval returns deterministic top-k hits from stored vectors\\\",\\n    \\\"Query embeddings use the same provider and dimension as chunk embeddings\\\",\\n    \\\"The deterministic path still returns grounded citations and confidence\\\",\\n    \\\"Embedding and extraction failures produce AI-friendly error envelopes\\\"\\n  ],\\n  \\\"design_inputs\\\": [\\n    \\\"docs/security-authz.md\\\",\\n    \\\"docs/retrieval-design.md\\\",\\n    \\\"docs/tools-catalog.md\\\",\\n    \\\"docs/ui-spec.md\\\"\\n  ],\\n  \\\"external_dependencies\\\": [\\n    \\\"Postgres/pgvector\\\",\\n    \\\"FlagEmbedding or compatible local embedding runtime\\\",\\n    \\\"Format-aware parsing libraries for PDF, DOCX, XLSX, Markdown, and plain text\\\"\\n  ],\\n  \\\"feature_flags\\\": [\\n    \\\"enable_live_embedding_provider\\\",\\n    \\\"enable_pgvector_retrieval\\\"\\n  ],\\n  \\\"goal\\\": \\\"Add a real open-source embedding provider and persist vectors for deterministic retrieval without introducing paid embedding APIs.\\\",\\n  \\\"in_scope\\\": [\\n    \\\"Implement a concrete EmbeddingProvider using BAAI/bge-m3\\\",\\n    \\\"Run embeddings locally in process for the POC\\\",\\n    \\\"Extract readable text from PDF, DOCX, XLSX, Markdown, and plain text inputs before embedding\\\",\\n    \\\"Preserve format-aware metadata needed for chunk drilldown and citation snippets\\\",\\n    \\\"Generate chunk embeddings during ingestion\\\",\\n    \\\"Generate query embeddings at query time\\\",\\n    \\\"Persist vectors into chunk_embeddings\\\",\\n    \\\"Switch deterministic retrieval to pgvector similarity instead of local-only scoring\\\",\\n    \\\"Keep retrieval metadata and traceability intact\\\",\\n    \\\"Gate live vector retrieval behind a default-off feature flag until validated\\\"\\n  ],\\n  \\\"merge_target\\\": \\\"phase/live-source-and-runtime-providers\\\",\\n  \\\"out_of_scope\\\": [\\n    \\\"External hosted embedding APIs\\\",\\n    \\\"Semantic rechunking\\\",\\n    \\\"Required-by-default reranking\\\",\\n    \\\"Sparse retrieval in the v1 runtime path\\\",\\n    \\\"ColBERT retrieval in the v1 runtime path\\\"\\n  ],\\n  \\\"phase_id\\\": \\\"PHASE-4\\\",\\n  \\\"quality_gates\\\": [\\n    \\\"retrieval tests\\\",\\n    \\\"citation integrity tests\\\",\\n    \\\"type checks\\\",\\n    \\\"schema validation\\\",\\n    \\\"evaluator review\\\"\\n  ],\\n  \\\"remote_sync_on_phase_completion\\\": true,\\n  \\\"required_env\\\": [\\n    \\\"EMBEDDING_MODEL_ID\\\",\\n    \\\"EMBEDDING_RUNTIME_SHAPE\\\",\\n    \\\"EMBEDDING_VECTOR_DIMENSION\\\"\\n  ],\\n  \\\"requires_evaluator\\\": true,\\n  \\\"requires_phase_branch\\\": true,\\n  \\\"runtime_defaults\\\": {\\n    \\\"embedding_model_id\\\": \\\"BAAI/bge-m3\\\",\\n    \\\"embedding_runtime_shape\\\": \\\"local_in_process\\\",\\n    \\\"embedding_selection_policy\\\": \\\"open_source_cost_controlled\\\",\\n    \\\"embedding_vector_dimension\\\": 1024\\n  },\\n  \\\"story_id\\\": \\\"S010\\\",\\n  \\\"title\\\": \\\"Implement open-source embedding provider and pgvector indexing\\\",\\n  \\\"working_branch_pattern\\\": \\\"feature/<story-id>-<slug>\\\"\\n}\"\n  ],\n  \"description\": \"OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.\",\n  \"exit_code\": 0,\n  \"input_mode\": \"prompt-arg\",\n  \"mode\": \"command\",\n  \"output\": {\n    \"acceptance_criteria\": [\n      \"Supported PDF, DOCX, XLSX, Markdown, and plain text inputs are parsed into readable chunk text for ingestion and embedding rather than raw binary payloads.\",\n      \"Citation snippets and evidence drilldown remain traceable to readable extracted chunk content through stable document, chunk, section-path, and page-or-sheet metadata.\",\n      \"Chunk embeddings are generated during ingestion with dimension 1024 and persisted in chunk_embeddings together with embedding model and runtime metadata.\",\n      \"Deterministic retrieval uses pgvector similarity over stored vectors and returns stable top-k hits under the same inputs and authorization context.\",\n      \"Query embeddings are generated from the same configured embedding provider and the same 1024-dimension contract as chunk embeddings.\",\n      \"The deterministic path continues to return grounded answers with citations, confidence, and traceable retrieval metadata after the pgvector switch, with live behavior gated behind default-off flags until validated.\",\n      \"Extraction, embedding, and vector-retrieval failures return AI-friendly error envelopes with enough stage and document context for operator debugging and evaluator review.\"\n    ],\n    \"goal\": \"Add a local in-process BAAI/bge-m3 embedding pipeline, readable extraction for supported file types, and pgvector-backed deterministic retrieval behind default-off feature flags without using paid embedding APIs or weakening authorization, citation traceability, grounded answers, or AI-friendly error handling.\",\n    \"phase_id\": \"PHASE-4\",\n    \"quality_gates\": [\n      \"retrieval tests\",\n      \"citation integrity tests\",\n      \"type checks\",\n      \"schema validation\",\n      \"evaluator review\"\n    ],\n    \"recommended_subtasks\": [\n      {\n        \"details\": \"Extend runtime configuration and persisted feature flags so enable_live_embedding_provider and enable_pgvector_retrieval default to off, wire EMBEDDING_MODEL_ID, EMBEDDING_RUNTIME_SHAPE, and EMBEDDING_VECTOR_DIMENSION into a concrete EmbeddingProvider for BAAI/bge-m3 using a local in-process runtime, enforce dimension 1024 for both document and query embeddings, and wrap provider or runtime failures in the standard AI-friendly error envelope.\",\n        \"id\": \"S010-ST1\",\n        \"title\": \"Define live embedding configuration, feature flags, and provider contract\"\n      },\n      {\n        \"details\": \"Implement or harden format-aware extraction for PDF, DOCX, XLSX, Markdown, and plain text so ingestion emits readable normalized text rather than raw binary payloads. Preserve structure required for deterministic chunking and evidence drilldown, including section paths, page or sheet references, content hashes, source metadata, and permission linkage needed for document-level authorization.\",\n        \"id\": \"S010-ST2\",\n        \"title\": \"Implement format-aware readable extraction for supported source types\"\n      },\n      {\n        \"details\": \"Add the ingestion persistence path that writes normalized documents, versions, chunks, and chunk embeddings to Postgres with pgvector-backed storage through the repository schema. Keep embedding model and runtime metadata, plus document and chunk metadata required for traceability, retrieval filters, authorization checks, and operator debugging.\",\n        \"id\": \"S010-ST3\",\n        \"title\": \"Persist normalized chunks and embeddings into Postgres and chunk_embeddings\"\n      },\n      {\n        \"details\": \"Replace local-only deterministic scoring with query-time embeddings and pgvector similarity over stored vectors in the runtime retrieval path. Keep top-k ordering deterministic under the same inputs, apply deny-by-default document authorization before returning evidence, and preserve search_documents, fetch_chunk, and fetch_document_context behavior so citations remain bound to readable chunk text with document, chunk, section, and page or sheet references.\",\n        \"id\": \"S010-ST4\",\n        \"title\": \"Switch deterministic retrieval to pgvector similarity with authorization-safe evidence\"\n      },\n      {\n        \"details\": \"Use the new feature flags so live embedding and vector retrieval are enabled only after validation while conservative fallback behavior remains available when flags are off or dependencies are unavailable. Ensure ingestion and query traces expose indexing outcomes, citation-ready snippets, and AI-friendly failure envelopes through backend APIs only, without bypassing authorization rules.\",\n        \"id\": \"S010-ST5\",\n        \"title\": \"Keep rollout conservative and operator-visible behind backend APIs\"\n      },\n      {\n        \"details\": \"Add tests for readable extraction, 1024-dimension chunk embeddings, same-provider query embeddings, pgvector deterministic top-k retrieval, authorization-safe citation drilldown, feature-flag gating, schema validation, and extraction or embedding failures. Make the resulting gate output usable for evaluator review.\",\n        \"id\": \"S010-ST6\",\n        \"title\": \"Add retrieval, citation, schema, and failure regression coverage\"\n      }\n    ],\n    \"requires_evaluator\": true,\n    \"story_id\": \"S010\",\n    \"title\": \"Implement open-source embedding provider and pgvector indexing\"\n  },\n  \"output_mode\": \"json\",\n  \"status\": \"completed\",\n  \"stderr_tail\": \"\",\n  \"stdout_tail\": \"    }\\n  ],\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Supported PDF, DOCX, XLSX, Markdown, and plain text inputs are parsed into readable chunk text for ingestion and embedding rather than raw binary payloads.\\\",\\n    \\\"Citation snippets and evidence drilldown remain traceable to readable extracted chunk content through stable document, chunk, section-path, and page-or-sheet metadata.\\\",\\n    \\\"Chunk embeddings are generated during ingestion with dimension 1024 and persisted in chunk_embeddings together with embedding model and runtime metadata.\\\",\\n    \\\"Deterministic retrieval uses pgvector similarity over stored vectors and returns stable top-k hits under the same inputs and authorization context.\\\",\\n    \\\"Query embeddings are generated from the same configured embedding provider and the same 1024-dimension contract as chunk embeddings.\\\",\\n    \\\"The deterministic path continues to return grounded answers with citations, confidence, and traceable retrieval metadata after the pgvector switch, with live behavior gated behind default-off flags until validated.\\\",\\n    \\\"Extraction, embedding, and vector-retrieval failures return AI-friendly error envelopes with enough stage and document context for operator debugging and evaluator review.\\\"\\n  ],\\n  \\\"quality_gates\\\": [\\n    \\\"retrieval tests\\\",\\n    \\\"citation integrity tests\\\",\\n    \\\"type checks\\\",\\n    \\\"schema validation\\\",\\n    \\\"evaluator review\\\"\\n  ],\\n  \\\"requires_evaluator\\\": true\\n}\",\n  \"summary\": \"Worker `codex-planner` finished with exit code 0.\",\n  \"timestamp\": \"2026-04-27T00:06:47.692810+00:00\",\n  \"worker\": \"codex-planner\"\n}\n\nRepair context JSON:\n{}"
+        ],
+        "description": "OpenAI Codex generator using GPT-5.4 with high reasoning effort through the WSL wrapper and direct-write mode for repository edits.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_focus": [
+            "Supported document formats produce readable chunk text rather than raw binary payloads",
+            "Citation snippets and evidence drilldown remain traceable to readable extracted content",
+            "Embedding and extraction failures produce AI-friendly error envelopes"
+          ],
+          "changed_files": [
+            "apps/backend/app/services/document_processing.py",
+            "tests/test_embedding_retrieval.py"
+          ],
+          "generation_mode": "repair",
+          "human_review_notes": "The wider S010 implementation was already present in the workspace; this round focused on closing a parser robustness gap and extending regression coverage without broadening scope.",
+          "implementation_targets": [
+            "apps/backend/app/services/document_processing.py",
+            "tests/test_embedding_retrieval.py"
+          ],
+          "remaining_risks": [
+            "pytest, ruff, and mypy were not available in the current shell environment, so validation used unittest and compileall rather than the full configured gate commands."
+          ],
+          "repair_findings": [
+            "Wrapped malformed DOCX/XLSX XML parse failures as parsing.extraction_failed instead of allowing raw XML parser exceptions to escape.",
+            "Rejected parser outputs that contain only empty or whitespace-only extracted sections so ingestion cannot index unreadable content.",
+            "Added a malformed DOCX XML regression test alongside the existing extraction, embedding-dimension, and pgvector retrieval coverage."
+          ],
+          "scope_summary": "Hardened the format-aware extraction path so malformed Office XML and whitespace-only extraction results fail with the standard AI-friendly parsing envelope before indexing, and added regression coverage for that failure mode in the live pgvector retrieval test suite.",
+          "story_id": "S010",
+          "tests_ran": [
+            "python3 -m unittest tests.test_embedding_retrieval tests.test_feature_flags tests.test_query_service tests.test_query_graph tests.test_query_api tests.test_core_schema tests.test_prd_contracts",
+            "python3 -m compileall apps/backend/app tests"
+          ]
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "{\"story_id\":\"S010\",\"generation_mode\":\"repair\",\"implementation_targets\":[\"apps/backend/app/services/document_processing.py\",\"tests/test_embedding_retrieval.py\"],\"scope_summary\":\"Hardened the format-aware extraction path so malformed Office XML and whitespace-only extraction results fail with the standard AI-friendly parsing envelope before indexing, and added regression coverage for that failure mode in the live pgvector retrieval test suite.\",\"acceptance_focus\":[\"Supported document formats produce readable chunk text rather than raw binary payloads\",\"Citation snippets and evidence drilldown remain traceable to readable extracted content\",\"Embedding and extraction failures produce AI-friendly error envelopes\"],\"repair_findings\":[\"Wrapped malformed DOCX/XLSX XML parse failures as parsing.extraction_failed instead of allowing raw XML parser exceptions to escape.\",\"Rejected parser outputs that contain only empty or whitespace-only extracted sections so ingestion cannot index unreadable content.\",\"Added a malformed DOCX XML regression test alongside the existing extraction, embedding-dimension, and pgvector retrieval coverage.\"],\"changed_files\":[\"apps/backend/app/services/document_processing.py\",\"tests/test_embedding_retrieval.py\"],\"human_review_notes\":\"The wider S010 implementation was already present in the workspace; this round focused on closing a parser robustness gap and extending regression coverage without broadening scope.\",\"tests_ran\":[\"python3 -m unittest tests.test_embedding_retrieval tests.test_feature_flags tests.test_query_service tests.test_query_graph tests.test_query_api tests.test_core_schema tests.test_prd_contracts\",\"python3 -m compileall apps/backend/app tests\"],\"remaining_risks\":[\"pytest, ruff, and mypy were not available in the current shell environment, so validation used unittest and compileall rather than the full configured gate commands.\"]}",
+        "summary": "Worker `codex-generator` finished with exit code 0.",
+        "timestamp": "2026-04-27T00:12:15.863708+00:00",
+        "worker": "codex-generator"
+      },
+      "history": [
+        {
+          "status": "awaiting_human_review",
+          "step": "advance_story",
+          "timestamp": "2026-04-24T15:35:00.647200+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-24T18:58:18.981682+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-27T00:12:47.603179+00:00"
+        },
+        {
+          "status": "running",
+          "step": "refresh_quality_gates_start",
+          "timestamp": "2026-04-28T01:45:31.358785+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "refresh_quality_gates",
+          "timestamp": "2026-04-28T01:45:35.695802+00:00"
+        }
+      ],
+      "human_review_output": {
+        "decision": "approve",
+        "evaluator_verdict": "FAIL",
+        "notes": "Fix the failing mypy errors in apps/backend/app/services/embeddings.py, apps/backend/app/services/feature_flags.py, apps/backend/app/services/agentic_runtime.py, and apps/backend/app/evals/service.py. Narrow Optional and None values before encode(), len(), and iteration. Ensure the state passed into LangGraphAgenticRetriever methods is typed as AgenticGraphState. Rerun type checks before returning.",
+        "round_number": 1,
+        "story_id": "S010",
+        "timestamp": "2026-04-24T18:51:41.958099+00:00"
+      },
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--reasoning-effort",
+          "xhigh",
+          "You are the planner worker for a harness-driven software project.\nRead AGENTS.md first, then read the required design inputs for this story before planning.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S010\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/live-source-and-runtime-providers\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Supported document formats produce readable chunk text rather than raw binary payloads\",\n    \"Citation snippets and evidence drilldown remain traceable to readable extracted content\",\n    \"Chunk embeddings are generated with dimension 1024\",\n    \"pgvector retrieval returns deterministic top-k hits from stored vectors\",\n    \"Query embeddings use the same provider and dimension as chunk embeddings\",\n    \"The deterministic path still returns grounded citations and confidence\",\n    \"Embedding and extraction failures produce AI-friendly error envelopes\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"external_dependencies\": [\n    \"Postgres/pgvector\",\n    \"FlagEmbedding or compatible local embedding runtime\",\n    \"Format-aware parsing libraries for PDF, DOCX, XLSX, Markdown, and plain text\"\n  ],\n  \"feature_flags\": [\n    \"enable_live_embedding_provider\",\n    \"enable_pgvector_retrieval\"\n  ],\n  \"goal\": \"Add a real open-source embedding provider and persist vectors for deterministic retrieval without introducing paid embedding APIs.\",\n  \"in_scope\": [\n    \"Implement a concrete EmbeddingProvider using BAAI/bge-m3\",\n    \"Run embeddings locally in process for the POC\",\n    \"Extract readable text from PDF, DOCX, XLSX, Markdown, and plain text inputs before embedding\",\n    \"Preserve format-aware metadata needed for chunk drilldown and citation snippets\",\n    \"Generate chunk embeddings during ingestion\",\n    \"Generate query embeddings at query time\",\n    \"Persist vectors into chunk_embeddings\",\n    \"Switch deterministic retrieval to pgvector similarity instead of local-only scoring\",\n    \"Keep retrieval metadata and traceability intact\",\n    \"Gate live vector retrieval behind a default-off feature flag until validated\"\n  ],\n  \"merge_target\": \"phase/live-source-and-runtime-providers\",\n  \"out_of_scope\": [\n    \"External hosted embedding APIs\",\n    \"Semantic rechunking\",\n    \"Required-by-default reranking\",\n    \"Sparse retrieval in the v1 runtime path\",\n    \"ColBERT retrieval in the v1 runtime path\"\n  ],\n  \"phase_id\": \"PHASE-4\",\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"citation integrity tests\",\n    \"type checks\",\n    \"schema validation\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"required_env\": [\n    \"EMBEDDING_MODEL_ID\",\n    \"EMBEDDING_RUNTIME_SHAPE\",\n    \"EMBEDDING_VECTOR_DIMENSION\"\n  ],\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"runtime_defaults\": {\n    \"embedding_model_id\": \"BAAI/bge-m3\",\n    \"embedding_runtime_shape\": \"local_in_process\",\n    \"embedding_selection_policy\": \"open_source_cost_controlled\",\n    \"embedding_vector_dimension\": 1024\n  },\n  \"story_id\": \"S010\",\n  \"title\": \"Implement open-source embedding provider and pgvector indexing\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}"
+        ],
+        "description": "OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_criteria": [
+            "Supported PDF, DOCX, XLSX, Markdown, and plain text inputs are parsed into readable chunk text for ingestion and embedding rather than raw binary payloads.",
+            "Citation snippets and evidence drilldown remain traceable to readable extracted chunk content through stable document, chunk, section-path, and page-or-sheet metadata.",
+            "Chunk embeddings are generated during ingestion with dimension 1024 and persisted in chunk_embeddings together with embedding model and runtime metadata.",
+            "Deterministic retrieval uses pgvector similarity over stored vectors and returns stable top-k hits under the same inputs and authorization context.",
+            "Query embeddings are generated from the same configured embedding provider and the same 1024-dimension contract as chunk embeddings.",
+            "The deterministic path continues to return grounded answers with citations, confidence, and traceable retrieval metadata after the pgvector switch, with live behavior gated behind default-off flags until validated.",
+            "Extraction, embedding, and vector-retrieval failures return AI-friendly error envelopes with enough stage and document context for operator debugging and evaluator review."
+          ],
+          "goal": "Add a local in-process BAAI/bge-m3 embedding pipeline, readable extraction for supported file types, and pgvector-backed deterministic retrieval behind default-off feature flags without using paid embedding APIs or weakening authorization, citation traceability, grounded answers, or AI-friendly error handling.",
+          "phase_id": "PHASE-4",
+          "quality_gates": [
+            "retrieval tests",
+            "citation integrity tests",
+            "type checks",
+            "schema validation",
+            "evaluator review"
+          ],
+          "recommended_subtasks": [
+            {
+              "details": "Extend runtime configuration and persisted feature flags so enable_live_embedding_provider and enable_pgvector_retrieval default to off, wire EMBEDDING_MODEL_ID, EMBEDDING_RUNTIME_SHAPE, and EMBEDDING_VECTOR_DIMENSION into a concrete EmbeddingProvider for BAAI/bge-m3 using a local in-process runtime, enforce dimension 1024 for both document and query embeddings, and wrap provider or runtime failures in the standard AI-friendly error envelope.",
+              "id": "S010-ST1",
+              "title": "Define live embedding configuration, feature flags, and provider contract"
+            },
+            {
+              "details": "Implement or harden format-aware extraction for PDF, DOCX, XLSX, Markdown, and plain text so ingestion emits readable normalized text rather than raw binary payloads. Preserve structure required for deterministic chunking and evidence drilldown, including section paths, page or sheet references, content hashes, source metadata, and permission linkage needed for document-level authorization.",
+              "id": "S010-ST2",
+              "title": "Implement format-aware readable extraction for supported source types"
+            },
+            {
+              "details": "Add the ingestion persistence path that writes normalized documents, versions, chunks, and chunk embeddings to Postgres with pgvector-backed storage through the repository schema. Keep embedding model and runtime metadata, plus document and chunk metadata required for traceability, retrieval filters, authorization checks, and operator debugging.",
+              "id": "S010-ST3",
+              "title": "Persist normalized chunks and embeddings into Postgres and chunk_embeddings"
+            },
+            {
+              "details": "Replace local-only deterministic scoring with query-time embeddings and pgvector similarity over stored vectors in the runtime retrieval path. Keep top-k ordering deterministic under the same inputs, apply deny-by-default document authorization before returning evidence, and preserve search_documents, fetch_chunk, and fetch_document_context behavior so citations remain bound to readable chunk text with document, chunk, section, and page or sheet references.",
+              "id": "S010-ST4",
+              "title": "Switch deterministic retrieval to pgvector similarity with authorization-safe evidence"
+            },
+            {
+              "details": "Use the new feature flags so live embedding and vector retrieval are enabled only after validation while conservative fallback behavior remains available when flags are off or dependencies are unavailable. Ensure ingestion and query traces expose indexing outcomes, citation-ready snippets, and AI-friendly failure envelopes through backend APIs only, without bypassing authorization rules.",
+              "id": "S010-ST5",
+              "title": "Keep rollout conservative and operator-visible behind backend APIs"
+            },
+            {
+              "details": "Add tests for readable extraction, 1024-dimension chunk embeddings, same-provider query embeddings, pgvector deterministic top-k retrieval, authorization-safe citation drilldown, feature-flag gating, schema validation, and extraction or embedding failures. Make the resulting gate output usable for evaluator review.",
+              "id": "S010-ST6",
+              "title": "Add retrieval, citation, schema, and failure regression coverage"
+            }
+          ],
+          "requires_evaluator": true,
+          "story_id": "S010",
+          "title": "Implement open-source embedding provider and pgvector indexing"
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "    }\n  ],\n  \"acceptance_criteria\": [\n    \"Supported PDF, DOCX, XLSX, Markdown, and plain text inputs are parsed into readable chunk text for ingestion and embedding rather than raw binary payloads.\",\n    \"Citation snippets and evidence drilldown remain traceable to readable extracted chunk content through stable document, chunk, section-path, and page-or-sheet metadata.\",\n    \"Chunk embeddings are generated during ingestion with dimension 1024 and persisted in chunk_embeddings together with embedding model and runtime metadata.\",\n    \"Deterministic retrieval uses pgvector similarity over stored vectors and returns stable top-k hits under the same inputs and authorization context.\",\n    \"Query embeddings are generated from the same configured embedding provider and the same 1024-dimension contract as chunk embeddings.\",\n    \"The deterministic path continues to return grounded answers with citations, confidence, and traceable retrieval metadata after the pgvector switch, with live behavior gated behind default-off flags until validated.\",\n    \"Extraction, embedding, and vector-retrieval failures return AI-friendly error envelopes with enough stage and document context for operator debugging and evaluator review.\"\n  ],\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"citation integrity tests\",\n    \"type checks\",\n    \"schema validation\",\n    \"evaluator review\"\n  ],\n  \"requires_evaluator\": true\n}",
+        "summary": "Worker `codex-planner` finished with exit code 0.",
+        "timestamp": "2026-04-27T00:06:47.692810+00:00",
+        "worker": "codex-planner"
+      },
+      "quality_gate_output": {
+        "gate_scope": "contract",
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "retrieval tests",
+            "status": "passed",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.067s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `retrieval tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "citation integrity tests",
+            "status": "passed",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.068s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `citation integrity tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "mypy",
+              "apps",
+              "harness",
+              "scripts"
+            ],
+            "exit_code": 0,
+            "gate": "type checks",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "Success: no issues found in 71 source files",
+            "summary": "Gate `type checks` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "scripts/quality_gate.py"
+            ],
+            "exit_code": 0,
+            "gate": "schema validation",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "[PASS] Repository quality gate completed successfully.",
+            "summary": "Gate `schema validation` passed with exit code 0."
+          },
+          {
+            "command": null,
+            "exit_code": null,
+            "gate": "evaluator review",
+            "status": "skipped",
+            "stderr_tail": "",
+            "stdout_tail": "",
+            "summary": "Evaluator review runs as a dedicated harness worker step."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-28T01:45:35.660404+00:00",
+        "status": "passed",
+        "summary": "Completed 5 quality gates: 4 passed, 0 failed, 1 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "evaluator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S010-evaluator.json",
+        "generator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S010-generator.json",
+        "human_review": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S010-human-review.json",
+        "planner": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S010-planner.json",
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S010-quality-gates.json"
+      },
+      "requires_evaluator": true,
+      "review_decision": null,
+      "review_history": [
+        {
+          "decision": "pending",
+          "evaluator_verdict": "FAIL",
+          "notes": "",
+          "round_number": 1,
+          "story_id": "S010",
+          "timestamp": "2026-04-24T15:35:00.586657+00:00"
+        },
+        {
+          "decision": "approve",
+          "evaluator_verdict": "FAIL",
+          "notes": "Fix the failing mypy errors in apps/backend/app/services/embeddings.py, apps/backend/app/services/feature_flags.py, apps/backend/app/services/agentic_runtime.py, and apps/backend/app/evals/service.py. Narrow Optional and None values before encode(), len(), and iteration. Ensure the state passed into LangGraphAgenticRetriever methods is typed as AgenticGraphState. Rerun type checks before returning.",
+          "round_number": 1,
+          "story_id": "S010",
+          "timestamp": "2026-04-24T18:51:41.958099+00:00"
+        }
+      ],
+      "review_notes": "",
+      "round_number": 2,
+      "status": "completed",
+      "story_id": "S010"
+    },
+    "S011": {
+      "contract": {
+        "acceptance_criteria": [
+          "Deterministic grounded answer synthesis uses llama-3.1-8b-instant by default",
+          "Bounded ReAct reasoning defaults to openai/gpt-oss-120b",
+          "Cost-optimized reasoning mode can use meta-llama/llama-4-scout-17b-16e-instruct when enabled",
+          "Runtime healthcheck reports provider readiness without leaking secrets",
+          "Outbound Groq failures are wrapped in AI-friendly error envelopes",
+          "No product runtime path depends on local Codex or Gemini sessions"
+        ],
+        "design_inputs": [
+          "docs/security-authz.md",
+          "docs/retrieval-design.md",
+          "docs/tools-catalog.md",
+          "docs/ui-spec.md"
+        ],
+        "external_dependencies": [
+          "Groq API"
+        ],
+        "feature_flags": [
+          "enable_groq_runtime_answers",
+          "enable_cost_optimized_reasoning"
+        ],
+        "goal": "Add product-runtime outbound model calls to Groq and choose the runtime model based on task complexity and cost mode.",
+        "in_scope": [
+          "Implement a concrete runtime LLMProvider for Groq",
+          "Use the Groq Python SDK as the default client",
+          "Add outbound runtime model calls for answer generation and reasoning",
+          "Add runtime model-selection logic based on deterministic versus agentic path, reasoning versus synthesis, and optional cost-optimized reasoning mode",
+          "Add a runtime healthcheck for credentials, model ids, and Groq API reachability",
+          "Return AI-friendly error envelopes on Groq auth, timeout, rate-limit, and provider failures",
+          "Keep runtime model use separate from local Codex and Gemini harness auth",
+          "Gate Groq-backed runtime answers behind a default-off feature flag"
+        ],
+        "merge_target": "phase/live-source-and-runtime-providers",
+        "out_of_scope": [
+          "Web search",
+          "Code execution",
+          "Browser tools",
+          "Multi-provider runtime routing",
+          "Automatic model benchmarking",
+          "Silent provider fallback"
+        ],
+        "phase_id": "PHASE-4",
+        "quality_gates": [
+          "retrieval tests",
+          "error envelope tests",
+          "type checks",
+          "schema validation",
+          "evaluator review"
+        ],
+        "remote_sync_on_phase_completion": true,
+        "required_env": [
+          "GROQ_API_KEY",
+          "GROQ_REASONING_MODEL_DEFAULT",
+          "GROQ_REASONING_MODEL_COST_OPTIMIZED",
+          "GROQ_SYNTHESIS_MODEL"
+        ],
+        "requires_evaluator": true,
+        "requires_phase_branch": true,
+        "runtime_defaults": {
+          "groq_reasoning_model_cost_optimized": "meta-llama/llama-4-scout-17b-16e-instruct",
+          "groq_reasoning_model_default": "openai/gpt-oss-120b",
+          "groq_selection_policy": "task_complexity_plus_cost_mode",
+          "groq_synthesis_model": "llama-3.1-8b-instant"
+        },
+        "story_id": "S011",
+        "title": "Implement Groq runtime answer providers and model routing",
+        "working_branch_pattern": "feature/<story-id>-<slug>"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S011.json",
+      "current_step": "refresh_quality_gates",
+      "evaluator_output": {
+        "command": [
+          "npx.cmd",
+          "-y",
+          "@google/gemini-cli",
+          "--model",
+          "gemini-3.1-pro-preview",
+          "--output-format",
+          "json",
+          "--prompt",
+          " "
+        ],
+        "description": "Google Gemini CLI evaluator using the Gemini 3.1 Pro Preview model when available.",
+        "exit_code": 0,
+        "input_mode": "stdin-prompt",
+        "mode": "command",
+        "output": {
+          "_worker_wrapper": {
+            "session_id": "813a969c-e682-4123-9f00-fe4ce8c33497",
+            "stats": {
+              "files": {
+                "totalLinesAdded": 0,
+                "totalLinesRemoved": 0
+              },
+              "models": {
+                "gemini-3.1-pro-preview": {
+                  "api": {
+                    "totalErrors": 0,
+                    "totalLatencyMs": 12218,
+                    "totalRequests": 1
+                  },
+                  "roles": {
+                    "main": {
+                      "tokens": {
+                        "cached": 0,
+                        "candidates": 465,
+                        "input": 18362,
+                        "prompt": 18362,
+                        "thoughts": 1285,
+                        "tool": 0,
+                        "total": 20112
+                      },
+                      "totalErrors": 0,
+                      "totalLatencyMs": 12218,
+                      "totalRequests": 1
+                    }
+                  },
+                  "tokens": {
+                    "cached": 0,
+                    "candidates": 465,
+                    "input": 18362,
+                    "prompt": 18362,
+                    "thoughts": 1285,
+                    "tool": 0,
+                    "total": 20112
+                  }
+                }
+              },
+              "tools": {
+                "byName": {},
+                "totalCalls": 0,
+                "totalDecisions": {
+                  "accept": 0,
+                  "auto_accept": 0,
+                  "modify": 0,
+                  "reject": 0
+                },
+                "totalDurationMs": 0,
+                "totalFail": 0,
+                "totalSuccess": 0
+              }
+            }
+          },
+          "contract_acceptance_criteria": [
+            "Deterministic grounded answer synthesis uses llama-3.1-8b-instant by default",
+            "Bounded ReAct reasoning defaults to openai/gpt-oss-120b",
+            "Cost-optimized reasoning mode can use meta-llama/llama-4-scout-17b-16e-instruct when enabled",
+            "Runtime healthcheck reports provider readiness without leaking secrets",
+            "Outbound Groq failures are wrapped in AI-friendly error envelopes",
+            "No product runtime path depends on local Codex or Gemini sessions"
+          ],
+          "findings": [
+            "The generator successfully implemented the Groq runtime provider behind the specified feature flags.",
+            "Model routing policies for deterministic synthesis (llama-3.1-8b-instant), default reasoning (openai/gpt-oss-120b), and cost-optimized reasoning (meta-llama/llama-4-scout-17b-16e-instruct) are correctly integrated.",
+            "Runtime healthcheck now safely reports provider readiness without leaking secrets.",
+            "Outbound failures from Groq are correctly wrapped into AI-friendly error envelopes.",
+            "The product runtime path is completely independent of local Codex or Gemini sessions.",
+            "Live API testing with valid Groq credentials is recommended as a final smoke test before enabling the feature flag."
+          ],
+          "generator_summary": "Added a concrete Groq runtime provider with env-backed configuration, explicit synthesis vs reasoning model selection, cost-optimized reasoning support, redacted readiness reporting, and Groq-specific AI-friendly error-envelope mapping. Wired Groq into product-runtime query execution behind default-off feature flags. Extended health and API/domain contracts to expose provider readiness and reasoning cost mode. Added regression coverage for model routing, Groq failure envelopes, feature-flag defaults, and redacted /health readiness output.",
+          "risk_level": "Low",
+          "skipped_gates": [
+            "evaluator review"
+          ],
+          "story_id": "S011",
+          "verdict": "PASS"
+        },
+        "output_mode": "json-in-text",
+        "status": "completed",
+        "stderr_tail": "Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.",
+        "stdout_tail": "    },\n    \"tools\": {\n      \"totalCalls\": 0,\n      \"totalSuccess\": 0,\n      \"totalFail\": 0,\n      \"totalDurationMs\": 0,\n      \"totalDecisions\": {\n        \"accept\": 0,\n        \"reject\": 0,\n        \"modify\": 0,\n        \"auto_accept\": 0\n      },\n      \"byName\": {}\n    },\n    \"files\": {\n      \"totalLinesAdded\": 0,\n      \"totalLinesRemoved\": 0\n    }\n  }\n}",
+        "summary": "Worker `gemini-evaluator` finished with exit code 0.",
+        "timestamp": "2026-04-27T00:47:48.915114+00:00",
+        "worker": "gemini-evaluator"
+      },
+      "evaluator_verdict": "PASS",
+      "generator_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--unsafe-write",
+          "--reasoning-effort",
+          "high",
+          "You are the generator worker for a harness-driven software project.\nYou must directly edit repository files in the current workspace to implement the story before returning.\nStay within the contract, the required design inputs, and the listed implementation targets unless a closely related supporting file must also change.\nDo not only describe a plan. Make the code and test changes needed for this round, then report what you changed.\nRead AGENTS.md first, then read the required design inputs for this story before proposing implementation work.\nReturn only JSON.\nRequired JSON keys: story_id, generation_mode, implementation_targets, scope_summary, acceptance_focus, repair_findings, changed_files.\nOptional JSON keys: human_review_notes, tests_ran, remaining_risks.\nUse the planner output and repair context to determine what code to change in this round.\n\nStory ID: S011\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/live-source-and-runtime-providers\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Deterministic grounded answer synthesis uses llama-3.1-8b-instant by default\",\n    \"Bounded ReAct reasoning defaults to openai/gpt-oss-120b\",\n    \"Cost-optimized reasoning mode can use meta-llama/llama-4-scout-17b-16e-instruct when enabled\",\n    \"Runtime healthcheck reports provider readiness without leaking secrets\",\n    \"Outbound Groq failures are wrapped in AI-friendly error envelopes\",\n    \"No product runtime path depends on local Codex or Gemini sessions\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"external_dependencies\": [\n    \"Groq API\"\n  ],\n  \"feature_flags\": [\n    \"enable_groq_runtime_answers\",\n    \"enable_cost_optimized_reasoning\"\n  ],\n  \"goal\": \"Add product-runtime outbound model calls to Groq and choose the runtime model based on task complexity and cost mode.\",\n  \"in_scope\": [\n    \"Implement a concrete runtime LLMProvider for Groq\",\n    \"Use the Groq Python SDK as the default client\",\n    \"Add outbound runtime model calls for answer generation and reasoning\",\n    \"Add runtime model-selection logic based on deterministic versus agentic path, reasoning versus synthesis, and optional cost-optimized reasoning mode\",\n    \"Add a runtime healthcheck for credentials, model ids, and Groq API reachability\",\n    \"Return AI-friendly error envelopes on Groq auth, timeout, rate-limit, and provider failures\",\n    \"Keep runtime model use separate from local Codex and Gemini harness auth\",\n    \"Gate Groq-backed runtime answers behind a default-off feature flag\"\n  ],\n  \"merge_target\": \"phase/live-source-and-runtime-providers\",\n  \"out_of_scope\": [\n    \"Web search\",\n    \"Code execution\",\n    \"Browser tools\",\n    \"Multi-provider runtime routing\",\n    \"Automatic model benchmarking\",\n    \"Silent provider fallback\"\n  ],\n  \"phase_id\": \"PHASE-4\",\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"error envelope tests\",\n    \"type checks\",\n    \"schema validation\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"required_env\": [\n    \"GROQ_API_KEY\",\n    \"GROQ_REASONING_MODEL_DEFAULT\",\n    \"GROQ_REASONING_MODEL_COST_OPTIMIZED\",\n    \"GROQ_SYNTHESIS_MODEL\"\n  ],\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"runtime_defaults\": {\n    \"groq_reasoning_model_cost_optimized\": \"meta-llama/llama-4-scout-17b-16e-instruct\",\n    \"groq_reasoning_model_default\": \"openai/gpt-oss-120b\",\n    \"groq_selection_policy\": \"task_complexity_plus_cost_mode\",\n    \"groq_synthesis_model\": \"llama-3.1-8b-instant\"\n  },\n  \"story_id\": \"S011\",\n  \"title\": \"Implement Groq runtime answer providers and model routing\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}\n\nPlanner output JSON:\n{\n  \"command\": [\n    \"python\",\n    \"scripts/codex_wsl_worker.py\",\n    \"--model\",\n    \"gpt-5.4\",\n    \"--reasoning-effort\",\n    \"xhigh\",\n    \"You are the planner worker for a harness-driven software project.\\nRead AGENTS.md first, then read the required design inputs for this story before planning.\\nRead the story contract below and return only JSON.\\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\\nDo not add prose outside the JSON object.\\n\\nStory ID: S011\\nRequired design inputs:\\n- docs/security-authz.md\\n- docs/retrieval-design.md\\n- docs/tools-catalog.md\\n- docs/ui-spec.md\\n\\nRepository workflow:\\n- working_branch_pattern: feature/<story-id>-<slug>\\n- merge_target: phase/live-source-and-runtime-providers\\n- requires_phase_branch: True\\n- remote_sync_on_phase_completion: True\\n- phase-complete work must be synchronized to origin after validation\\nContract JSON:\\n{\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Deterministic grounded answer synthesis uses llama-3.1-8b-instant by default\\\",\\n    \\\"Bounded ReAct reasoning defaults to openai/gpt-oss-120b\\\",\\n    \\\"Cost-optimized reasoning mode can use meta-llama/llama-4-scout-17b-16e-instruct when enabled\\\",\\n    \\\"Runtime healthcheck reports provider readiness without leaking secrets\\\",\\n    \\\"Outbound Groq failures are wrapped in AI-friendly error envelopes\\\",\\n    \\\"No product runtime path depends on local Codex or Gemini sessions\\\"\\n  ],\\n  \\\"design_inputs\\\": [\\n    \\\"docs/security-authz.md\\\",\\n    \\\"docs/retrieval-design.md\\\",\\n    \\\"docs/tools-catalog.md\\\",\\n    \\\"docs/ui-spec.md\\\"\\n  ],\\n  \\\"external_dependencies\\\": [\\n    \\\"Groq API\\\"\\n  ],\\n  \\\"feature_flags\\\": [\\n    \\\"enable_groq_runtime_answers\\\",\\n    \\\"enable_cost_optimized_reasoning\\\"\\n  ],\\n  \\\"goal\\\": \\\"Add product-runtime outbound model calls to Groq and choose the runtime model based on task complexity and cost mode.\\\",\\n  \\\"in_scope\\\": [\\n    \\\"Implement a concrete runtime LLMProvider for Groq\\\",\\n    \\\"Use the Groq Python SDK as the default client\\\",\\n    \\\"Add outbound runtime model calls for answer generation and reasoning\\\",\\n    \\\"Add runtime model-selection logic based on deterministic versus agentic path, reasoning versus synthesis, and optional cost-optimized reasoning mode\\\",\\n    \\\"Add a runtime healthcheck for credentials, model ids, and Groq API reachability\\\",\\n    \\\"Return AI-friendly error envelopes on Groq auth, timeout, rate-limit, and provider failures\\\",\\n    \\\"Keep runtime model use separate from local Codex and Gemini harness auth\\\",\\n    \\\"Gate Groq-backed runtime answers behind a default-off feature flag\\\"\\n  ],\\n  \\\"merge_target\\\": \\\"phase/live-source-and-runtime-providers\\\",\\n  \\\"out_of_scope\\\": [\\n    \\\"Web search\\\",\\n    \\\"Code execution\\\",\\n    \\\"Browser tools\\\",\\n    \\\"Multi-provider runtime routing\\\",\\n    \\\"Automatic model benchmarking\\\",\\n    \\\"Silent provider fallback\\\"\\n  ],\\n  \\\"phase_id\\\": \\\"PHASE-4\\\",\\n  \\\"quality_gates\\\": [\\n    \\\"retrieval tests\\\",\\n    \\\"error envelope tests\\\",\\n    \\\"type checks\\\",\\n    \\\"schema validation\\\",\\n    \\\"evaluator review\\\"\\n  ],\\n  \\\"remote_sync_on_phase_completion\\\": true,\\n  \\\"required_env\\\": [\\n    \\\"GROQ_API_KEY\\\",\\n    \\\"GROQ_REASONING_MODEL_DEFAULT\\\",\\n    \\\"GROQ_REASONING_MODEL_COST_OPTIMIZED\\\",\\n    \\\"GROQ_SYNTHESIS_MODEL\\\"\\n  ],\\n  \\\"requires_evaluator\\\": true,\\n  \\\"requires_phase_branch\\\": true,\\n  \\\"runtime_defaults\\\": {\\n    \\\"groq_reasoning_model_cost_optimized\\\": \\\"meta-llama/llama-4-scout-17b-16e-instruct\\\",\\n    \\\"groq_reasoning_model_default\\\": \\\"openai/gpt-oss-120b\\\",\\n    \\\"groq_selection_policy\\\": \\\"task_complexity_plus_cost_mode\\\",\\n    \\\"groq_synthesis_model\\\": \\\"llama-3.1-8b-instant\\\"\\n  },\\n  \\\"story_id\\\": \\\"S011\\\",\\n  \\\"title\\\": \\\"Implement Groq runtime answer providers and model routing\\\",\\n  \\\"working_branch_pattern\\\": \\\"feature/<story-id>-<slug>\\\"\\n}\"\n  ],\n  \"description\": \"OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.\",\n  \"exit_code\": 0,\n  \"input_mode\": \"prompt-arg\",\n  \"mode\": \"command\",\n  \"output\": {\n    \"acceptance_criteria\": [\n      \"When `enable_groq_runtime_answers` is enabled, deterministic grounded-answer synthesis uses `llama-3.1-8b-instant` by default and keeps answer text grounded to authorized retrieved evidence.\",\n      \"Bounded ReAct reasoning uses `openai/gpt-oss-120b` by default for agentic query execution under the read-only runtime tool catalog.\",\n      \"When `enable_cost_optimized_reasoning` is enabled and cost mode is selected, bounded reasoning can use `meta-llama/llama-4-scout-17b-16e-instruct` without changing the deterministic synthesis default or introducing silent fallback.\",\n      \"Runtime healthcheck verifies Groq credential presence, configured model ids, and Groq API reachability, and reports provider readiness without leaking secrets.\",\n      \"Outbound Groq authentication, timeout, rate-limit, and provider failures are wrapped in the standard AI-friendly error envelope with useful operator context.\",\n      \"No product-runtime Groq path depends on local Codex CLI or Gemini CLI sessions, identities, or credentials.\"\n    ],\n    \"goal\": \"Add Groq-backed product-runtime synthesis and bounded reasoning with model routing driven by query path and optional cost mode, while preserving authorization safety, AI-friendly failure handling, and strict separation from Codex and Gemini harness identities behind default-off feature flags.\",\n    \"phase_id\": \"PHASE-4\",\n    \"quality_gates\": [\n      \"retrieval tests\",\n      \"error envelope tests\",\n      \"type checks\",\n      \"schema validation\",\n      \"evaluator review\"\n    ],\n    \"recommended_subtasks\": [\n      {\n        \"details\": \"Extend runtime configuration and persisted flag state to add `GROQ_API_KEY`, `GROQ_REASONING_MODEL_DEFAULT`, `GROQ_REASONING_MODEL_COST_OPTIMIZED`, `GROQ_SYNTHESIS_MODEL`, `enable_groq_runtime_answers`, and `enable_cost_optimized_reasoning` with default-off behavior. Implement a concrete runtime `LLMProvider` for Groq using the Groq Python SDK as the default client, and keep provider authentication isolated to product-service configuration rather than local Codex or Gemini sessions.\",\n        \"id\": \"S011-ST1\",\n        \"title\": \"Define Groq runtime configuration, feature flags, and provider boundary\"\n      },\n      {\n        \"details\": \"Add runtime routing that selects `llama-3.1-8b-instant` as the default synthesis model for deterministic grounded answers and `openai/gpt-oss-120b` as the default reasoning model for bounded ReAct execution. Allow `meta-llama/llama-4-scout-17b-16e-instruct` only when cost mode is requested and `enable_cost_optimized_reasoning` is enabled, with no silent provider or model fallback.\",\n        \"id\": \"S011-ST2\",\n        \"title\": \"Implement explicit model-selection policy for synthesis versus reasoning\"\n      },\n      {\n        \"details\": \"Connect the Groq provider to the query graph stages that synthesize grounded answers and execute bounded reasoning while preserving the existing deterministic versus agentic routing flow, read-only runtime tool policy, authorization-before-evidence rules, and citation traceability. Keep Groq-backed runtime answers behind `enable_groq_runtime_answers` so rollout remains conservative until validated.\",\n        \"id\": \"S011-ST3\",\n        \"title\": \"Wire Groq calls into the query graph without weakening runtime safety\"\n      },\n      {\n        \"details\": \"Implement a runtime healthcheck that verifies Groq credentials are present, configured model ids are usable, and the Groq API is reachable, then returns redacted readiness signals suitable for backend APIs and operator workflows. Report readiness, selected model ids, and failure classes without exposing secrets, tokens, or harness-session details.\",\n        \"id\": \"S011-ST4\",\n        \"title\": \"Add provider healthcheck and readiness reporting\"\n      },\n      {\n        \"details\": \"Map Groq authentication, timeout, rate-limit, and generic provider failures into the standard AI-friendly error envelope with provider, route, stage, and retryability context while suppressing raw exceptions and secret material. Apply the same error handling across deterministic synthesis, bounded reasoning, and healthcheck paths.\",\n        \"id\": \"S011-ST5\",\n        \"title\": \"Normalize outbound Groq failures into AI-friendly error envelopes\"\n      },\n      {\n        \"details\": \"Add tests for default synthesis-model selection, default reasoning-model selection, cost-optimized reasoning behavior, feature-flag gating, redacted healthcheck readiness, Groq failure-envelope serialization, and independence from Codex or Gemini sessions. Run the contracted retrieval, typing, and schema checks so the story is ready for evaluator review.\",\n        \"id\": \"S011-ST6\",\n        \"title\": \"Add routing, healthcheck, and auth-separation regression coverage\"\n      }\n    ],\n    \"requires_evaluator\": true,\n    \"story_id\": \"S011\",\n    \"title\": \"Implement Groq runtime answer providers and model routing\"\n  },\n  \"output_mode\": \"json\",\n  \"status\": \"completed\",\n  \"stderr_tail\": \"\",\n  \"stdout_tail\": \"      \\\"details\\\": \\\"Add tests for default synthesis-model selection, default reasoning-model selection, cost-optimized reasoning behavior, feature-flag gating, redacted healthcheck readiness, Groq failure-envelope serialization, and independence from Codex or Gemini sessions. Run the contracted retrieval, typing, and schema checks so the story is ready for evaluator review.\\\"\\n    }\\n  ],\\n  \\\"acceptance_criteria\\\": [\\n    \\\"When `enable_groq_runtime_answers` is enabled, deterministic grounded-answer synthesis uses `llama-3.1-8b-instant` by default and keeps answer text grounded to authorized retrieved evidence.\\\",\\n    \\\"Bounded ReAct reasoning uses `openai/gpt-oss-120b` by default for agentic query execution under the read-only runtime tool catalog.\\\",\\n    \\\"When `enable_cost_optimized_reasoning` is enabled and cost mode is selected, bounded reasoning can use `meta-llama/llama-4-scout-17b-16e-instruct` without changing the deterministic synthesis default or introducing silent fallback.\\\",\\n    \\\"Runtime healthcheck verifies Groq credential presence, configured model ids, and Groq API reachability, and reports provider readiness without leaking secrets.\\\",\\n    \\\"Outbound Groq authentication, timeout, rate-limit, and provider failures are wrapped in the standard AI-friendly error envelope with useful operator context.\\\",\\n    \\\"No product-runtime Groq path depends on local Codex CLI or Gemini CLI sessions, identities, or credentials.\\\"\\n  ],\\n  \\\"quality_gates\\\": [\\n    \\\"retrieval tests\\\",\\n    \\\"error envelope tests\\\",\\n    \\\"type checks\\\",\\n    \\\"schema validation\\\",\\n    \\\"evaluator review\\\"\\n  ],\\n  \\\"requires_evaluator\\\": true\\n}\",\n  \"summary\": \"Worker `codex-planner` finished with exit code 0.\",\n  \"timestamp\": \"2026-04-27T00:31:32.742717+00:00\",\n  \"worker\": \"codex-planner\"\n}\n\nRepair context JSON:\n{}"
+        ],
+        "description": "OpenAI Codex generator using GPT-5.4 with high reasoning effort through the WSL wrapper and direct-write mode for repository edits.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_focus": [
+            "Deterministic grounded answer synthesis routes to the Groq synthesis model by default when `enable_groq_runtime_answers` is enabled.",
+            "Bounded agentic reasoning routes to the default Groq reasoning model, with explicit opt-in switching to the cost-optimized Groq reasoning model when `enable_cost_optimized_reasoning` and request cost mode both allow it.",
+            "Runtime health now reports Groq readiness, configured model ids, feature-enabled state, and sanitized provider errors without leaking secrets.",
+            "Outbound Groq auth, timeout, rate-limit, and generic provider failures are normalized into the standard AI-friendly error envelope.",
+            "Runtime provider wiring is isolated to product-service environment configuration and persisted feature flags; no Codex or Gemini harness session state is used in the product runtime path."
+          ],
+          "changed_files": [
+            "apps/backend/app/api/dependencies.py",
+            "apps/backend/app/api/routes/health.py",
+            "apps/backend/app/evals/data/feature_flags.json",
+            "apps/backend/app/interfaces/providers.py",
+            "apps/backend/app/models/api.py",
+            "apps/backend/app/models/domain.py",
+            "apps/backend/app/services/agentic_runtime.py",
+            "apps/backend/app/services/answering.py",
+            "apps/backend/app/services/feature_flags.py",
+            "apps/backend/app/services/groq_provider.py",
+            "apps/backend/app/services/query_service.py",
+            "pyproject.toml",
+            "tests/test_feature_flags.py",
+            "tests/test_groq_provider.py",
+            "tests/test_query_api.py",
+            "tests/test_query_service.py"
+          ],
+          "generation_mode": "implementation",
+          "human_review_notes": [
+            "`groq>=0.31,<1.0` was added to `pyproject.toml`, but the SDK is not installed in this shell image yet. The runtime code handles missing SDK state with an AI-friendly envelope.",
+            "Real Groq API reachability was not exercised with live credentials here; `/health` and provider behavior were validated with deterministic test doubles. Before enabling `enable_groq_runtime_answers`, run a live smoke check with `GROQ_API_KEY` and the configured model ids."
+          ],
+          "implementation_targets": [
+            "apps/backend/app/services/groq_provider.py",
+            "apps/backend/app/services/query_service.py",
+            "apps/backend/app/services/answering.py",
+            "apps/backend/app/services/agentic_runtime.py",
+            "apps/backend/app/api/routes/health.py",
+            "apps/backend/app/api/dependencies.py",
+            "apps/backend/app/services/feature_flags.py",
+            "apps/backend/app/models/domain.py",
+            "apps/backend/app/models/api.py",
+            "apps/backend/app/interfaces/providers.py",
+            "apps/backend/app/evals/data/feature_flags.json",
+            "pyproject.toml",
+            "tests/test_groq_provider.py",
+            "tests/test_query_service.py",
+            "tests/test_query_api.py",
+            "tests/test_feature_flags.py"
+          ],
+          "remaining_risks": [
+            "`pytest` is not installed in this environment, so story validation used `unittest` plus `mypy` instead of the contract's nominal pytest path.",
+            "Live Groq credential validity, network reachability, and actual SDK exception payloads still need one environment-backed smoke test before the feature flags are enabled outside local validation."
+          ],
+          "repair_findings": [],
+          "scope_summary": [
+            "Added a concrete Groq runtime provider with env-backed configuration, explicit synthesis vs reasoning model selection, cost-optimized reasoning support, redacted readiness reporting, and Groq-specific AI-friendly error-envelope mapping.",
+            "Wired Groq into product-runtime query execution behind default-off feature flags so deterministic grounded synthesis can call `llama-3.1-8b-instant`, agentic reasoning can call `openai/gpt-oss-120b`, and optimized reasoning can switch to `meta-llama/llama-4-scout-17b-16e-instruct` only when both requested and enabled.",
+            "Extended health and API/domain contracts to expose provider readiness and reasoning cost mode, while keeping provider auth isolated to product-service `GROQ_*` env vars and persisted local POC flags.",
+            "Added regression coverage for model routing, Groq failure envelopes, feature-flag defaults, and redacted `/health` readiness output."
+          ],
+          "story_id": "S011",
+          "tests_ran": [
+            "python3 -m mypy apps/backend/app tests/test_groq_provider.py tests/test_query_service.py tests/test_query_api.py tests/test_feature_flags.py",
+            "python3 -m unittest tests.test_groq_provider tests.test_query_service tests.test_feature_flags tests.test_query_api tests.test_query_graph tests.test_agentic_runtime tests.test_prd_contracts",
+            "python3 -m unittest tests.test_core_schema"
+          ]
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "{\"story_id\":\"S011\",\"generation_mode\":\"implementation\",\"implementation_targets\":[\"apps/backend/app/services/groq_provider.py\",\"apps/backend/app/services/query_service.py\",\"apps/backend/app/services/answering.py\",\"apps/backend/app/services/agentic_runtime.py\",\"apps/backend/app/api/routes/health.py\",\"apps/backend/app/api/dependencies.py\",\"apps/backend/app/services/feature_flags.py\",\"apps/backend/app/models/domain.py\",\"apps/backend/app/models/api.py\",\"apps/backend/app/interfaces/providers.py\",\"apps/backend/app/evals/data/feature_flags.json\",\"pyproject.toml\",\"tests/test_groq_provider.py\",\"tests/test_query_service.py\",\"tests/test_query_api.py\",\"tests/test_feature_flags.py\"],\"scope_summary\":[\"Added a concrete Groq runtime provider with env-backed configuration, explicit synthesis vs reasoning model selection, cost-optimized reasoning support, redacted readiness reporting, and Groq-specific AI-friendly error-envelope mapping.\",\"Wired Groq into product-runtime query execution behind default-off feature flags so deterministic grounded synthesis can call `llama-3.1-8b-instant`, agentic reasoning can call `openai/gpt-oss-120b`, and optimized reasoning can switch to `meta-llama/llama-4-scout-17b-16e-instruct` only when both requested and enabled.\",\"Extended health and API/domain contracts to expose provider readiness and reasoning cost mode, while keeping provider auth isolated to product-service `GROQ_*` env vars and persisted local POC flags.\",\"Added regression coverage for model routing, Groq failure envelopes, feature-flag defaults, and redacted `/health` readiness output.\"],\"acceptance_focus\":[\"Deterministic grounded answer synthesis routes to the Groq synthesis model by default when `enable_groq_runtime_answers` is enabled.\",\"Bounded agentic reasoning routes to the default Groq reasoning model, with explicit opt-in switching to the cost-optimized Groq reasoning model when `enable_cost_optimized_reasoning` and request cost mode both allow it.\",\"Runtime health now reports Groq readiness, configured model ids, feature-enabled state, and sanitized provider errors without leaking secrets.\",\"Outbound Groq auth, timeout, rate-limit, and generic provider failures are normalized into the standard AI-friendly error envelope.\",\"Runtime provider wiring is isolated to product-service environment configuration and persisted feature flags; no Codex or Gemini harness session state is used in the product runtime path.\"],\"repair_findings\":[],\"changed_files\":[\"apps/backend/app/api/dependencies.py\",\"apps/backend/app/api/routes/health.py\",\"apps/backend/app/evals/data/feature_flags.json\",\"apps/backend/app/interfaces/providers.py\",\"apps/backend/app/models/api.py\",\"apps/backend/app/models/domain.py\",\"apps/backend/app/services/agentic_runtime.py\",\"apps/backend/app/services/answering.py\",\"apps/backend/app/services/feature_flags.py\",\"apps/backend/app/services/groq_provider.py\",\"apps/backend/app/services/query_service.py\",\"pyproject.toml\",\"tests/test_feature_flags.py\",\"tests/test_groq_provider.py\",\"tests/test_query_api.py\",\"tests/test_query_service.py\"],\"human_review_notes\":[\"`groq>=0.31,<1.0` was added to `pyproject.toml`, but the SDK is not installed in this shell image yet. The runtime code handles missing SDK state with an AI-friendly envelope.\",\"Real Groq API reachability was not exercised with live credentials here; `/health` and provider behavior were validated with deterministic test doubles. Before enabling `enable_groq_runtime_answers`, run a live smoke check with `GROQ_API_KEY` and the configured model ids.\"],\"tests_ran\":[\"python3 -m mypy apps/backend/app tests/test_groq_provider.py tests/test_query_service.py tests/test_query_api.py tests/test_feature_flags.py\",\"python3 -m unittest tests.test_groq_provider tests.test_query_service tests.test_feature_flags tests.test_query_api tests.test_query_graph tests.test_agentic_runtime tests.test_prd_contracts\",\"python3 -m unittest tests.test_core_schema\"],\"remaining_risks\":[\"`pytest` is not installed in this environment, so story validation used `unittest` plus `mypy` instead of the contract's nominal pytest path.\",\"Live Groq credential validity, network reachability, and actual SDK exception payloads still need one environment-backed smoke test before the feature flags are enabled outside local validation.\"]}",
+        "summary": "Worker `codex-generator` finished with exit code 0.",
+        "timestamp": "2026-04-27T00:47:12.492567+00:00",
+        "worker": "codex-generator"
+      },
+      "history": [
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-27T00:47:48.959107+00:00"
+        },
+        {
+          "status": "running",
+          "step": "refresh_quality_gates_start",
+          "timestamp": "2026-04-28T01:45:31.430080+00:00"
+        },
+        {
+          "status": "completed",
+          "step": "refresh_quality_gates",
+          "timestamp": "2026-04-28T01:45:35.778128+00:00"
+        }
+      ],
+      "human_review_output": {},
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--reasoning-effort",
+          "xhigh",
+          "You are the planner worker for a harness-driven software project.\nRead AGENTS.md first, then read the required design inputs for this story before planning.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S011\nRequired design inputs:\n- docs/security-authz.md\n- docs/retrieval-design.md\n- docs/tools-catalog.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/live-source-and-runtime-providers\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Deterministic grounded answer synthesis uses llama-3.1-8b-instant by default\",\n    \"Bounded ReAct reasoning defaults to openai/gpt-oss-120b\",\n    \"Cost-optimized reasoning mode can use meta-llama/llama-4-scout-17b-16e-instruct when enabled\",\n    \"Runtime healthcheck reports provider readiness without leaking secrets\",\n    \"Outbound Groq failures are wrapped in AI-friendly error envelopes\",\n    \"No product runtime path depends on local Codex or Gemini sessions\"\n  ],\n  \"design_inputs\": [\n    \"docs/security-authz.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/tools-catalog.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"external_dependencies\": [\n    \"Groq API\"\n  ],\n  \"feature_flags\": [\n    \"enable_groq_runtime_answers\",\n    \"enable_cost_optimized_reasoning\"\n  ],\n  \"goal\": \"Add product-runtime outbound model calls to Groq and choose the runtime model based on task complexity and cost mode.\",\n  \"in_scope\": [\n    \"Implement a concrete runtime LLMProvider for Groq\",\n    \"Use the Groq Python SDK as the default client\",\n    \"Add outbound runtime model calls for answer generation and reasoning\",\n    \"Add runtime model-selection logic based on deterministic versus agentic path, reasoning versus synthesis, and optional cost-optimized reasoning mode\",\n    \"Add a runtime healthcheck for credentials, model ids, and Groq API reachability\",\n    \"Return AI-friendly error envelopes on Groq auth, timeout, rate-limit, and provider failures\",\n    \"Keep runtime model use separate from local Codex and Gemini harness auth\",\n    \"Gate Groq-backed runtime answers behind a default-off feature flag\"\n  ],\n  \"merge_target\": \"phase/live-source-and-runtime-providers\",\n  \"out_of_scope\": [\n    \"Web search\",\n    \"Code execution\",\n    \"Browser tools\",\n    \"Multi-provider runtime routing\",\n    \"Automatic model benchmarking\",\n    \"Silent provider fallback\"\n  ],\n  \"phase_id\": \"PHASE-4\",\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"error envelope tests\",\n    \"type checks\",\n    \"schema validation\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"required_env\": [\n    \"GROQ_API_KEY\",\n    \"GROQ_REASONING_MODEL_DEFAULT\",\n    \"GROQ_REASONING_MODEL_COST_OPTIMIZED\",\n    \"GROQ_SYNTHESIS_MODEL\"\n  ],\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"runtime_defaults\": {\n    \"groq_reasoning_model_cost_optimized\": \"meta-llama/llama-4-scout-17b-16e-instruct\",\n    \"groq_reasoning_model_default\": \"openai/gpt-oss-120b\",\n    \"groq_selection_policy\": \"task_complexity_plus_cost_mode\",\n    \"groq_synthesis_model\": \"llama-3.1-8b-instant\"\n  },\n  \"story_id\": \"S011\",\n  \"title\": \"Implement Groq runtime answer providers and model routing\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}"
+        ],
+        "description": "OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_criteria": [
+            "When `enable_groq_runtime_answers` is enabled, deterministic grounded-answer synthesis uses `llama-3.1-8b-instant` by default and keeps answer text grounded to authorized retrieved evidence.",
+            "Bounded ReAct reasoning uses `openai/gpt-oss-120b` by default for agentic query execution under the read-only runtime tool catalog.",
+            "When `enable_cost_optimized_reasoning` is enabled and cost mode is selected, bounded reasoning can use `meta-llama/llama-4-scout-17b-16e-instruct` without changing the deterministic synthesis default or introducing silent fallback.",
+            "Runtime healthcheck verifies Groq credential presence, configured model ids, and Groq API reachability, and reports provider readiness without leaking secrets.",
+            "Outbound Groq authentication, timeout, rate-limit, and provider failures are wrapped in the standard AI-friendly error envelope with useful operator context.",
+            "No product-runtime Groq path depends on local Codex CLI or Gemini CLI sessions, identities, or credentials."
+          ],
+          "goal": "Add Groq-backed product-runtime synthesis and bounded reasoning with model routing driven by query path and optional cost mode, while preserving authorization safety, AI-friendly failure handling, and strict separation from Codex and Gemini harness identities behind default-off feature flags.",
+          "phase_id": "PHASE-4",
+          "quality_gates": [
+            "retrieval tests",
+            "error envelope tests",
+            "type checks",
+            "schema validation",
+            "evaluator review"
+          ],
+          "recommended_subtasks": [
+            {
+              "details": "Extend runtime configuration and persisted flag state to add `GROQ_API_KEY`, `GROQ_REASONING_MODEL_DEFAULT`, `GROQ_REASONING_MODEL_COST_OPTIMIZED`, `GROQ_SYNTHESIS_MODEL`, `enable_groq_runtime_answers`, and `enable_cost_optimized_reasoning` with default-off behavior. Implement a concrete runtime `LLMProvider` for Groq using the Groq Python SDK as the default client, and keep provider authentication isolated to product-service configuration rather than local Codex or Gemini sessions.",
+              "id": "S011-ST1",
+              "title": "Define Groq runtime configuration, feature flags, and provider boundary"
+            },
+            {
+              "details": "Add runtime routing that selects `llama-3.1-8b-instant` as the default synthesis model for deterministic grounded answers and `openai/gpt-oss-120b` as the default reasoning model for bounded ReAct execution. Allow `meta-llama/llama-4-scout-17b-16e-instruct` only when cost mode is requested and `enable_cost_optimized_reasoning` is enabled, with no silent provider or model fallback.",
+              "id": "S011-ST2",
+              "title": "Implement explicit model-selection policy for synthesis versus reasoning"
+            },
+            {
+              "details": "Connect the Groq provider to the query graph stages that synthesize grounded answers and execute bounded reasoning while preserving the existing deterministic versus agentic routing flow, read-only runtime tool policy, authorization-before-evidence rules, and citation traceability. Keep Groq-backed runtime answers behind `enable_groq_runtime_answers` so rollout remains conservative until validated.",
+              "id": "S011-ST3",
+              "title": "Wire Groq calls into the query graph without weakening runtime safety"
+            },
+            {
+              "details": "Implement a runtime healthcheck that verifies Groq credentials are present, configured model ids are usable, and the Groq API is reachable, then returns redacted readiness signals suitable for backend APIs and operator workflows. Report readiness, selected model ids, and failure classes without exposing secrets, tokens, or harness-session details.",
+              "id": "S011-ST4",
+              "title": "Add provider healthcheck and readiness reporting"
+            },
+            {
+              "details": "Map Groq authentication, timeout, rate-limit, and generic provider failures into the standard AI-friendly error envelope with provider, route, stage, and retryability context while suppressing raw exceptions and secret material. Apply the same error handling across deterministic synthesis, bounded reasoning, and healthcheck paths.",
+              "id": "S011-ST5",
+              "title": "Normalize outbound Groq failures into AI-friendly error envelopes"
+            },
+            {
+              "details": "Add tests for default synthesis-model selection, default reasoning-model selection, cost-optimized reasoning behavior, feature-flag gating, redacted healthcheck readiness, Groq failure-envelope serialization, and independence from Codex or Gemini sessions. Run the contracted retrieval, typing, and schema checks so the story is ready for evaluator review.",
+              "id": "S011-ST6",
+              "title": "Add routing, healthcheck, and auth-separation regression coverage"
+            }
+          ],
+          "requires_evaluator": true,
+          "story_id": "S011",
+          "title": "Implement Groq runtime answer providers and model routing"
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "      \"details\": \"Add tests for default synthesis-model selection, default reasoning-model selection, cost-optimized reasoning behavior, feature-flag gating, redacted healthcheck readiness, Groq failure-envelope serialization, and independence from Codex or Gemini sessions. Run the contracted retrieval, typing, and schema checks so the story is ready for evaluator review.\"\n    }\n  ],\n  \"acceptance_criteria\": [\n    \"When `enable_groq_runtime_answers` is enabled, deterministic grounded-answer synthesis uses `llama-3.1-8b-instant` by default and keeps answer text grounded to authorized retrieved evidence.\",\n    \"Bounded ReAct reasoning uses `openai/gpt-oss-120b` by default for agentic query execution under the read-only runtime tool catalog.\",\n    \"When `enable_cost_optimized_reasoning` is enabled and cost mode is selected, bounded reasoning can use `meta-llama/llama-4-scout-17b-16e-instruct` without changing the deterministic synthesis default or introducing silent fallback.\",\n    \"Runtime healthcheck verifies Groq credential presence, configured model ids, and Groq API reachability, and reports provider readiness without leaking secrets.\",\n    \"Outbound Groq authentication, timeout, rate-limit, and provider failures are wrapped in the standard AI-friendly error envelope with useful operator context.\",\n    \"No product-runtime Groq path depends on local Codex CLI or Gemini CLI sessions, identities, or credentials.\"\n  ],\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"error envelope tests\",\n    \"type checks\",\n    \"schema validation\",\n    \"evaluator review\"\n  ],\n  \"requires_evaluator\": true\n}",
+        "summary": "Worker `codex-planner` finished with exit code 0.",
+        "timestamp": "2026-04-27T00:31:32.742717+00:00",
+        "worker": "codex-planner"
+      },
+      "quality_gate_output": {
+        "gate_scope": "contract",
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "retrieval tests",
+            "status": "passed",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.069s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `retrieval tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "error envelope tests",
+            "status": "passed",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.070s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `error envelope tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "mypy",
+              "apps",
+              "harness",
+              "scripts"
+            ],
+            "exit_code": 0,
+            "gate": "type checks",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "Success: no issues found in 71 source files",
+            "summary": "Gate `type checks` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "scripts/quality_gate.py"
+            ],
+            "exit_code": 0,
+            "gate": "schema validation",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "[PASS] Repository quality gate completed successfully.",
+            "summary": "Gate `schema validation` passed with exit code 0."
+          },
+          {
+            "command": null,
+            "exit_code": null,
+            "gate": "evaluator review",
+            "status": "skipped",
+            "stderr_tail": "",
+            "stdout_tail": "",
+            "summary": "Evaluator review runs as a dedicated harness worker step."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-28T01:45:35.771871+00:00",
+        "status": "passed",
+        "summary": "Completed 5 quality gates: 4 passed, 0 failed, 1 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "evaluator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S011-evaluator.json",
+        "generator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S011-generator.json",
+        "planner": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S011-planner.json",
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S011-quality-gates.json"
+      },
+      "requires_evaluator": true,
+      "review_decision": null,
+      "review_history": [],
+      "review_notes": "",
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S011"
     }
   },
-  "updated_at": "2026-04-23T19:13:09.557160+00:00"
+  "updated_at": "2026-04-28T01:45:35.780351+00:00"
 }

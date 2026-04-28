@@ -1,0 +1,69 @@
+{
+  "story_id": "S011",
+  "phase_id": "PHASE-4",
+  "title": "Implement Groq runtime answer providers and model routing",
+  "goal": "Add product-runtime outbound model calls to Groq and choose the runtime model based on task complexity and cost mode.",
+  "in_scope": [
+    "Implement a concrete runtime LLMProvider for Groq",
+    "Use the Groq Python SDK as the default client",
+    "Add outbound runtime model calls for answer generation and reasoning",
+    "Add runtime model-selection logic based on deterministic versus agentic path, reasoning versus synthesis, and optional cost-optimized reasoning mode",
+    "Add a runtime healthcheck for credentials, model ids, and Groq API reachability",
+    "Return AI-friendly error envelopes on Groq auth, timeout, rate-limit, and provider failures",
+    "Keep runtime model use separate from local Codex and Gemini harness auth",
+    "Gate Groq-backed runtime answers behind a default-off feature flag"
+  ],
+  "out_of_scope": [
+    "Web search",
+    "Code execution",
+    "Browser tools",
+    "Multi-provider runtime routing",
+    "Automatic model benchmarking",
+    "Silent provider fallback"
+  ],
+  "acceptance_criteria": [
+    "Deterministic grounded answer synthesis uses llama-3.1-8b-instant by default",
+    "Bounded ReAct reasoning defaults to openai/gpt-oss-120b",
+    "Cost-optimized reasoning mode can use meta-llama/llama-4-scout-17b-16e-instruct when enabled",
+    "Runtime healthcheck reports provider readiness without leaking secrets",
+    "Outbound Groq failures are wrapped in AI-friendly error envelopes",
+    "No product runtime path depends on local Codex or Gemini sessions"
+  ],
+  "design_inputs": [
+    "docs/security-authz.md",
+    "docs/retrieval-design.md",
+    "docs/tools-catalog.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/live-source-and-runtime-providers",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": [
+    "retrieval tests",
+    "error envelope tests",
+    "type checks",
+    "schema validation",
+    "evaluator review"
+  ],
+  "requires_evaluator": true,
+  "required_env": [
+    "GROQ_API_KEY",
+    "GROQ_REASONING_MODEL_DEFAULT",
+    "GROQ_REASONING_MODEL_COST_OPTIMIZED",
+    "GROQ_SYNTHESIS_MODEL"
+  ],
+  "runtime_defaults": {
+    "groq_reasoning_model_default": "openai/gpt-oss-120b",
+    "groq_reasoning_model_cost_optimized": "meta-llama/llama-4-scout-17b-16e-instruct",
+    "groq_synthesis_model": "llama-3.1-8b-instant",
+    "groq_selection_policy": "task_complexity_plus_cost_mode"
+  },
+  "feature_flags": [
+    "enable_groq_runtime_answers",
+    "enable_cost_optimized_reasoning"
+  ],
+  "external_dependencies": [
+    "Groq API"
+  ]
+}

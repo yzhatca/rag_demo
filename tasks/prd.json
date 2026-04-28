@@ -1,7 +1,7 @@
 {
   "project_id": "rag-harness-platform",
   "project_name": "Knowledge Base Harness Engineering",
-  "last_updated": "2026-04-23",
+  "last_updated": "2026-04-24",
   "goal": "Build a harness-first RAG platform with LangGraph orchestration, FastAPI APIs, and Postgres/pgvector storage.",
   "phases": [
     {
@@ -64,6 +64,58 @@
       "success_criteria": [
         "Bounded ReAct loop is wired",
         "Retrieval and answer eval suites are runnable"
+      ]
+    },
+    {
+      "id": "PHASE-4",
+      "name": "Live source and runtime providers",
+      "status": "in_progress",
+      "phase_branch": "phase/live-source-and-runtime-providers",
+      "merge_target": "main",
+      "remote_sync_required": true,
+      "remote_sync_target": "origin",
+      "branch_policy": "phase_integration_with_story_branches",
+      "stories": ["S009", "S010", "S011"],
+      "success_criteria": [
+        "Live Google Drive folder ingestion works through product-service auth",
+        "Format-aware extraction produces readable chunk text and citation snippets for PDF, DOCX, XLSX, Markdown, and plain text sources",
+        "Chunk and query embeddings are generated with a real open-source embedding model and stored in pgvector",
+        "Groq runtime model selection works for deterministic synthesis versus bounded ReAct reasoning",
+        "Runtime healthchecks and outbound model failures return AI-friendly error envelopes"
+      ]
+    },
+    {
+      "id": "PHASE-5",
+      "name": "Product query UI and frontend-backend integration",
+      "status": "planned",
+      "phase_branch": "phase/product-query-ui-and-frontend-integration",
+      "merge_target": "main",
+      "remote_sync_required": true,
+      "remote_sync_target": "origin",
+      "branch_policy": "phase_integration_with_story_branches",
+      "stories": ["S012", "S013", "S014"],
+      "success_criteria": [
+        "A React SPA shell runs locally against the FastAPI backend with typed API access",
+        "Backend-managed access profiles resolve frontend requests into safe user access contexts",
+        "The product query UI can submit questions, render grounded answers, and drill into citations and documents through backend APIs only",
+        "Product UI features remain behind feature flags by default"
+      ]
+    },
+    {
+      "id": "PHASE-6",
+      "name": "Operator console and frontend hardening",
+      "status": "planned",
+      "phase_branch": "phase/operator-console-and-frontend-hardening",
+      "merge_target": "main",
+      "remote_sync_required": true,
+      "remote_sync_target": "origin",
+      "branch_policy": "phase_integration_with_story_branches",
+      "stories": ["S015", "S016", "S017"],
+      "success_criteria": [
+        "Operator console pages expose ingestion status, eval visibility, query debugging, and feature-flag control through backend APIs",
+        "Document and chunk inspection surfaces show traceable runtime details without bypassing authorization",
+        "Frontend loading, empty, partial-failure, and AI-friendly error states are normalized across product and operator views",
+        "Operator console features remain behind feature flags by default"
       ]
     }
   ],

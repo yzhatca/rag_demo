@@ -12,6 +12,17 @@ from apps.backend.app.models.domain import FeatureFlagRecord
 
 DEFAULT_FEATURE_FLAGS = [
     FeatureFlagRecord(
+        flag_key="enable_live_google_drive_connector",
+        owner="platform-ingestion",
+        description=(
+            "Enable the live folder-scoped Google Drive connector for ingestion and retrieval."
+        ),
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-23T00:00:00+00:00",
+        updated_at="2026-04-23T00:00:00+00:00",
+    ),
+    FeatureFlagRecord(
         flag_key="bounded_agentic_runtime",
         owner="platform-runtime",
         description="Enable the bounded LangGraph agentic retrieval branch for complex questions.",
@@ -38,6 +49,42 @@ DEFAULT_FEATURE_FLAGS = [
         created_at="2026-04-23T00:00:00+00:00",
         updated_at="2026-04-23T00:00:00+00:00",
     ),
+    FeatureFlagRecord(
+        flag_key="enable_live_embedding_provider",
+        owner="platform-runtime",
+        description="Enable local open-source chunk and query embeddings for the runtime index.",
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-24T00:00:00+00:00",
+        updated_at="2026-04-24T00:00:00+00:00",
+    ),
+    FeatureFlagRecord(
+        flag_key="enable_pgvector_retrieval",
+        owner="platform-runtime",
+        description="Enable pgvector-backed deterministic retrieval over stored chunk embeddings.",
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-24T00:00:00+00:00",
+        updated_at="2026-04-24T00:00:00+00:00",
+    ),
+    FeatureFlagRecord(
+        flag_key="enable_groq_runtime_answers",
+        owner="platform-runtime",
+        description="Enable Groq-backed runtime grounded answers and bounded reasoning calls.",
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-26T00:00:00+00:00",
+        updated_at="2026-04-26T00:00:00+00:00",
+    ),
+    FeatureFlagRecord(
+        flag_key="enable_cost_optimized_reasoning",
+        owner="platform-runtime",
+        description="Allow the bounded reasoning path to use the Groq cost-optimized model.",
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-26T00:00:00+00:00",
+        updated_at="2026-04-26T00:00:00+00:00",
+    ),
 ]
 
 
@@ -55,7 +102,9 @@ class FeatureFlagService:
         """
 
         payload = self._load_payload()
-        flags = [self._deserialize_flag(item) for item in payload.get("flags", [])]
+        raw_flags = payload.get("flags", [])
+        serialized_flags = raw_flags if isinstance(raw_flags, list) else []
+        flags = [self._deserialize_flag(item) for item in serialized_flags]
         return sorted(flags, key=lambda item: item.flag_key)
 
     def get_flag(self, flag_key: str) -> FeatureFlagRecord:
@@ -133,7 +182,8 @@ class FeatureFlagService:
         if not self.storage_path.exists():
             self._write_payload(flags=DEFAULT_FEATURE_FLAGS)
         raw_text = self.storage_path.read_text(encoding="utf-8")
-        payload = json.loads(raw_text)
+        raw_payload = json.loads(raw_text)
+        payload = raw_payload if isinstance(raw_payload, dict) else {}
         if "flags" not in payload:
             payload = {"flags": []}
         return payload

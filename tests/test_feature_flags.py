@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from apps.backend.app.api.dependencies import build_query_service
 from apps.backend.app.models.domain import QueryInput, QueryRoute
 from apps.backend.app.services.feature_flags import FeatureFlagService
+from apps.backend.app.services.retrieval import PgvectorBackedRetriever
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +64,64 @@ class FeatureFlagServiceTests(unittest.TestCase):
             QueryInput(question="Compare deterministic and agentic query routing approaches")
         )
         self.assertEqual(enabled_result.route, QueryRoute.AGENTIC)
+
+    def test_vector_retrieval_requires_both_embedding_and_pgvector_flags(self) -> None:
+        """Ensure the live vector path stays disabled until both new flags are enabled."""
+
+        embedding_only_service = build_query_service(
+            feature_flag_service=self.service,
+            flag_overrides={"enable_live_embedding_provider": True},
+        )
+        self.assertNotIsInstance(embedding_only_service.retriever, PgvectorBackedRetriever)
+
+        vector_service = build_query_service(
+            feature_flag_service=self.service,
+            flag_overrides={
+                "enable_live_embedding_provider": True,
+                "enable_pgvector_retrieval": True,
+            },
+        )
+        self.assertIsInstance(vector_service.retriever, PgvectorBackedRetriever)
+
+    def test_groq_runtime_flags_default_off_and_drive_query_service_state(self) -> None:
+        """Ensure Groq runtime-answer flags stay default-off and wire into the service."""
+
+        groq_flag = self.service.get_flag("enable_groq_runtime_answers")
+        optimized_flag = self.service.get_flag("enable_cost_optimized_reasoning")
+        self.assertFalse(groq_flag.default_enabled)
+        self.assertFalse(groq_flag.current_enabled)
+        self.assertFalse(optimized_flag.default_enabled)
+        self.assertFalse(optimized_flag.current_enabled)
+
+        disabled_service = build_query_service(feature_flag_service=self.service)
+        self.assertFalse(disabled_service.enable_groq_runtime_answers)
+        self.assertFalse(disabled_service.enable_cost_optimized_reasoning)
+
+        self.service.update_flag(flag_key="enable_groq_runtime_answers", current_enabled=True)
+        self.service.update_flag(flag_key="enable_cost_optimized_reasoning", current_enabled=True)
+        enabled_service = build_query_service(feature_flag_service=self.service)
+        self.assertTrue(enabled_service.enable_groq_runtime_answers)
+        self.assertTrue(enabled_service.enable_cost_optimized_reasoning)
+
+    def test_live_google_drive_connector_flag_defaults_off(self) -> None:
+        """Ensure the live Google Drive connector remains disabled by default."""
+
+        flag = self.service.get_flag("enable_live_google_drive_connector")
+        self.assertEqual(flag.owner, "platform-ingestion")
+        self.assertFalse(flag.default_enabled)
+        self.assertFalse(flag.current_enabled)
+
+    def test_live_connector_env_failures_are_returned_as_query_error_envelopes(self) -> None:
+        """Ensure live-connector startup failures stay structured inside query results."""
+
+        with patch.dict("os.environ", {}, clear=True):
+            query_service = build_query_service(
+                feature_flag_service=self.service,
+                flag_overrides={"enable_live_google_drive_connector": True},
+            )
+
+        result = query_service.run_query(QueryInput(question="What document formats are supported?"))
+        self.assertEqual(result.errors[0].error_code, "google_drive.missing_folder_id")
 
 
 if __name__ == "__main__":

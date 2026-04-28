@@ -49,7 +49,7 @@ The product runtime is organized into six layers:
 3. `Orchestration Layer`: LangGraph graphs for ingestion and querying
 4. `Domain Layer`: connectors, parsers, chunkers, routers, retrievers, answerers, evaluators
 5. `Data Layer`: Postgres + pgvector for metadata, chunks, embeddings, job state, and eval state
-6. `Infra Layer`: Google Drive, Groq, logging, configuration, feature flags, WSL/Docker runtime, and local worker-auth diagnostics for the development harness
+6. `Infra Layer`: Google Drive, local embedding runtime, Groq, logging, configuration, feature flags, WSL/Docker runtime, and local worker-auth diagnostics for the development harness
 
 ```mermaid
 flowchart TD
@@ -59,7 +59,7 @@ flowchart TD
     QG --> DOMAIN["Router / Retriever / Answerer / Evaluator"]
     IG --> DOMAIN
     DOMAIN --> DB["Postgres + pgvector"]
-    DOMAIN --> EXT["Google Drive / Groq"]
+    DOMAIN --> EXT["Google Drive / Local Embeddings / Groq"]
 ```
 
 ## Ingestion Graph
@@ -179,6 +179,34 @@ The router output is always structured as:
 - `reason`
 - `confidence`
 
+## Planned Runtime Providers
+
+The first live provider phase after `PHASE-3` is `PHASE-4`.
+
+### Live source connector
+
+- `S009` upgrades the POC from a seeded local connector to a live Google Drive folder connector
+- the configured ingestion root is a single `GOOGLE_DRIVE_FOLDER_ID`
+- the connector remains separate from local harness worker auth
+
+### Embedding provider
+
+- `S010` introduces a concrete `EmbeddingProvider`
+- the default embedding model is `BAAI/bge-m3`
+- the default POC runtime shape is `local_in_process`
+- the default dense vector dimension is `1024`
+- `S010` is the point where `chunk_embeddings` becomes a real persisted vector store rather than a planned schema target
+
+### Groq runtime provider
+
+- `S011` introduces product-runtime outbound model calls to Groq
+- default bounded reasoning model: `openai/gpt-oss-120b`
+- cost-optimized reasoning fallback: `meta-llama/llama-4-scout-17b-16e-instruct`
+- default grounded synthesis model: `llama-3.1-8b-instant`
+- selection policy: `task_complexity_plus_cost_mode`
+
+The ordinary deterministic grounded-answer path should use the synthesis model by default. The higher-capability reasoning model is reserved for bounded `ReAct` reasoning and similar complex tasks.
+
 ## Data Model
 
 The first core tables are:
@@ -198,6 +226,15 @@ Principles:
 - vectors and business metadata live in the same database
 - every answer must be traceable to `document` and `chunk`
 - every agentic query must retain an auditable trace summary
+
+## Runtime Healthcheck And Outbound Calls
+
+`S011` also introduces two runtime concepts that are distinct from local harness execution:
+
+- `runtime healthcheck`: a lightweight provider-readiness check for configured credentials, model ids, and API reachability
+- `outbound model call`: a real product-runtime network request to Groq for synthesis or reasoning
+
+These runtime calls are not allowed to depend on local `Codex` or `Gemini` sessions.
 
 ## API Contracts
 
@@ -260,6 +297,7 @@ Local development topology:
 Planned enterprise migration path:
 
 - Google Drive -> SharePoint
+- local embedding runtime -> enterprise-approved managed embedding stack if required
 - Groq -> enterprise-approved model provider
 - local Docker -> enterprise container platform
 - local subscription-backed CLI sessions -> enterprise-approved service auth where unattended execution is required

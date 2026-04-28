@@ -4,6 +4,14 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from apps.backend.app.models.domain import (
+    ProviderReadiness,
+    QueryRoute,
+    ReasoningCostMode,
+    RuntimeLlmTask,
+    RuntimeModelSelection,
+)
+
 
 class EmbeddingProvider(Protocol):
     """Define the required embedding provider contract."""
@@ -32,20 +40,45 @@ class EmbeddingProvider(Protocol):
 class LLMProvider(Protocol):
     """Define the required LLM provider contract."""
 
-    def generate(self, prompt: str) -> str:
+    def select_model(
+        self,
+        route: QueryRoute,
+        task: RuntimeLlmTask,
+        cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD,
+    ) -> RuntimeModelSelection:
+        """Resolve the exact model for a runtime task.
+
+        Args:
+            route: The routed query path that triggered generation.
+            task: The runtime task category.
+            cost_mode: The requested reasoning-cost mode.
+
+        Returns:
+            RuntimeModelSelection: The resolved provider/model selection.
+        """
+
+    def generate(
+        self,
+        prompt: str,
+        route: QueryRoute,
+        task: RuntimeLlmTask,
+        cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD,
+    ) -> str:
         """Generate a text completion from the underlying model.
 
         Args:
             prompt: The prompt sent to the model.
+            route: The routed query path that triggered generation.
+            task: The runtime task category for the model call.
+            cost_mode: The requested reasoning-cost mode.
 
         Returns:
             str: The generated completion text.
         """
 
-    def healthcheck(self) -> bool:
+    def healthcheck(self, feature_enabled: bool = False) -> ProviderReadiness:
         """Check whether the provider is available.
 
         Returns:
-            bool: True when the provider appears healthy, otherwise False.
+            ProviderReadiness: A redacted readiness report for the provider.
         """
-

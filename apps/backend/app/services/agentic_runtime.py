@@ -28,6 +28,7 @@ class AgenticGraphState(TypedDict, total=False):
     """State tracked inside the bounded agentic retrieval graph."""
 
     question: str
+    reasoning_plan: str
     filters: dict[str, object]
     top_k: int
     access_context: UserAccessContext
@@ -57,6 +58,7 @@ class LangGraphAgenticRetriever:
         top_k: int,
         access_context: UserAccessContext,
         step_limit: int,
+        reasoning_plan: str = "",
     ) -> AgenticRetrievalResult:
         """Execute the bounded agentic retrieval workflow.
 
@@ -66,6 +68,7 @@ class LangGraphAgenticRetriever:
             top_k: Maximum number of evidence records to keep.
             access_context: The source authorization context for the request.
             step_limit: The maximum number of retrieval-loop iterations.
+            reasoning_plan: Optional runtime reasoning hint for subquestion planning.
 
         Returns:
             AgenticRetrievalResult: The bounded-loop result and auditable trace summary.
@@ -73,6 +76,7 @@ class LangGraphAgenticRetriever:
 
         initial_state: AgenticGraphState = {
             "question": question,
+            "reasoning_plan": reasoning_plan,
             "filters": filters,
             "top_k": top_k,
             "access_context": access_context,
@@ -108,7 +112,11 @@ class LangGraphAgenticRetriever:
             AgenticGraphState: The de-duplicated subquestion list.
         """
 
-        raw_subquestions = decompose_complex_question(question=state["question"])
+        raw_subquestions = self._subquestions_from_reasoning_plan(
+            reasoning_plan=state.get("reasoning_plan", "")
+        )
+        if not raw_subquestions:
+            raw_subquestions = decompose_complex_question(question=state["question"])
         normalized_subquestions: list[str] = []
         for item in raw_subquestions or [state["question"]]:
             normalized_item = rewrite_query(item)
@@ -355,15 +363,43 @@ class LangGraphAgenticRetriever:
             AgenticGraphState: The final state after sequential bounded execution.
         """
 
-        current_state = dict(state)
+        current_state = self._copy_state(state=state)
         current_state.update(self.decompose_question(current_state))
         current_state.update(self.plan_retrieval_steps(current_state))
-        while (
-            self.choose_next_after_plan(cast(AgenticGraphState, current_state))
-            == "run_retrieval_step"
-        ):
-            current_state.update(self.run_retrieval_step(cast(AgenticGraphState, current_state)))
-            if self.choose_next_after_step(cast(AgenticGraphState, current_state)) == "finalize":
+        while self.choose_next_after_plan(current_state) == "run_retrieval_step":
+            current_state.update(self.run_retrieval_step(current_state))
+            if self.choose_next_after_step(current_state) == "finalize":
                 break
-        current_state.update(self.finalize(cast(AgenticGraphState, current_state)))
-        return cast(AgenticGraphState, current_state)
+        current_state.update(self.finalize(current_state))
+        return current_state
+
+    def _copy_state(self, state: AgenticGraphState) -> AgenticGraphState:
+        """Create a typed mutable copy of a graph state payload.
+
+        Args:
+            state: The source graph state to copy.
+
+        Returns:
+            AgenticGraphState: A shallow typed copy for local mutation.
+        """
+
+        return cast(AgenticGraphState, dict(state))
+
+    def _subquestions_from_reasoning_plan(self, reasoning_plan: str) -> list[str]:
+        """Extract retrieval-ready subquestions from a runtime reasoning plan.
+
+        Args:
+            reasoning_plan: Provider-generated reasoning text.
+
+        Returns:
+            list[str]: Parsed candidate subquestions, or an empty list when unusable.
+        """
+
+        extracted_subquestions: list[str] = []
+        for raw_line in reasoning_plan.splitlines():
+            normalized_line = raw_line.strip().lstrip("-*0123456789. ").strip()
+            if len(normalized_line) < 8:
+                continue
+            if normalized_line not in extracted_subquestions:
+                extracted_subquestions.append(normalized_line)
+        return extracted_subquestions

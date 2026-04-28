@@ -13,11 +13,14 @@ from apps.backend.app.models.domain import (
     EvalRunRecord,
     EvalScenarioOutcome,
     FeatureFlagRecord,
+    ProviderReadiness,
     QueryExecutionResult,
     QueryInput,
     QueryMode,
     QueryRoute,
+    ReasoningCostMode,
 )
+from apps.backend.app.services.ingestion import IngestionDocumentRecord, IngestionJobRecord
 
 
 class ErrorEnvelopeModel(BaseModel):
@@ -118,6 +121,7 @@ class QueryRequest(BaseModel):
     filters: dict[str, Any] = Field(default_factory=dict)
     top_k: int = 5
     include_trace_summary: bool = True
+    reasoning_cost_mode: ReasoningCostMode = ReasoningCostMode.STANDARD
 
     def to_domain_input(self) -> QueryInput:
         """Convert the API model into a domain query input.
@@ -132,6 +136,7 @@ class QueryRequest(BaseModel):
             filters=self.filters,
             top_k=self.top_k,
             include_trace_summary=self.include_trace_summary,
+            reasoning_cost_mode=self.reasoning_cost_mode,
         )
 
 
@@ -177,12 +182,57 @@ class QueryResponse(BaseModel):
         )
 
 
+class ProviderReadinessModel(BaseModel):
+    """Serializable provider-readiness payload for `/health`."""
+
+    provider_name: str
+    feature_enabled: bool
+    ready: bool
+    auth_configured: bool
+    reachable: bool
+    synthesis_model: str
+    reasoning_model_default: str
+    reasoning_model_cost_optimized: str
+    selection_policy: str
+    error: ErrorEnvelopeModel | None = None
+
+    @classmethod
+    def from_domain(cls, readiness: ProviderReadiness) -> "ProviderReadinessModel":
+        """Create an API model from a provider-readiness domain object.
+
+        Args:
+            readiness: The domain-layer readiness payload.
+
+        Returns:
+            ProviderReadinessModel: The serialized readiness payload.
+        """
+
+        return cls(
+            provider_name=readiness.provider_name,
+            feature_enabled=readiness.feature_enabled,
+            ready=readiness.ready,
+            auth_configured=readiness.auth_configured,
+            reachable=readiness.reachable,
+            synthesis_model=readiness.synthesis_model,
+            reasoning_model_default=readiness.reasoning_model_default,
+            reasoning_model_cost_optimized=readiness.reasoning_model_cost_optimized,
+            selection_policy=readiness.selection_policy,
+            error=(
+                ErrorEnvelopeModel.from_domain(readiness.error)
+                if readiness.error is not None
+                else None
+            ),
+        )
+
+
 class HealthResponse(BaseModel):
     """Health endpoint payload."""
 
     status: str
     service: str
     environment: str
+    providers: list[ProviderReadinessModel] = Field(default_factory=list)
+    errors: list[ErrorEnvelopeModel] = Field(default_factory=list)
 
 
 class IngestionJobCreateRequest(BaseModel):
@@ -200,15 +250,95 @@ class IngestionJobCreateResponse(BaseModel):
     connector: str
     created_at: datetime
 
+    @classmethod
+    def from_record(cls, record: IngestionJobRecord) -> "IngestionJobCreateResponse":
+        """Create a creation response from an ingestion job record.
+
+        Args:
+            record: The ingestion job record to serialize.
+
+        Returns:
+            IngestionJobCreateResponse: The serialized creation response.
+        """
+
+        return cls(
+            job_id=record.job_id,
+            status=record.status,
+            connector=record.connector,
+            created_at=record.created_at,
+        )
+
+
+class IngestionDocumentModel(BaseModel):
+    """Serialized source document metadata for operator ingestion views."""
+
+    document_id: str
+    external_id: str
+    title: str
+    source_path: str
+    mime_type: str
+    modified_time: str
+    permissions_ref: str
+    permissions_status: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @classmethod
+    def from_record(cls, record: IngestionDocumentRecord) -> "IngestionDocumentModel":
+        """Create a source-document model from an ingestion record.
+
+        Args:
+            record: The ingestion document record to serialize.
+
+        Returns:
+            IngestionDocumentModel: The serialized document model.
+        """
+
+        return cls(
+            document_id=record.document_id,
+            external_id=record.external_id,
+            title=record.title,
+            source_path=record.source_path,
+            mime_type=record.mime_type,
+            modified_time=record.modified_time,
+            permissions_ref=record.permissions_ref,
+            permissions_status=record.permissions_status,
+            metadata=record.metadata,
+        )
+
 
 class IngestionJobStatusResponse(BaseModel):
     """Ingestion job status response."""
 
     job_id: str
     status: str
+    connector: str
+    created_at: datetime
     source_cursor: str | None
     documents_seen: int
+    documents: list[IngestionDocumentModel] = Field(default_factory=list)
     errors: list[ErrorEnvelopeModel]
+
+    @classmethod
+    def from_record(cls, record: IngestionJobRecord) -> "IngestionJobStatusResponse":
+        """Create a status response from an ingestion job record.
+
+        Args:
+            record: The ingestion job record to serialize.
+
+        Returns:
+            IngestionJobStatusResponse: The serialized ingestion job status.
+        """
+
+        return cls(
+            job_id=record.job_id,
+            status=record.status,
+            connector=record.connector,
+            created_at=record.created_at,
+            source_cursor=record.source_cursor,
+            documents_seen=record.documents_seen,
+            documents=[IngestionDocumentModel.from_record(item) for item in record.documents],
+            errors=[ErrorEnvelopeModel.from_domain(item) for item in record.errors],
+        )
 
 
 class DocumentResponse(BaseModel):

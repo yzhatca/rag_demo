@@ -1,0 +1,52 @@
+{
+  "story_id": "S015",
+  "phase_id": "PHASE-6",
+  "title": "Deliver ingestion console and document inspection",
+  "goal": "Provide an operator surface for ingestion monitoring, document outcomes, and drilldown into indexed content.",
+  "in_scope": [
+    "Implement the ingestion jobs page for operators",
+    "Show job status, connector information, source cursor, documents seen, and error envelopes",
+    "Link ingestion results to document and chunk inspection views",
+    "Release operator console entry points behind a default-off feature flag"
+  ],
+  "out_of_scope": [
+    "Websocket live updates",
+    "Enterprise operations workflows",
+    "Background admin actions beyond the documented APIs"
+  ],
+  "acceptance_criteria": [
+    "Operators can inspect ingestion job status and outcomes from the frontend",
+    "Document inspection links expose real backend metadata and chunk drilldown",
+    "Ingestion errors are rendered through AI-friendly error envelopes",
+    "Operator console entry points stay behind enable_operator_console_ui by default"
+  ],
+  "design_inputs": [
+    "docs/product-spec.md",
+    "docs/architecture.md",
+    "docs/security-authz.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/operator-console-and-frontend-hardening",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": [
+    "ingestion integration tests",
+    "response contract tests",
+    "schema validation",
+    "evaluator review"
+  ],
+  "requires_evaluator": true,
+  "runtime_defaults": {
+    "operator_surface": "ingestion_console",
+    "refresh_mode": "poll_or_manual_refresh",
+    "document_inspection_mode": "backend_backed"
+  },
+  "feature_flags": [
+    "enable_operator_console_ui"
+  ],
+  "external_dependencies": [
+    "React SPA frontend",
+    "FastAPI ingestion APIs"
+  ]
+}

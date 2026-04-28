@@ -1,56 +1,58 @@
 """Ingestion route definitions."""
 
-from datetime import datetime, timezone
-from uuid import uuid4
+from fastapi import APIRouter, Depends, HTTPException
 
-from fastapi import APIRouter
-
+from apps.backend.app.api.dependencies import get_ingestion_job_service
 from apps.backend.app.models.api import (
     IngestionJobCreateRequest,
     IngestionJobCreateResponse,
     IngestionJobStatusResponse,
 )
+from apps.backend.app.services.ingestion import IngestionJobService
 
 
 router = APIRouter()
 
 
 @router.post("/ingestion/jobs", response_model=IngestionJobCreateResponse)
-def create_ingestion_job(request: IngestionJobCreateRequest) -> IngestionJobCreateResponse:
-    """Create a starter ingestion job response.
+def create_ingestion_job(
+    request: IngestionJobCreateRequest,
+    ingestion_job_service: IngestionJobService = Depends(get_ingestion_job_service),
+) -> IngestionJobCreateResponse:
+    """Create and execute an operator-facing ingestion validation job.
 
     Args:
         request: The request that declares which connector and mode to use.
+        ingestion_job_service: The ingestion service that validates the connector.
 
     Returns:
-        IngestionJobCreateResponse: A placeholder job record for the bootstrap phase.
+        IngestionJobCreateResponse: The created ingestion job record.
     """
 
-    _ = request
-    return IngestionJobCreateResponse(
-        job_id=str(uuid4()),
-        status="queued",
-        connector="google_drive",
-        created_at=datetime.now(tz=timezone.utc),
+    record = ingestion_job_service.create_job(
+        connector=request.connector,
+        mode=request.mode,
     )
+    return IngestionJobCreateResponse.from_record(record=record)
 
 
 @router.get("/ingestion/jobs/{job_id}", response_model=IngestionJobStatusResponse)
-def get_ingestion_job(job_id: str) -> IngestionJobStatusResponse:
-    """Return a starter ingestion job status payload.
+def get_ingestion_job(
+    job_id: str,
+    ingestion_job_service: IngestionJobService = Depends(get_ingestion_job_service),
+) -> IngestionJobStatusResponse:
+    """Return an operator-facing ingestion job status payload.
 
     Args:
         job_id: The identifier of the ingestion job.
+        ingestion_job_service: The ingestion service that stores job results.
 
     Returns:
-        IngestionJobStatusResponse: A placeholder job status view.
+        IngestionJobStatusResponse: The stored ingestion job status view.
     """
 
-    return IngestionJobStatusResponse(
-        job_id=job_id,
-        status="queued",
-        source_cursor=None,
-        documents_seen=0,
-        errors=[],
-    )
-
+    try:
+        record = ingestion_job_service.get_job(job_id=job_id)
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail=f"Unknown ingestion job: {job_id}") from error
+    return IngestionJobStatusResponse.from_record(record=record)

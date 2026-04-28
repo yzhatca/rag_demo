@@ -1,0 +1,52 @@
+{
+  "story_id": "S016",
+  "phase_id": "PHASE-6",
+  "title": "Deliver eval dashboard and query debugging",
+  "goal": "Expose read-only eval visibility and query-debugging surfaces for operators and developers.",
+  "in_scope": [
+    "Implement a read-only eval dashboard",
+    "Show eval runs, suite outcomes, scenario failures, and evidence context",
+    "Implement query-debugging views for route, confidence, trace summary, citations, and surfaced errors",
+    "Keep the v1 eval dashboard read-only without in-UI rerun actions"
+  ],
+  "out_of_scope": [
+    "In-browser eval reruns",
+    "Model benchmarking administration",
+    "Production observability vendor integrations"
+  ],
+  "acceptance_criteria": [
+    "Operators can inspect eval outcomes from a read-only frontend dashboard",
+    "Query-debugging views expose route, confidence, trace summary, citations, and failure details",
+    "Frontend views preserve evidence traceability without bypassing authorization rules",
+    "The operator console continues to consume backend APIs only"
+  ],
+  "design_inputs": [
+    "docs/product-spec.md",
+    "docs/architecture.md",
+    "docs/retrieval-design.md",
+    "docs/ui-spec.md"
+  ],
+  "working_branch_pattern": "feature/<story-id>-<slug>",
+  "merge_target": "phase/operator-console-and-frontend-hardening",
+  "requires_phase_branch": true,
+  "remote_sync_on_phase_completion": true,
+  "quality_gates": [
+    "eval tests",
+    "response contract tests",
+    "schema validation",
+    "evaluator review"
+  ],
+  "requires_evaluator": true,
+  "runtime_defaults": {
+    "operator_surface": "eval_and_query_debug",
+    "eval_dashboard_mode": "read_only",
+    "query_debug_mode": "traceable_runtime_view"
+  },
+  "feature_flags": [
+    "enable_operator_console_ui"
+  ],
+  "external_dependencies": [
+    "React SPA frontend",
+    "FastAPI eval and query APIs"
+  ]
+}
