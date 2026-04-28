@@ -1,21 +1,22 @@
-# Frontend Placeholder
+# Frontend Shell
 
-The first frontend delivery should establish the product query experience, then expand into the operator console once the end-user flow is usable.
+`S012` establishes the first formal frontend delivery as a `React + TypeScript + Vite` SPA.
 
-Planned priority order:
+## Local Development
 
-1. Product query page
-2. Grounded answer detail and citation drilldown
-3. Document result drilldown
-4. Document ingestion page
-5. Eval dashboard
-6. Feature flag dashboard
-7. Query debugging page
+1. Copy the repository `.env.example` to `.env`
+2. Start the FastAPI backend on `http://127.0.0.1:8000`
+3. Install frontend dependencies:
+   - `cd apps/frontend`
+   - `npm install`
+4. Start the SPA:
+   - `npm run dev`
 
-The frontend should consume backend APIs only. It must not read directly from the database or from external connectors.
+The Vite runtime reads `VITE_*` variables from the repository root `.env` file through `envDir`, so the frontend and backend share the same local API base URL and allowed-origin settings.
 
-Version-one shape:
+## Delivered In `S012`
 
-- `React SPA` frontend served separately from the FastAPI backend
-- backend-managed access profiles for local POC authorization context
-- feature-flagged rollout for both product and operator surfaces
+- shared app shell and navigation for product and operator routes
+- typed backend API client for `/health`, `/feature-flags`, and future `/queries`
+- product query shell gated by `enable_product_query_ui` by default
+- backend connectivity status wired into the shell for local integration smoke testing

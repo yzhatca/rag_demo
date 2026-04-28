@@ -15,8 +15,9 @@ from apps.backend.app.api.dependencies import (
     get_feature_flag_service,
     get_runtime_llm_provider,
 )
+from apps.backend.app.core.settings import ApiSettings
 from apps.backend.app.evals.service import EvalService
-from apps.backend.app.main import app
+from apps.backend.app.main import app, build_application
 from apps.backend.app.models.domain import ProviderReadiness
 from apps.backend.app.services.feature_flags import FeatureFlagService
 
@@ -162,6 +163,10 @@ class QueryApiTests(unittest.TestCase):
         self.assertEqual(payload["flags"][0]["owner"], "platform-runtime")
         self.assertIn("description", payload["flags"][0])
         self.assertIn("current_enabled", payload["flags"][0])
+        self.assertIn(
+            "enable_product_query_ui",
+            {item["flag_key"] for item in payload["flags"]},
+        )
 
     def test_feature_flag_update_changes_runtime_behavior(self) -> None:
         """Ensure local POC flag edits persist and drive runtime behavior."""
@@ -213,6 +218,43 @@ class QueryApiTests(unittest.TestCase):
         self.assertIn("synthesis_model", payload["providers"][0])
         self.assertNotIn("api_key", json.dumps(payload))
         self.assertEqual(payload["errors"], [])
+
+    def test_cors_preflight_allows_only_configured_frontend_origin(self) -> None:
+        """Ensure local CORS allows the configured SPA origin and denies others."""
+
+        test_app = build_application(
+            ApiSettings(
+                app_env="test",
+                app_name="knowledge-base-harness-engineering",
+                api_host="127.0.0.1",
+                api_port=8000,
+                frontend_origin="http://127.0.0.1:5173",
+            )
+        )
+        client = TestClient(test_app)
+
+        allowed_response = client.options(
+            "/health",
+            headers={
+                "Access-Control-Request-Method": "GET",
+                "Origin": "http://127.0.0.1:5173",
+            },
+        )
+        denied_response = client.options(
+            "/health",
+            headers={
+                "Access-Control-Request-Method": "GET",
+                "Origin": "http://127.0.0.1:4173",
+            },
+        )
+
+        self.assertEqual(allowed_response.status_code, 200)
+        self.assertEqual(
+            allowed_response.headers.get("access-control-allow-origin"),
+            "http://127.0.0.1:5173",
+        )
+        self.assertEqual(denied_response.status_code, 400)
+        self.assertNotIn("access-control-allow-origin", denied_response.headers)
 
 
 class RuntimeProviderStub:

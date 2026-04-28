@@ -68,6 +68,15 @@ DEFAULT_FEATURE_FLAGS = [
         updated_at="2026-04-24T00:00:00+00:00",
     ),
     FeatureFlagRecord(
+        flag_key="enable_product_query_ui",
+        owner="product-ui",
+        description="Enable the local React product query shell for frontend-backend integration.",
+        default_enabled=False,
+        current_enabled=False,
+        created_at="2026-04-28T00:00:00+00:00",
+        updated_at="2026-04-28T00:00:00+00:00",
+    ),
+    FeatureFlagRecord(
         flag_key="enable_groq_runtime_answers",
         owner="platform-runtime",
         description="Enable Groq-backed runtime grounded answers and bounded reasoning calls.",

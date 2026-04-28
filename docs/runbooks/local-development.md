@@ -39,6 +39,10 @@
    - `python scripts/quality_gate.py`
 11. Start the API:
    - `uvicorn apps.backend.app.main:app --reload --host 0.0.0.0 --port 8000`
+12. Start the React SPA shell:
+   - `cd apps/frontend`
+   - `npm install`
+   - `npm run dev`
 
 ## Notes
 
@@ -46,6 +50,7 @@
 - If `langgraph` is missing, graph builder functions should raise a clear installation message.
 - Secrets must stay in the local `.env` file and never be committed.
 - The harness CLI scripts now load `.env` and `.env.local` automatically.
+- The frontend Vite app reads `VITE_*` variables from the repository root `.env` file so `VITE_API_BASE_URL` stays aligned with the backend runtime.
 - Personal Gemini or ChatGPT subscription auth should stay in local CLI session state, not in `.env`.
 - If `codex --help` resolves to a Windows Store package under `Program Files\\WindowsApps` and returns `Access is denied`, treat that as a local launch-path problem rather than an account-auth problem. The preferred fix is a separate WSL Codex CLI install.
 - If WSL still resolves `codex` to `/mnt/c/.../AppData/Roaming/npm/codex`, the shell is still inheriting Windows npm shims ahead of the Linux install. Use `python scripts/run_codex_wsl.py` to force a Linux-first bootstrap path.
