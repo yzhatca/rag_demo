@@ -1,5 +1,5 @@
 {
-  "active_story_id": "S011",
+  "active_story_id": "S012",
   "stories": {
     "S003": {
       "contract": {
@@ -2735,7 +2735,416 @@
       "round_number": 1,
       "status": "completed",
       "story_id": "S011"
+    },
+    "S012": {
+      "contract": {
+        "acceptance_criteria": [
+          "The React SPA starts locally and can reach the FastAPI backend through configured local settings",
+          "Shared frontend routing and API client infrastructure exist for future product and operator pages",
+          "The frontend shell is gated behind enable_product_query_ui by default",
+          "Local backend CORS is restricted to the configured frontend origin"
+        ],
+        "design_inputs": [
+          "docs/product-spec.md",
+          "docs/architecture.md",
+          "docs/security-authz.md",
+          "docs/ui-spec.md"
+        ],
+        "external_dependencies": [
+          "Node.js",
+          "React toolchain",
+          "FastAPI local API"
+        ],
+        "feature_flags": [
+          "enable_product_query_ui"
+        ],
+        "goal": "Establish a real React SPA shell and safe frontend-backend integration baseline for the local POC.",
+        "in_scope": [
+          "Create the formal React SPA inside apps/frontend",
+          "Add a shared app shell, routes, and page layout for future product and operator surfaces",
+          "Add a typed backend API client for local FastAPI integration",
+          "Add local frontend runtime configuration and backend base URL handling",
+          "Add backend CORS support for the local frontend origin",
+          "Release the frontend shell behind a default-off feature flag"
+        ],
+        "merge_target": "phase/product-query-ui-and-frontend-integration",
+        "out_of_scope": [
+          "Full product query UX",
+          "Operator console pages",
+          "Enterprise SSO",
+          "SSR or Next.js migration",
+          "Production CDN deployment"
+        ],
+        "phase_id": "PHASE-5",
+        "quality_gates": [
+          "schema validation",
+          "type checks",
+          "evaluator review"
+        ],
+        "remote_sync_on_phase_completion": true,
+        "requires_evaluator": true,
+        "requires_phase_branch": true,
+        "runtime_defaults": {
+          "api_client_mode": "typed_backend_client",
+          "frontend_delivery_mode": "local_poc_shell",
+          "frontend_runtime": "react_spa"
+        },
+        "story_id": "S012",
+        "title": "Scaffold React SPA frontend shell",
+        "working_branch_pattern": "feature/<story-id>-<slug>"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S012.json",
+      "current_step": "advance_story",
+      "evaluator_output": {
+        "command": [
+          "npx.cmd",
+          "-y",
+          "@google/gemini-cli",
+          "--model",
+          "gemini-3.1-pro-preview",
+          "--output-format",
+          "json",
+          "--prompt",
+          " "
+        ],
+        "description": "Google Gemini CLI evaluator using the Gemini 3.1 Pro Preview model when available.",
+        "exit_code": 0,
+        "input_mode": "stdin-prompt",
+        "mode": "command",
+        "output": {
+          "_worker_wrapper": {
+            "session_id": "e4f509c2-2eb6-48d9-a4fa-220a8fc5824c",
+            "stats": {
+              "files": {
+                "totalLinesAdded": 0,
+                "totalLinesRemoved": 0
+              },
+              "models": {
+                "gemini-3.1-pro-preview": {
+                  "api": {
+                    "totalErrors": 0,
+                    "totalLatencyMs": 21852,
+                    "totalRequests": 2
+                  },
+                  "roles": {
+                    "main": {
+                      "tokens": {
+                        "cached": 14310,
+                        "candidates": 436,
+                        "input": 18520,
+                        "prompt": 32830,
+                        "thoughts": 1894,
+                        "tool": 0,
+                        "total": 35160
+                      },
+                      "totalErrors": 0,
+                      "totalLatencyMs": 21852,
+                      "totalRequests": 2
+                    }
+                  },
+                  "tokens": {
+                    "cached": 14310,
+                    "candidates": 436,
+                    "input": 18520,
+                    "prompt": 32830,
+                    "thoughts": 1894,
+                    "tool": 0,
+                    "total": 35160
+                  }
+                }
+              },
+              "tools": {
+                "byName": {
+                  "grep_search": {
+                    "count": 2,
+                    "decisions": {
+                      "accept": 2,
+                      "auto_accept": 0,
+                      "modify": 0,
+                      "reject": 0
+                    },
+                    "durationMs": 1435,
+                    "fail": 0,
+                    "success": 2
+                  },
+                  "read_file": {
+                    "count": 2,
+                    "decisions": {
+                      "accept": 2,
+                      "auto_accept": 0,
+                      "modify": 0,
+                      "reject": 0
+                    },
+                    "durationMs": 691,
+                    "fail": 0,
+                    "success": 2
+                  }
+                },
+                "totalCalls": 4,
+                "totalDecisions": {
+                  "accept": 4,
+                  "auto_accept": 0,
+                  "modify": 0,
+                  "reject": 0
+                },
+                "totalDurationMs": 2126,
+                "totalFail": 0,
+                "totalSuccess": 4
+              }
+            }
+          },
+          "contract_acceptance_criteria": [
+            "The React SPA starts locally and can reach the FastAPI backend through configured local settings",
+            "Shared frontend routing and API client infrastructure exist for future product and operator pages",
+            "The frontend shell is gated behind enable_product_query_ui by default",
+            "Local backend CORS is restricted to the configured frontend origin"
+          ],
+          "findings": [
+            "The React SPA successfully scaffolded under apps/frontend with Vite, React, and TypeScript.",
+            "A shared frontend app-shell and React routing infrastructure handles product and operator boundaries.",
+            "A typed backend API client uses VITE_API_BASE_URL to successfully communicate with the FastAPI backend.",
+            "The product query UI correctly reads the enable_product_query_ui feature flag and remains disabled by default until toggled.",
+            "FastAPI backend was updated with CORSMiddleware to restrict access specifically to the local frontend origin."
+          ],
+          "generator_summary": "Scaffolded a formal React SPA in apps/frontend using Vite, React, and TypeScript with shared shell layout, product/operator routes, typed backend contracts, and a reusable API client. Gated the product shell behind the default-off enable_product_query_ui backend feature flag. Added backend runtime settings and CORSMiddleware so local CORS is restricted to the configured FRONTEND_ORIGIN.",
+          "risk_level": "low",
+          "skipped_gates": [
+            "evaluator review"
+          ],
+          "story_id": "S012",
+          "verdict": "PASS"
+        },
+        "output_mode": "json-in-text",
+        "status": "completed",
+        "stderr_tail": "Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.",
+        "stdout_tail": "        \"read_file\": {\n          \"count\": 2,\n          \"success\": 2,\n          \"fail\": 0,\n          \"durationMs\": 691,\n          \"decisions\": {\n            \"accept\": 2,\n            \"reject\": 0,\n            \"modify\": 0,\n            \"auto_accept\": 0\n          }\n        }\n      }\n    },\n    \"files\": {\n      \"totalLinesAdded\": 0,\n      \"totalLinesRemoved\": 0\n    }\n  }\n}",
+        "summary": "Worker `gemini-evaluator` finished with exit code 0.",
+        "timestamp": "2026-04-28T19:40:20.865644+00:00",
+        "worker": "gemini-evaluator"
+      },
+      "evaluator_verdict": "PASS",
+      "generator_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--unsafe-write",
+          "--reasoning-effort",
+          "high",
+          "You are the generator worker for a harness-driven software project.\nYou must directly edit repository files in the current workspace to implement the story before returning.\nStay within the contract, the required design inputs, and the listed implementation targets unless a closely related supporting file must also change.\nDo not only describe a plan. Make the code and test changes needed for this round, then report what you changed.\nRead AGENTS.md first, then read the required design inputs for this story before proposing implementation work.\nReturn only JSON.\nRequired JSON keys: story_id, generation_mode, implementation_targets, scope_summary, acceptance_focus, repair_findings, changed_files.\nOptional JSON keys: human_review_notes, tests_ran, remaining_risks.\nUse the planner output and repair context to determine what code to change in this round.\n\nStory ID: S012\nRequired design inputs:\n- docs/product-spec.md\n- docs/architecture.md\n- docs/security-authz.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/product-query-ui-and-frontend-integration\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"The React SPA starts locally and can reach the FastAPI backend through configured local settings\",\n    \"Shared frontend routing and API client infrastructure exist for future product and operator pages\",\n    \"The frontend shell is gated behind enable_product_query_ui by default\",\n    \"Local backend CORS is restricted to the configured frontend origin\"\n  ],\n  \"design_inputs\": [\n    \"docs/product-spec.md\",\n    \"docs/architecture.md\",\n    \"docs/security-authz.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"external_dependencies\": [\n    \"Node.js\",\n    \"React toolchain\",\n    \"FastAPI local API\"\n  ],\n  \"feature_flags\": [\n    \"enable_product_query_ui\"\n  ],\n  \"goal\": \"Establish a real React SPA shell and safe frontend-backend integration baseline for the local POC.\",\n  \"in_scope\": [\n    \"Create the formal React SPA inside apps/frontend\",\n    \"Add a shared app shell, routes, and page layout for future product and operator surfaces\",\n    \"Add a typed backend API client for local FastAPI integration\",\n    \"Add local frontend runtime configuration and backend base URL handling\",\n    \"Add backend CORS support for the local frontend origin\",\n    \"Release the frontend shell behind a default-off feature flag\"\n  ],\n  \"merge_target\": \"phase/product-query-ui-and-frontend-integration\",\n  \"out_of_scope\": [\n    \"Full product query UX\",\n    \"Operator console pages\",\n    \"Enterprise SSO\",\n    \"SSR or Next.js migration\",\n    \"Production CDN deployment\"\n  ],\n  \"phase_id\": \"PHASE-5\",\n  \"quality_gates\": [\n    \"schema validation\",\n    \"type checks\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"runtime_defaults\": {\n    \"api_client_mode\": \"typed_backend_client\",\n    \"frontend_delivery_mode\": \"local_poc_shell\",\n    \"frontend_runtime\": \"react_spa\"\n  },\n  \"story_id\": \"S012\",\n  \"title\": \"Scaffold React SPA frontend shell\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}\n\nPlanner output JSON:\n{\n  \"command\": [\n    \"python\",\n    \"scripts/codex_wsl_worker.py\",\n    \"--model\",\n    \"gpt-5.4\",\n    \"--reasoning-effort\",\n    \"xhigh\",\n    \"You are the planner worker for a harness-driven software project.\\nRead AGENTS.md first, then read the required design inputs for this story before planning.\\nRead the story contract below and return only JSON.\\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\\nDo not add prose outside the JSON object.\\n\\nStory ID: S012\\nRequired design inputs:\\n- docs/product-spec.md\\n- docs/architecture.md\\n- docs/security-authz.md\\n- docs/ui-spec.md\\n\\nRepository workflow:\\n- working_branch_pattern: feature/<story-id>-<slug>\\n- merge_target: phase/product-query-ui-and-frontend-integration\\n- requires_phase_branch: True\\n- remote_sync_on_phase_completion: True\\n- phase-complete work must be synchronized to origin after validation\\nContract JSON:\\n{\\n  \\\"acceptance_criteria\\\": [\\n    \\\"The React SPA starts locally and can reach the FastAPI backend through configured local settings\\\",\\n    \\\"Shared frontend routing and API client infrastructure exist for future product and operator pages\\\",\\n    \\\"The frontend shell is gated behind enable_product_query_ui by default\\\",\\n    \\\"Local backend CORS is restricted to the configured frontend origin\\\"\\n  ],\\n  \\\"design_inputs\\\": [\\n    \\\"docs/product-spec.md\\\",\\n    \\\"docs/architecture.md\\\",\\n    \\\"docs/security-authz.md\\\",\\n    \\\"docs/ui-spec.md\\\"\\n  ],\\n  \\\"external_dependencies\\\": [\\n    \\\"Node.js\\\",\\n    \\\"React toolchain\\\",\\n    \\\"FastAPI local API\\\"\\n  ],\\n  \\\"feature_flags\\\": [\\n    \\\"enable_product_query_ui\\\"\\n  ],\\n  \\\"goal\\\": \\\"Establish a real React SPA shell and safe frontend-backend integration baseline for the local POC.\\\",\\n  \\\"in_scope\\\": [\\n    \\\"Create the formal React SPA inside apps/frontend\\\",\\n    \\\"Add a shared app shell, routes, and page layout for future product and operator surfaces\\\",\\n    \\\"Add a typed backend API client for local FastAPI integration\\\",\\n    \\\"Add local frontend runtime configuration and backend base URL handling\\\",\\n    \\\"Add backend CORS support for the local frontend origin\\\",\\n    \\\"Release the frontend shell behind a default-off feature flag\\\"\\n  ],\\n  \\\"merge_target\\\": \\\"phase/product-query-ui-and-frontend-integration\\\",\\n  \\\"out_of_scope\\\": [\\n    \\\"Full product query UX\\\",\\n    \\\"Operator console pages\\\",\\n    \\\"Enterprise SSO\\\",\\n    \\\"SSR or Next.js migration\\\",\\n    \\\"Production CDN deployment\\\"\\n  ],\\n  \\\"phase_id\\\": \\\"PHASE-5\\\",\\n  \\\"quality_gates\\\": [\\n    \\\"schema validation\\\",\\n    \\\"type checks\\\",\\n    \\\"evaluator review\\\"\\n  ],\\n  \\\"remote_sync_on_phase_completion\\\": true,\\n  \\\"requires_evaluator\\\": true,\\n  \\\"requires_phase_branch\\\": true,\\n  \\\"runtime_defaults\\\": {\\n    \\\"api_client_mode\\\": \\\"typed_backend_client\\\",\\n    \\\"frontend_delivery_mode\\\": \\\"local_poc_shell\\\",\\n    \\\"frontend_runtime\\\": \\\"react_spa\\\"\\n  },\\n  \\\"story_id\\\": \\\"S012\\\",\\n  \\\"title\\\": \\\"Scaffold React SPA frontend shell\\\",\\n  \\\"working_branch_pattern\\\": \\\"feature/<story-id>-<slug>\\\"\\n}\"\n  ],\n  \"description\": \"OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.\",\n  \"exit_code\": 0,\n  \"input_mode\": \"prompt-arg\",\n  \"mode\": \"command\",\n  \"output\": {\n    \"acceptance_criteria\": [\n      \"The React SPA starts locally and can reach the FastAPI backend through configured local settings\",\n      \"Shared frontend routing and API client infrastructure exist for future product and operator pages\",\n      \"The frontend shell is gated behind enable_product_query_ui by default\",\n      \"Local backend CORS is restricted to the configured frontend origin\"\n    ],\n    \"goal\": \"Establish a real React SPA shell and safe frontend-backend integration baseline for the local POC.\",\n    \"phase_id\": \"PHASE-5\",\n    \"quality_gates\": [\n      \"schema validation\",\n      \"type checks\",\n      \"evaluator review\"\n    ],\n    \"recommended_subtasks\": [\n      \"Create the story branch from `phase/product-query-ui-and-frontend-integration` using `feature/S012-scaffold-react-spa-frontend-shell`, and keep all new product UI behavior behind `enable_product_query_ui` with a default-off state.\",\n      \"Scaffold the formal React SPA under `apps/frontend` with local POC runtime settings, WSL-friendly startup, and explicit backend base URL/origin configuration for the FastAPI API.\",\n      \"Add shared frontend shell infrastructure for future product and operator surfaces, including top-level layout, routing, and placeholder page boundaries aligned to the product UI versus operator console split in the UI spec.\",\n      \"Implement a typed backend API client and shared request layer that consumes backend APIs only, centralizes local FastAPI integration, and prepares reusable contracts for future product query and operator pages.\",\n      \"Add backend CORS configuration that allows only the configured local frontend origin and preserves the product-service authorization boundary by routing all frontend data access through FastAPI.\",\n      \"Validate schema and type-check gates, perform a local SPA-to-backend connectivity smoke test, and prepare evaluator handoff; when the phase is complete, validated work must be synchronized to `origin`.\"\n    ],\n    \"requires_evaluator\": true,\n    \"story_id\": \"S012\",\n    \"title\": \"Scaffold React SPA frontend shell\"\n  },\n  \"output_mode\": \"json\",\n  \"status\": \"completed\",\n  \"stderr_tail\": \"\",\n  \"stdout_tail\": \"    \\\"Create the story branch from `phase/product-query-ui-and-frontend-integration` using `feature/S012-scaffold-react-spa-frontend-shell`, and keep all new product UI behavior behind `enable_product_query_ui` with a default-off state.\\\",\\n    \\\"Scaffold the formal React SPA under `apps/frontend` with local POC runtime settings, WSL-friendly startup, and explicit backend base URL/origin configuration for the FastAPI API.\\\",\\n    \\\"Add shared frontend shell infrastructure for future product and operator surfaces, including top-level layout, routing, and placeholder page boundaries aligned to the product UI versus operator console split in the UI spec.\\\",\\n    \\\"Implement a typed backend API client and shared request layer that consumes backend APIs only, centralizes local FastAPI integration, and prepares reusable contracts for future product query and operator pages.\\\",\\n    \\\"Add backend CORS configuration that allows only the configured local frontend origin and preserves the product-service authorization boundary by routing all frontend data access through FastAPI.\\\",\\n    \\\"Validate schema and type-check gates, perform a local SPA-to-backend connectivity smoke test, and prepare evaluator handoff; when the phase is complete, validated work must be synchronized to `origin`.\\\"\\n  ],\\n  \\\"acceptance_criteria\\\": [\\n    \\\"The React SPA starts locally and can reach the FastAPI backend through configured local settings\\\",\\n    \\\"Shared frontend routing and API client infrastructure exist for future product and operator pages\\\",\\n    \\\"The frontend shell is gated behind enable_product_query_ui by default\\\",\\n    \\\"Local backend CORS is restricted to the configured frontend origin\\\"\\n  ],\\n  \\\"quality_gates\\\": [\\n    \\\"schema validation\\\",\\n    \\\"type checks\\\",\\n    \\\"evaluator review\\\"\\n  ],\\n  \\\"requires_evaluator\\\": true\\n}\",\n  \"summary\": \"Worker `codex-planner` finished with exit code 0.\",\n  \"timestamp\": \"2026-04-28T19:28:01.083462+00:00\",\n  \"worker\": \"codex-planner\"\n}\n\nRepair context JSON:\n{}"
+        ],
+        "description": "OpenAI Codex generator using GPT-5.4 with high reasoning effort through the WSL wrapper and direct-write mode for repository edits.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_focus": [
+            "The React SPA now exists under `apps/frontend`, installs locally, typechecks, builds, and uses configured local backend settings through a typed API client.",
+            "Shared frontend routing and app-shell infrastructure now cover product and operator surfaces for future stories.",
+            "The frontend shell remains dark by default by reading `enable_product_query_ui` from the backend feature-flag API.",
+            "Backend CORS now allows only the configured local frontend origin via `FRONTEND_ORIGIN`."
+          ],
+          "changed_files": [
+            ".env.example",
+            "apps/backend/app/core/settings.py",
+            "apps/backend/app/evals/data/feature_flags.json",
+            "apps/backend/app/main.py",
+            "apps/backend/app/services/feature_flags.py",
+            "apps/frontend/README.md",
+            "apps/frontend/index.html",
+            "apps/frontend/package-lock.json",
+            "apps/frontend/package.json",
+            "apps/frontend/src/api/bootstrap.ts",
+            "apps/frontend/src/api/client.ts",
+            "apps/frontend/src/api/contracts.ts",
+            "apps/frontend/src/app/App.tsx",
+            "apps/frontend/src/app/AppRoutes.tsx",
+            "apps/frontend/src/app/AppShell.tsx",
+            "apps/frontend/src/app/useBootstrap.ts",
+            "apps/frontend/src/config/runtime.ts",
+            "apps/frontend/src/main.tsx",
+            "apps/frontend/src/pages/NotFoundPage.tsx",
+            "apps/frontend/src/pages/OperatorConsolePlaceholderPage.tsx",
+            "apps/frontend/src/pages/ProductQueryShellPage.tsx",
+            "apps/frontend/src/styles/global.css",
+            "apps/frontend/src/vite-env.d.ts",
+            "apps/frontend/tsconfig.json",
+            "apps/frontend/tsconfig.node.json",
+            "apps/frontend/vite.config.ts",
+            "docs/runbooks/local-development.md",
+            "tests/test_feature_flags.py",
+            "tests/test_prd_contracts.py",
+            "tests/test_project_layout.py",
+            "tests/test_query_api.py"
+          ],
+          "generation_mode": "direct_edit",
+          "human_review_notes": [
+            "Story work is now on `feature/S012-scaffold-react-spa-frontend-shell`, created from the active phase branch.",
+            "The workspace already contained unrelated modified files outside this story scope; they were left untouched.",
+            "Per contract policy, evaluator review and human approval are still required before merge."
+          ],
+          "implementation_targets": [
+            "apps/frontend",
+            "apps/backend/app/core/settings.py",
+            "apps/backend/app/main.py",
+            "apps/backend/app/services/feature_flags.py",
+            "apps/backend/app/evals/data/feature_flags.json",
+            ".env.example",
+            "docs/runbooks/local-development.md",
+            "tests/test_feature_flags.py",
+            "tests/test_query_api.py",
+            "tests/test_project_layout.py",
+            "tests/test_prd_contracts.py"
+          ],
+          "remaining_risks": [
+            "`npm install` reported 3 frontend dependency vulnerabilities (1 moderate, 2 high) in transitive packages; this story did not remediate them.",
+            "No live browser session against a running FastAPI server was executed; integration was validated through backend tests plus frontend type/build checks.",
+            "Remote synchronization to `origin` was not performed in this generator round."
+          ],
+          "repair_findings": [],
+          "scope_summary": [
+            "Scaffolded a formal React SPA in `apps/frontend` using Vite, React, and TypeScript with shared shell layout, product/operator routes, typed backend contracts, and a reusable API client.",
+            "Added frontend runtime configuration through the repository root `.env` flow via `VITE_API_BASE_URL`, plus WSL-friendly Vite dev settings.",
+            "Gated the product shell behind the default-off `enable_product_query_ui` backend feature flag and surfaced backend health/flag state in the shell for local integration smoke coverage.",
+            "Added backend runtime settings and `CORSMiddleware` so local CORS is restricted to the configured `FRONTEND_ORIGIN`.",
+            "Updated local development docs and validation tests to cover the new SPA scaffold, env keys, feature flag seed, and CORS behavior."
+          ],
+          "story_id": "S012",
+          "tests_ran": [
+            "python3 -m unittest tests.test_feature_flags tests.test_query_api tests.test_project_layout tests.test_prd_contracts",
+            "cd apps/frontend && npm install",
+            "cd apps/frontend && npm run typecheck",
+            "cd apps/frontend && npm run build"
+          ]
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "{\"story_id\":\"S012\",\"generation_mode\":\"direct_edit\",\"implementation_targets\":[\"apps/frontend\",\"apps/backend/app/core/settings.py\",\"apps/backend/app/main.py\",\"apps/backend/app/services/feature_flags.py\",\"apps/backend/app/evals/data/feature_flags.json\",\".env.example\",\"docs/runbooks/local-development.md\",\"tests/test_feature_flags.py\",\"tests/test_query_api.py\",\"tests/test_project_layout.py\",\"tests/test_prd_contracts.py\"],\"scope_summary\":[\"Scaffolded a formal React SPA in `apps/frontend` using Vite, React, and TypeScript with shared shell layout, product/operator routes, typed backend contracts, and a reusable API client.\",\"Added frontend runtime configuration through the repository root `.env` flow via `VITE_API_BASE_URL`, plus WSL-friendly Vite dev settings.\",\"Gated the product shell behind the default-off `enable_product_query_ui` backend feature flag and surfaced backend health/flag state in the shell for local integration smoke coverage.\",\"Added backend runtime settings and `CORSMiddleware` so local CORS is restricted to the configured `FRONTEND_ORIGIN`.\",\"Updated local development docs and validation tests to cover the new SPA scaffold, env keys, feature flag seed, and CORS behavior.\"],\"acceptance_focus\":[\"The React SPA now exists under `apps/frontend`, installs locally, typechecks, builds, and uses configured local backend settings through a typed API client.\",\"Shared frontend routing and app-shell infrastructure now cover product and operator surfaces for future stories.\",\"The frontend shell remains dark by default by reading `enable_product_query_ui` from the backend feature-flag API.\",\"Backend CORS now allows only the configured local frontend origin via `FRONTEND_ORIGIN`.\"],\"repair_findings\":[],\"changed_files\":[\".env.example\",\"apps/backend/app/core/settings.py\",\"apps/backend/app/evals/data/feature_flags.json\",\"apps/backend/app/main.py\",\"apps/backend/app/services/feature_flags.py\",\"apps/frontend/README.md\",\"apps/frontend/index.html\",\"apps/frontend/package-lock.json\",\"apps/frontend/package.json\",\"apps/frontend/src/api/bootstrap.ts\",\"apps/frontend/src/api/client.ts\",\"apps/frontend/src/api/contracts.ts\",\"apps/frontend/src/app/App.tsx\",\"apps/frontend/src/app/AppRoutes.tsx\",\"apps/frontend/src/app/AppShell.tsx\",\"apps/frontend/src/app/useBootstrap.ts\",\"apps/frontend/src/config/runtime.ts\",\"apps/frontend/src/main.tsx\",\"apps/frontend/src/pages/NotFoundPage.tsx\",\"apps/frontend/src/pages/OperatorConsolePlaceholderPage.tsx\",\"apps/frontend/src/pages/ProductQueryShellPage.tsx\",\"apps/frontend/src/styles/global.css\",\"apps/frontend/src/vite-env.d.ts\",\"apps/frontend/tsconfig.json\",\"apps/frontend/tsconfig.node.json\",\"apps/frontend/vite.config.ts\",\"docs/runbooks/local-development.md\",\"tests/test_feature_flags.py\",\"tests/test_prd_contracts.py\",\"tests/test_project_layout.py\",\"tests/test_query_api.py\"],\"human_review_notes\":[\"Story work is now on `feature/S012-scaffold-react-spa-frontend-shell`, created from the active phase branch.\",\"The workspace already contained unrelated modified files outside this story scope; they were left untouched.\",\"Per contract policy, evaluator review and human approval are still required before merge.\"],\"tests_ran\":[\"python3 -m unittest tests.test_feature_flags tests.test_query_api tests.test_project_layout tests.test_prd_contracts\",\"cd apps/frontend && npm install\",\"cd apps/frontend && npm run typecheck\",\"cd apps/frontend && npm run build\"],\"remaining_risks\":[\"`npm install` reported 3 frontend dependency vulnerabilities (1 moderate, 2 high) in transitive packages; this story did not remediate them.\",\"No live browser session against a running FastAPI server was executed; integration was validated through backend tests plus frontend type/build checks.\",\"Remote synchronization to `origin` was not performed in this generator round.\"]}",
+        "summary": "Worker `codex-generator` finished with exit code 0.",
+        "timestamp": "2026-04-28T19:39:39.938370+00:00",
+        "worker": "codex-generator"
+      },
+      "history": [
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-28T19:40:20.917967+00:00"
+        }
+      ],
+      "human_review_output": {},
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.4",
+          "--reasoning-effort",
+          "xhigh",
+          "You are the planner worker for a harness-driven software project.\nRead AGENTS.md first, then read the required design inputs for this story before planning.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S012\nRequired design inputs:\n- docs/product-spec.md\n- docs/architecture.md\n- docs/security-authz.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/product-query-ui-and-frontend-integration\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"The React SPA starts locally and can reach the FastAPI backend through configured local settings\",\n    \"Shared frontend routing and API client infrastructure exist for future product and operator pages\",\n    \"The frontend shell is gated behind enable_product_query_ui by default\",\n    \"Local backend CORS is restricted to the configured frontend origin\"\n  ],\n  \"design_inputs\": [\n    \"docs/product-spec.md\",\n    \"docs/architecture.md\",\n    \"docs/security-authz.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"external_dependencies\": [\n    \"Node.js\",\n    \"React toolchain\",\n    \"FastAPI local API\"\n  ],\n  \"feature_flags\": [\n    \"enable_product_query_ui\"\n  ],\n  \"goal\": \"Establish a real React SPA shell and safe frontend-backend integration baseline for the local POC.\",\n  \"in_scope\": [\n    \"Create the formal React SPA inside apps/frontend\",\n    \"Add a shared app shell, routes, and page layout for future product and operator surfaces\",\n    \"Add a typed backend API client for local FastAPI integration\",\n    \"Add local frontend runtime configuration and backend base URL handling\",\n    \"Add backend CORS support for the local frontend origin\",\n    \"Release the frontend shell behind a default-off feature flag\"\n  ],\n  \"merge_target\": \"phase/product-query-ui-and-frontend-integration\",\n  \"out_of_scope\": [\n    \"Full product query UX\",\n    \"Operator console pages\",\n    \"Enterprise SSO\",\n    \"SSR or Next.js migration\",\n    \"Production CDN deployment\"\n  ],\n  \"phase_id\": \"PHASE-5\",\n  \"quality_gates\": [\n    \"schema validation\",\n    \"type checks\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"runtime_defaults\": {\n    \"api_client_mode\": \"typed_backend_client\",\n    \"frontend_delivery_mode\": \"local_poc_shell\",\n    \"frontend_runtime\": \"react_spa\"\n  },\n  \"story_id\": \"S012\",\n  \"title\": \"Scaffold React SPA frontend shell\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}"
+        ],
+        "description": "OpenAI Codex planner using GPT-5.4 with xhigh reasoning effort through the WSL wrapper.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_criteria": [
+            "The React SPA starts locally and can reach the FastAPI backend through configured local settings",
+            "Shared frontend routing and API client infrastructure exist for future product and operator pages",
+            "The frontend shell is gated behind enable_product_query_ui by default",
+            "Local backend CORS is restricted to the configured frontend origin"
+          ],
+          "goal": "Establish a real React SPA shell and safe frontend-backend integration baseline for the local POC.",
+          "phase_id": "PHASE-5",
+          "quality_gates": [
+            "schema validation",
+            "type checks",
+            "evaluator review"
+          ],
+          "recommended_subtasks": [
+            "Create the story branch from `phase/product-query-ui-and-frontend-integration` using `feature/S012-scaffold-react-spa-frontend-shell`, and keep all new product UI behavior behind `enable_product_query_ui` with a default-off state.",
+            "Scaffold the formal React SPA under `apps/frontend` with local POC runtime settings, WSL-friendly startup, and explicit backend base URL/origin configuration for the FastAPI API.",
+            "Add shared frontend shell infrastructure for future product and operator surfaces, including top-level layout, routing, and placeholder page boundaries aligned to the product UI versus operator console split in the UI spec.",
+            "Implement a typed backend API client and shared request layer that consumes backend APIs only, centralizes local FastAPI integration, and prepares reusable contracts for future product query and operator pages.",
+            "Add backend CORS configuration that allows only the configured local frontend origin and preserves the product-service authorization boundary by routing all frontend data access through FastAPI.",
+            "Validate schema and type-check gates, perform a local SPA-to-backend connectivity smoke test, and prepare evaluator handoff; when the phase is complete, validated work must be synchronized to `origin`."
+          ],
+          "requires_evaluator": true,
+          "story_id": "S012",
+          "title": "Scaffold React SPA frontend shell"
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "    \"Create the story branch from `phase/product-query-ui-and-frontend-integration` using `feature/S012-scaffold-react-spa-frontend-shell`, and keep all new product UI behavior behind `enable_product_query_ui` with a default-off state.\",\n    \"Scaffold the formal React SPA under `apps/frontend` with local POC runtime settings, WSL-friendly startup, and explicit backend base URL/origin configuration for the FastAPI API.\",\n    \"Add shared frontend shell infrastructure for future product and operator surfaces, including top-level layout, routing, and placeholder page boundaries aligned to the product UI versus operator console split in the UI spec.\",\n    \"Implement a typed backend API client and shared request layer that consumes backend APIs only, centralizes local FastAPI integration, and prepares reusable contracts for future product query and operator pages.\",\n    \"Add backend CORS configuration that allows only the configured local frontend origin and preserves the product-service authorization boundary by routing all frontend data access through FastAPI.\",\n    \"Validate schema and type-check gates, perform a local SPA-to-backend connectivity smoke test, and prepare evaluator handoff; when the phase is complete, validated work must be synchronized to `origin`.\"\n  ],\n  \"acceptance_criteria\": [\n    \"The React SPA starts locally and can reach the FastAPI backend through configured local settings\",\n    \"Shared frontend routing and API client infrastructure exist for future product and operator pages\",\n    \"The frontend shell is gated behind enable_product_query_ui by default\",\n    \"Local backend CORS is restricted to the configured frontend origin\"\n  ],\n  \"quality_gates\": [\n    \"schema validation\",\n    \"type checks\",\n    \"evaluator review\"\n  ],\n  \"requires_evaluator\": true\n}",
+        "summary": "Worker `codex-planner` finished with exit code 0.",
+        "timestamp": "2026-04-28T19:28:01.083462+00:00",
+        "worker": "codex-planner"
+      },
+      "quality_gate_output": {
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "scripts/quality_gate.py"
+            ],
+            "exit_code": 0,
+            "gate": "schema validation",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "[PASS] Repository quality gate completed successfully.",
+            "summary": "Gate `schema validation` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "mypy",
+              "apps",
+              "harness",
+              "scripts"
+            ],
+            "exit_code": 0,
+            "gate": "type checks",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "Success: no issues found in 72 source files",
+            "summary": "Gate `type checks` passed with exit code 0."
+          },
+          {
+            "command": null,
+            "exit_code": null,
+            "gate": "evaluator review",
+            "status": "skipped",
+            "stderr_tail": "",
+            "stdout_tail": "",
+            "summary": "Evaluator review runs as a dedicated harness worker step."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-28T19:39:49.698210+00:00",
+        "status": "passed",
+        "summary": "Completed 3 quality gates: 2 passed, 0 failed, 1 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "evaluator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S012-evaluator.json",
+        "generator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S012-generator.json",
+        "planner": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S012-planner.json",
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S012-quality-gates.json"
+      },
+      "requires_evaluator": true,
+      "review_decision": null,
+      "review_history": [],
+      "review_notes": "",
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S012"
     }
   },
-  "updated_at": "2026-04-28T01:45:35.780351+00:00"
+  "updated_at": "2026-04-28T19:40:20.920384+00:00"
 }

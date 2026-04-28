@@ -31,12 +31,25 @@ class ProjectLayoutTests(unittest.TestCase):
 
         expected_dirs = [
             REPO_ROOT / "apps" / "backend" / "app",
+            REPO_ROOT / "apps" / "frontend" / "src",
             REPO_ROOT / "harness",
             REPO_ROOT / "infra" / "sql",
             REPO_ROOT / "tasks" / "contracts",
         ]
         for path in expected_dirs:
             self.assertTrue(path.exists(), f"Expected directory to exist: {path}")
+
+    def test_frontend_scaffold_files_exist(self) -> None:
+        """Ensure the React SPA scaffold exists for the local POC shell."""
+
+        expected_files = [
+            REPO_ROOT / "apps" / "frontend" / "package.json",
+            REPO_ROOT / "apps" / "frontend" / "index.html",
+            REPO_ROOT / "apps" / "frontend" / "src" / "main.tsx",
+            REPO_ROOT / "apps" / "frontend" / "src" / "api" / "client.ts",
+        ]
+        for path in expected_files:
+            self.assertTrue(path.exists(), f"Expected file to exist: {path}")
 
     def test_agents_references_design_docs(self) -> None:
         """Ensure AGENTS.md references the durable design documents."""

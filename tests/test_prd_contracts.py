@@ -158,6 +158,8 @@ class PrdContractConsistencyTests(unittest.TestCase):
             "GROQ_REASONING_MODEL_DEFAULT",
             "GROQ_REASONING_MODEL_COST_OPTIMIZED",
             "GROQ_SYNTHESIS_MODEL",
+            "FRONTEND_ORIGIN",
+            "VITE_API_BASE_URL",
         ]:
             self.assertIn(env_name, env_text)
 

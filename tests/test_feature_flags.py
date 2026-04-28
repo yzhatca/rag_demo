@@ -111,6 +111,14 @@ class FeatureFlagServiceTests(unittest.TestCase):
         self.assertFalse(flag.default_enabled)
         self.assertFalse(flag.current_enabled)
 
+    def test_product_query_ui_flag_defaults_off(self) -> None:
+        """Ensure the product query shell stays dark until explicitly enabled."""
+
+        flag = self.service.get_flag("enable_product_query_ui")
+        self.assertEqual(flag.owner, "product-ui")
+        self.assertFalse(flag.default_enabled)
+        self.assertFalse(flag.current_enabled)
+
     def test_live_connector_env_failures_are_returned_as_query_error_envelopes(self) -> None:
         """Ensure live-connector startup failures stay structured inside query results."""
 
