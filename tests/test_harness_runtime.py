@@ -171,6 +171,11 @@ class HarnessRuntimeTests(unittest.TestCase):
         self.assertTrue(final_state["human_review_required"])
         self.assertEqual(final_state["evaluator_verdict"], "FAIL")
         self.assertTrue((self.reports_dir / "S004-evaluator.json").exists())
+        self.assertTrue((self.reports_dir / "S004-review-summary.md").exists())
+        self.assertIn("review_summary", final_state["reports"])
+        summary_text = (self.reports_dir / "S004-review-summary.md").read_text(encoding="utf-8")
+        self.assertIn("Evaluator Verdict: FAIL", summary_text)
+        self.assertIn("Suggested Review Command", summary_text)
 
     def test_approved_review_resumes_repair_round_and_completes(self) -> None:
         """Ensure an approved review resumes the story and records review details."""

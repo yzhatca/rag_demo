@@ -37,7 +37,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--model",
-        help="Optional Codex model override, for example gpt-5.5.",
+        help="Optional Codex model override, for example gpt-5.4.",
     )
     parser.add_argument(
         "--reasoning-effort",
