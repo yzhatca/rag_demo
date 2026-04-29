@@ -58,6 +58,24 @@ export interface FeatureFlagListResponse {
 }
 
 /**
+ * Safe backend-managed local access profile for product query selection.
+ */
+export interface AccessProfile {
+  access_profile_id: string;
+  display_name: string;
+  description: string;
+  tenant_id: string;
+  source_systems: string[];
+}
+
+/**
+ * List wrapper for selectable local access profiles.
+ */
+export interface AccessProfileListResponse {
+  profiles: AccessProfile[];
+}
+
+/**
  * Supported query modes exposed by the future product query page.
  */
 export type QueryMode = "auto" | "deterministic" | "agentic";
@@ -67,6 +85,7 @@ export type QueryMode = "auto" | "deterministic" | "agentic";
  */
 export interface QueryRequest {
   question: string;
+  access_profile_id: string;
   mode: QueryMode;
   filters: Record<string, unknown>;
   top_k: number;
@@ -97,4 +116,30 @@ export interface QueryResponse {
   citations: Citation[];
   trace_summary: string | null;
   errors: ErrorEnvelope[];
+}
+
+/**
+ * Document drilldown metadata returned by `/documents/{id}`.
+ */
+export interface DocumentResponse {
+  document_id: string;
+  title: string;
+  source: string;
+  content_hash: string;
+  metadata: Record<string, unknown>;
+}
+
+/**
+ * Chunk drilldown metadata returned by `/documents/{id}/chunks`.
+ */
+export interface DocumentChunkResponse {
+  chunk_id: string;
+  document_id: string;
+  title: string;
+  section_path: string;
+  page_or_sheet_ref: string | null;
+  token_count: number;
+  content_hash: string;
+  text_snippet: string;
+  metadata: Record<string, unknown>;
 }
