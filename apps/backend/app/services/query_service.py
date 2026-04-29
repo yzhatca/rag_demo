@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
-from apps.backend.app.core.errors import AiFriendlyRuntimeError, build_error_envelope
+from apps.backend.app.core.errors import (
+    AiFriendlyRuntimeError,
+    build_error_envelope,
+    raise_ai_friendly_error,
+)
 from apps.backend.app.interfaces.providers import LLMProvider
 from apps.backend.app.models.domain import (
     AgenticRetrievalResult,
@@ -16,8 +21,8 @@ from apps.backend.app.models.domain import (
     QueryRoute,
     ReasoningCostMode,
     RouteDecision,
-    UserAccessContext,
     RuntimeLlmTask,
+    UserAccessContext,
 )
 from apps.backend.app.services.agentic_runtime import LangGraphAgenticRetriever
 from apps.backend.app.services.agentic_tools import RuntimeToolRegistry
@@ -45,6 +50,8 @@ class QueryService:
     enable_extended_citation_metadata: bool = False
     enable_groq_runtime_answers: bool = False
     enable_cost_optimized_reasoning: bool = False
+    access_context_resolver: Callable[[str | None], UserAccessContext] | None = None
+    require_access_profile: bool = False
 
     def decide_route(
         self,
@@ -214,6 +221,19 @@ class QueryService:
 
         if request.access_context is not None:
             return request.access_context
+        if request.access_profile_id is not None or self.require_access_profile:
+            access_context_resolver = self.access_context_resolver
+            if access_context_resolver is None:
+                raise_ai_friendly_error(
+                    error_code="auth.access_profile_resolver_unavailable",
+                    message="Access profile resolution is not configured.",
+                    cause="The query service requires access_profile_id but has no resolver.",
+                    suggested_fix="Configure the backend access profile service before retrying.",
+                    retryable=False,
+                    context={"access_profile_id": request.access_profile_id},
+                )
+            assert access_context_resolver is not None
+            return access_context_resolver(request.access_profile_id)
         return UserAccessContext(
             user_id="user:local-operator",
             source_principals=["principal:local-operator"],
@@ -503,10 +523,7 @@ class QueryService:
             ReasoningCostMode: The effective cost mode allowed by feature flags.
         """
 
-        if (
-            cost_mode == ReasoningCostMode.OPTIMIZED
-            and self.enable_cost_optimized_reasoning
-        ):
+        if cost_mode == ReasoningCostMode.OPTIMIZED and self.enable_cost_optimized_reasoning:
             return ReasoningCostMode.OPTIMIZED
         return ReasoningCostMode.STANDARD
 

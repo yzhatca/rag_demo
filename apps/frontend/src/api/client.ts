@@ -1,4 +1,7 @@
 import type {
+  AccessProfileListResponse,
+  DocumentChunkResponse,
+  DocumentResponse,
   FeatureFlagListResponse,
   HealthResponse,
   QueryRequest,
@@ -62,6 +65,15 @@ export class BackendApiClient {
   }
 
   /**
+   * Load selectable backend-managed access profiles.
+   *
+   * @returns The typed access-profile list payload.
+   */
+  async listAccessProfiles(): Promise<AccessProfileListResponse> {
+    return this.request<AccessProfileListResponse>("access-profiles");
+  }
+
+  /**
    * Send a future grounded query request through FastAPI.
    *
    * @param payload The typed query request payload.
@@ -75,6 +87,38 @@ export class BackendApiClient {
       },
       method: "POST"
     });
+  }
+
+  /**
+   * Load authorized document metadata for drilldown.
+   *
+   * @param documentId The indexed document identifier.
+   * @param accessProfileId The selected backend-managed access profile id.
+   * @returns The typed document drilldown payload.
+   */
+  async getDocument(
+    documentId: string,
+    accessProfileId: string
+  ): Promise<DocumentResponse> {
+    const queryParams = new URLSearchParams({ access_profile_id: accessProfileId });
+    return this.request<DocumentResponse>(`documents/${documentId}?${queryParams.toString()}`);
+  }
+
+  /**
+   * Load authorized chunk metadata for document drilldown.
+   *
+   * @param documentId The indexed document identifier.
+   * @param accessProfileId The selected backend-managed access profile id.
+   * @returns The typed chunk drilldown payload.
+   */
+  async listDocumentChunks(
+    documentId: string,
+    accessProfileId: string
+  ): Promise<DocumentChunkResponse[]> {
+    const queryParams = new URLSearchParams({ access_profile_id: accessProfileId });
+    return this.request<DocumentChunkResponse[]>(
+      `documents/${documentId}/chunks?${queryParams.toString()}`
+    );
   }
 
   /**

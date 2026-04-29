@@ -13,6 +13,7 @@ from apps.backend.app.models.domain import (
     EvalRunRecord,
     EvalScenarioOutcome,
     FeatureFlagRecord,
+    LocalAccessProfile,
     ProviderReadiness,
     QueryExecutionResult,
     QueryInput,
@@ -20,6 +21,7 @@ from apps.backend.app.models.domain import (
     QueryRoute,
     ReasoningCostMode,
 )
+from apps.backend.app.services.documents import IndexedChunkMetadata, IndexedDocumentMetadata
 from apps.backend.app.services.ingestion import IngestionDocumentRecord, IngestionJobRecord
 
 
@@ -34,7 +36,7 @@ class ErrorEnvelopeModel(BaseModel):
     context: dict[str, Any] = Field(default_factory=dict)
 
     @classmethod
-    def from_domain(cls, envelope: ErrorEnvelope) -> "ErrorEnvelopeModel":
+    def from_domain(cls, envelope: ErrorEnvelope) -> ErrorEnvelopeModel:
         """Create an API error envelope from a domain object.
 
         Args:
@@ -71,7 +73,7 @@ class CitationModel(BaseModel):
         cls,
         citation: ChunkEvidence,
         include_evidence_snippet: bool = False,
-    ) -> "CitationModel":
+    ) -> CitationModel:
         """Create an API citation model from a domain evidence record.
 
         Args:
@@ -117,6 +119,7 @@ class QueryRequest(BaseModel):
     """Query request contract."""
 
     question: str
+    access_profile_id: str | None = None
     mode: QueryMode = QueryMode.AUTO
     filters: dict[str, Any] = Field(default_factory=dict)
     top_k: int = 5
@@ -132,12 +135,48 @@ class QueryRequest(BaseModel):
 
         return QueryInput(
             question=self.question,
+            access_profile_id=self.access_profile_id,
             mode=self.mode,
             filters=self.filters,
             top_k=self.top_k,
             include_trace_summary=self.include_trace_summary,
             reasoning_cost_mode=self.reasoning_cost_mode,
         )
+
+
+class AccessProfileResponse(BaseModel):
+    """Safe local access-profile payload for frontend selection."""
+
+    access_profile_id: str
+    display_name: str
+    description: str
+    tenant_id: str
+    source_systems: list[str]
+
+    @classmethod
+    def from_domain(cls, profile: LocalAccessProfile) -> AccessProfileResponse:
+        """Create a safe profile response without raw principals or credentials.
+
+        Args:
+            profile: The backend-managed local access profile.
+
+        Returns:
+            AccessProfileResponse: The frontend-safe profile payload.
+        """
+
+        return cls(
+            access_profile_id=profile.profile_id,
+            display_name=profile.display_name,
+            description=profile.description,
+            tenant_id=profile.tenant_id,
+            source_systems=profile.source_systems,
+        )
+
+
+class AccessProfileListResponse(BaseModel):
+    """List response for selectable local access profiles."""
+
+    profiles: list[AccessProfileResponse]
 
 
 class QueryResponse(BaseModel):
@@ -155,7 +194,7 @@ class QueryResponse(BaseModel):
         cls,
         result: QueryExecutionResult,
         include_evidence_snippets: bool = False,
-    ) -> "QueryResponse":
+    ) -> QueryResponse:
         """Create a query response from a domain execution result.
 
         Args:
@@ -197,7 +236,7 @@ class ProviderReadinessModel(BaseModel):
     error: ErrorEnvelopeModel | None = None
 
     @classmethod
-    def from_domain(cls, readiness: ProviderReadiness) -> "ProviderReadinessModel":
+    def from_domain(cls, readiness: ProviderReadiness) -> ProviderReadinessModel:
         """Create an API model from a provider-readiness domain object.
 
         Args:
@@ -251,7 +290,7 @@ class IngestionJobCreateResponse(BaseModel):
     created_at: datetime
 
     @classmethod
-    def from_record(cls, record: IngestionJobRecord) -> "IngestionJobCreateResponse":
+    def from_record(cls, record: IngestionJobRecord) -> IngestionJobCreateResponse:
         """Create a creation response from an ingestion job record.
 
         Args:
@@ -283,7 +322,7 @@ class IngestionDocumentModel(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @classmethod
-    def from_record(cls, record: IngestionDocumentRecord) -> "IngestionDocumentModel":
+    def from_record(cls, record: IngestionDocumentRecord) -> IngestionDocumentModel:
         """Create a source-document model from an ingestion record.
 
         Args:
@@ -319,7 +358,7 @@ class IngestionJobStatusResponse(BaseModel):
     errors: list[ErrorEnvelopeModel]
 
     @classmethod
-    def from_record(cls, record: IngestionJobRecord) -> "IngestionJobStatusResponse":
+    def from_record(cls, record: IngestionJobRecord) -> IngestionJobStatusResponse:
         """Create a status response from an ingestion job record.
 
         Args:
@@ -350,6 +389,25 @@ class DocumentResponse(BaseModel):
     content_hash: str
     metadata: dict[str, Any]
 
+    @classmethod
+    def from_indexed_metadata(cls, metadata: IndexedDocumentMetadata) -> DocumentResponse:
+        """Create a document response from indexed metadata.
+
+        Args:
+            metadata: Authorized indexed document metadata.
+
+        Returns:
+            DocumentResponse: The serialized document drilldown payload.
+        """
+
+        return cls(
+            document_id=metadata.document_id,
+            title=metadata.title,
+            source=metadata.source,
+            content_hash=metadata.content_hash,
+            metadata=metadata.metadata,
+        )
+
 
 class DocumentChunkResponse(BaseModel):
     """Chunk metadata response."""
@@ -358,9 +416,34 @@ class DocumentChunkResponse(BaseModel):
     document_id: str
     title: str = "Untitled chunk"
     section_path: str
-    page_or_sheet_ref: str
+    page_or_sheet_ref: str | None
     token_count: int
     content_hash: str
+    text_snippet: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @classmethod
+    def from_indexed_metadata(cls, metadata: IndexedChunkMetadata) -> DocumentChunkResponse:
+        """Create a chunk response from indexed chunk metadata.
+
+        Args:
+            metadata: Authorized indexed chunk metadata.
+
+        Returns:
+            DocumentChunkResponse: The serialized chunk drilldown payload.
+        """
+
+        return cls(
+            chunk_id=metadata.chunk_id,
+            document_id=metadata.document_id,
+            title=metadata.title,
+            section_path=metadata.section_path,
+            page_or_sheet_ref=metadata.page_or_sheet_ref,
+            token_count=metadata.token_count,
+            content_hash=metadata.content_hash,
+            text_snippet=metadata.text_snippet,
+            metadata=metadata.metadata,
+        )
 
 
 class EvalRunResponse(BaseModel):
@@ -372,7 +455,7 @@ class EvalRunResponse(BaseModel):
     summary: str
 
     @classmethod
-    def from_domain(cls, run: EvalRunRecord) -> "EvalRunResponse":
+    def from_domain(cls, run: EvalRunRecord) -> EvalRunResponse:
         """Create a compact eval-run model from a domain record.
 
         Args:
@@ -399,7 +482,7 @@ class EvalRunSummaryModel(BaseModel):
     summary: str
 
     @classmethod
-    def from_domain(cls, run: EvalRunRecord) -> "EvalRunSummaryModel":
+    def from_domain(cls, run: EvalRunRecord) -> EvalRunSummaryModel:
         """Create an eval-run summary model from a domain record.
 
         Args:
@@ -436,7 +519,7 @@ class EvalScenarioOutcomeModel(BaseModel):
     trace_context: dict[str, Any]
 
     @classmethod
-    def from_domain(cls, outcome: EvalScenarioOutcome) -> "EvalScenarioOutcomeModel":
+    def from_domain(cls, outcome: EvalScenarioOutcome) -> EvalScenarioOutcomeModel:
         """Create a scenario-outcome model from a domain record.
 
         Args:
@@ -477,7 +560,7 @@ class EvalRunDetailResponse(BaseModel):
     created_at: datetime
 
     @classmethod
-    def from_domain(cls, run: EvalRunRecord) -> "EvalRunDetailResponse":
+    def from_domain(cls, run: EvalRunRecord) -> EvalRunDetailResponse:
         """Create a detailed eval-run model from a domain record.
 
         Args:
@@ -519,7 +602,7 @@ class FeatureFlagResponse(BaseModel):
     updated_at: datetime
 
     @classmethod
-    def from_domain(cls, flag: FeatureFlagRecord) -> "FeatureFlagResponse":
+    def from_domain(cls, flag: FeatureFlagRecord) -> FeatureFlagResponse:
         """Create a feature-flag response from a domain record.
 
         Args:

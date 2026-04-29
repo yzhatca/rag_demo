@@ -61,10 +61,25 @@ class UserAccessContext:
 
 
 @dataclass(slots=True)
+class LocalAccessProfile:
+    """Backend-managed local POC access profile."""
+
+    profile_id: str
+    display_name: str
+    description: str
+    tenant_id: str
+    source_systems: list[str] = field(default_factory=list)
+    access_context: UserAccessContext = field(
+        default_factory=lambda: UserAccessContext(user_id="user:local-operator")
+    )
+
+
+@dataclass(slots=True)
 class QueryInput:
     """Domain input payload for query execution."""
 
     question: str
+    access_profile_id: str | None = None
     mode: QueryMode = QueryMode.AUTO
     filters: dict[str, Any] = field(default_factory=dict)
     top_k: int = 5

@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
 
 from apps.backend.app.models.domain import (
     EvalRunRecord,
@@ -17,7 +17,6 @@ from apps.backend.app.models.domain import (
     QueryRoute,
 )
 from apps.backend.app.services.query_service import QueryService
-
 
 DEFAULT_EVAL_SCENARIOS = [
     EvalScenarioDefinition(
@@ -214,6 +213,7 @@ class EvalService:
         result = query_service.run_query(
             QueryInput(
                 question=definition.question,
+                access_profile_id="local-operator",
                 mode=definition.mode,
                 filters=definition.filters,
                 include_trace_summary=True,

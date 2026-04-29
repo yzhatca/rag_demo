@@ -21,7 +21,6 @@ from apps.backend.app.main import app, build_application
 from apps.backend.app.models.domain import ProviderReadiness
 from apps.backend.app.services.feature_flags import FeatureFlagService
 
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -35,13 +34,7 @@ class QueryApiTests(unittest.TestCase):
         self.feature_flag_path = Path(self.temp_dir.name) / "feature_flags.json"
         self.feature_flag_path.write_text(
             (
-                REPO_ROOT
-                / "apps"
-                / "backend"
-                / "app"
-                / "evals"
-                / "data"
-                / "feature_flags.json"
+                REPO_ROOT / "apps" / "backend" / "app" / "evals" / "data" / "feature_flags.json"
             ).read_text(encoding="utf-8"),
             encoding="utf-8",
         )
@@ -78,6 +71,7 @@ class QueryApiTests(unittest.TestCase):
             "/queries",
             json={
                 "question": "What document formats are supported?",
+                "access_profile_id": "local-operator",
                 "mode": "auto",
                 "filters": {},
                 "top_k": 3,
@@ -107,6 +101,56 @@ class QueryApiTests(unittest.TestCase):
         )
         self.assertIn("top_citation=doc-001/chunk-001", payload["trace_summary"])
 
+    def test_access_profiles_endpoint_returns_safe_selectable_profiles(self) -> None:
+        """Ensure local POC access profiles do not expose raw authorization material."""
+
+        response = self.client.get("/access-profiles")
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(set(payload), {"profiles"})
+        self.assertEqual(payload["profiles"][0]["access_profile_id"], "local-operator")
+        serialized_payload = json.dumps(payload)
+        self.assertNotIn("source_principals", serialized_payload)
+        self.assertNotIn("source_groups", serialized_payload)
+        self.assertNotIn("principal:", serialized_payload)
+        self.assertNotIn("group:", serialized_payload)
+        self.assertNotIn("token", serialized_payload.lower())
+
+    def test_queries_endpoint_requires_valid_access_profile(self) -> None:
+        """Ensure missing or invalid access profiles fail with AI-friendly envelopes."""
+
+        missing_response = self.client.post(
+            "/queries",
+            json={
+                "question": "What document formats are supported?",
+                "mode": "auto",
+                "filters": {},
+                "top_k": 3,
+                "include_trace_summary": True,
+            },
+        )
+        invalid_response = self.client.post(
+            "/queries",
+            json={
+                "question": "What document formats are supported?",
+                "access_profile_id": "missing-profile",
+                "mode": "auto",
+                "filters": {},
+                "top_k": 3,
+                "include_trace_summary": True,
+            },
+        )
+
+        self.assertEqual(missing_response.status_code, 200)
+        self.assertEqual(invalid_response.status_code, 200)
+        missing_payload = missing_response.json()
+        invalid_payload = invalid_response.json()
+        self.assertEqual(missing_payload["errors"][0]["error_code"], "auth.access_profile_missing")
+        self.assertEqual(invalid_payload["errors"][0]["error_code"], "auth.access_profile_invalid")
+        self.assertFalse(missing_payload["citations"])
+        self.assertFalse(invalid_payload["citations"])
+
     def test_queries_endpoint_returns_error_envelope_on_grounded_refusal(self) -> None:
         """Ensure no-evidence failures serialize into the documented error envelope."""
 
@@ -114,6 +158,7 @@ class QueryApiTests(unittest.TestCase):
             "/queries",
             json={
                 "question": "Which moon of Saturn approves procurement forms?",
+                "access_profile_id": "local-operator",
                 "mode": "auto",
                 "filters": {},
                 "top_k": 3,
@@ -129,7 +174,9 @@ class QueryApiTests(unittest.TestCase):
         )
         self.assertFalse(payload["citations"])
 
-    def test_queries_endpoint_routes_complex_questions_to_agentic_when_flag_is_enabled(self) -> None:
+    def test_queries_endpoint_routes_complex_questions_to_agentic_when_flag_is_enabled(
+        self,
+    ) -> None:
         """Ensure persisted flag state can enable the bounded agentic path."""
 
         self.feature_flag_service.update_flag(
@@ -141,6 +188,7 @@ class QueryApiTests(unittest.TestCase):
             "/queries",
             json={
                 "question": "Compare deterministic and agentic query routing approaches",
+                "access_profile_id": "local-operator",
                 "mode": "auto",
                 "filters": {},
                 "top_k": 3,
@@ -152,6 +200,71 @@ class QueryApiTests(unittest.TestCase):
         self.assertEqual(payload["route"], "agentic")
         self.assertIn("approved_tools", payload["trace_summary"])
         self.assertTrue(payload["citations"])
+
+    def test_document_endpoint_returns_real_authorized_metadata(self) -> None:
+        """Ensure document drilldown returns indexed metadata instead of placeholders."""
+
+        response = self.client.get(
+            "/documents/doc-001",
+            params={"access_profile_id": "local-operator"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["document_id"], "doc-001")
+        self.assertEqual(payload["title"], "Supported document formats")
+        self.assertEqual(payload["source"], "google_drive")
+        self.assertNotEqual(payload["content_hash"], "pending")
+        self.assertEqual(payload["metadata"]["source_path"], "/Knowledge Base/Product Spec.pdf")
+        self.assertEqual(payload["metadata"]["permissions_status"], "current")
+        self.assertNotIn("allowed_principals", payload["metadata"])
+
+    def test_document_chunks_endpoint_returns_real_chunk_drilldown(self) -> None:
+        """Ensure chunk drilldown returns indexed chunk metadata and snippets."""
+
+        response = self.client.get(
+            "/documents/doc-001/chunks",
+            params={"access_profile_id": "local-operator"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(len(payload), 1)
+        self.assertEqual(payload[0]["chunk_id"], "chunk-001")
+        self.assertEqual(payload[0]["section_path"], "root/supported-formats")
+        self.assertEqual(payload[0]["page_or_sheet_ref"], "page-1")
+        self.assertEqual(payload[0]["token_count"], 11)
+        self.assertEqual(payload[0]["content_hash"], "hash-chunk-001")
+        self.assertIn("PDF, DOCX, XLSX", payload[0]["text_snippet"])
+
+    def test_document_drilldown_denies_missing_invalid_or_unauthorized_profiles(self) -> None:
+        """Ensure drilldown APIs fail conservatively with AI-friendly envelopes."""
+
+        missing_profile_response = self.client.get("/documents/doc-001")
+        invalid_profile_response = self.client.get(
+            "/documents/doc-001",
+            params={"access_profile_id": "missing-profile"},
+        )
+        unauthorized_response = self.client.get(
+            "/documents/doc-006/chunks",
+            params={"access_profile_id": "procurement-reviewer"},
+        )
+
+        self.assertEqual(missing_profile_response.status_code, 403)
+        self.assertEqual(invalid_profile_response.status_code, 403)
+        self.assertEqual(unauthorized_response.status_code, 403)
+        self.assertEqual(
+            missing_profile_response.json()["detail"]["error_code"],
+            "auth.access_profile_missing",
+        )
+        self.assertEqual(
+            invalid_profile_response.json()["detail"]["error_code"],
+            "auth.access_profile_invalid",
+        )
+        self.assertEqual(
+            unauthorized_response.json()["detail"]["error_code"],
+            "document.unauthorized",
+        )
 
     def test_feature_flag_endpoint_lists_owner_description_and_local_state(self) -> None:
         """Ensure persisted feature flags are queryable for the operator dashboard."""
@@ -182,6 +295,7 @@ class QueryApiTests(unittest.TestCase):
             "/queries",
             json={
                 "question": "Compare deterministic and agentic query routing approaches",
+                "access_profile_id": "local-operator",
                 "mode": "auto",
                 "filters": {},
                 "top_k": 3,
