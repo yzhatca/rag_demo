@@ -1,8 +1,9 @@
 """Dependency helpers for FastAPI routes."""
 
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from dataclasses import dataclass
+from typing import Annotated
 
 from fastapi import Depends
 
@@ -14,7 +15,9 @@ from apps.backend.app.connectors.google_drive import (
 from apps.backend.app.evals.service import EvalService
 from apps.backend.app.interfaces.connectors import RepositoryConnector
 from apps.backend.app.models.domain import ErrorEnvelope
+from apps.backend.app.services.access_profiles import AccessProfileService
 from apps.backend.app.services.answering import GroundedAnswerBuilder
+from apps.backend.app.services.documents import DocumentDrilldownService
 from apps.backend.app.services.feature_flags import FeatureFlagService
 from apps.backend.app.services.groq_provider import GroqLlmProvider
 from apps.backend.app.services.ingestion import IngestionJobService
@@ -22,9 +25,10 @@ from apps.backend.app.services.query_service import QueryService
 from apps.backend.app.services.retrieval import ConnectorBackedRetriever, PgvectorBackedRetriever
 from apps.backend.app.services.router import HybridQueryRouter
 
-
 REPO_ROOT = Path(__file__).resolve().parents[4]
-DEFAULT_FEATURE_FLAG_PATH = REPO_ROOT / "apps" / "backend" / "app" / "evals" / "data" / "feature_flags.json"
+DEFAULT_FEATURE_FLAG_PATH = (
+    REPO_ROOT / "apps" / "backend" / "app" / "evals" / "data" / "feature_flags.json"
+)
 DEFAULT_EVAL_RUN_PATH = REPO_ROOT / "tasks" / "reports" / "eval-runs.json"
 
 
@@ -99,6 +103,17 @@ def get_feature_flag_service() -> FeatureFlagService:
     return FeatureFlagService(storage_path=DEFAULT_FEATURE_FLAG_PATH)
 
 
+@lru_cache(maxsize=1)
+def get_access_profile_service() -> AccessProfileService:
+    """Create the shared backend-managed access-profile service.
+
+    Returns:
+        AccessProfileService: The local POC profile registry.
+    """
+
+    return AccessProfileService.build_default()
+
+
 def build_repository_connector(feature_flag_service: FeatureFlagService) -> RepositoryConnector:
     """Create the effective repository connector from persisted feature-flag state.
 
@@ -120,12 +135,16 @@ def build_repository_connector(feature_flag_service: FeatureFlagService) -> Repo
 def build_query_service(
     feature_flag_service: FeatureFlagService,
     flag_overrides: dict[str, object] | None = None,
+    access_profile_service: AccessProfileService | None = None,
+    require_access_profile: bool = False,
 ) -> QueryService:
     """Create a query service from persisted feature-flag state.
 
     Args:
         feature_flag_service: The persisted feature-flag service.
         flag_overrides: Optional runtime overrides used by eval execution.
+        access_profile_service: Optional backend-managed profile resolver.
+        require_access_profile: Whether requests without profile ids must fail.
 
     Returns:
         QueryService: A query service configured from stored flag state.
@@ -157,6 +176,7 @@ def build_query_service(
         )
     )
     runtime_llm_provider = get_runtime_llm_provider()
+    profile_service = access_profile_service or get_access_profile_service()
     repository_connector: RepositoryConnector
     if enable_live_google_drive_connector:
         try:
@@ -197,6 +217,8 @@ def build_query_service(
             )
         ),
         enable_groq_runtime_answers=enable_groq_runtime_answers,
+        access_context_resolver=profile_service.resolve_context,
+        require_access_profile=require_access_profile,
         enable_cost_optimized_reasoning=bool(
             runtime_flags.get(
                 "enable_cost_optimized_reasoning",
@@ -218,22 +240,45 @@ def get_runtime_llm_provider() -> GroqLlmProvider:
 
 
 def get_query_service(
-    feature_flag_service: FeatureFlagService = Depends(get_feature_flag_service),
+    feature_flag_service: Annotated[FeatureFlagService, Depends(get_feature_flag_service)],
+    access_profile_service: Annotated[AccessProfileService, Depends(get_access_profile_service)],
 ) -> QueryService:
     """Create the query service for the current API request.
 
     Args:
         feature_flag_service: The persisted feature-flag service.
+        access_profile_service: The backend-managed access-profile service.
 
     Returns:
         QueryService: A query service configured from stored flag state.
     """
 
-    return build_query_service(feature_flag_service=feature_flag_service)
+    return build_query_service(
+        feature_flag_service=feature_flag_service,
+        access_profile_service=access_profile_service,
+        require_access_profile=True,
+    )
+
+
+def get_document_drilldown_service(
+    feature_flag_service: Annotated[FeatureFlagService, Depends(get_feature_flag_service)],
+) -> DocumentDrilldownService:
+    """Create the document drilldown service for the current API request.
+
+    Args:
+        feature_flag_service: The persisted feature-flag service.
+
+    Returns:
+        DocumentDrilldownService: A connector-backed document drilldown service.
+    """
+
+    return DocumentDrilldownService(
+        connector=build_repository_connector(feature_flag_service=feature_flag_service)
+    )
 
 
 def get_eval_service(
-    feature_flag_service: FeatureFlagService = Depends(get_feature_flag_service),
+    feature_flag_service: Annotated[FeatureFlagService, Depends(get_feature_flag_service)],
 ) -> EvalService:
     """Create the eval service for the current API request.
 
@@ -246,7 +291,9 @@ def get_eval_service(
 
     return EvalService(
         storage_path=DEFAULT_EVAL_RUN_PATH,
-        query_service_factory=lambda: build_query_service(feature_flag_service=feature_flag_service),
+        query_service_factory=lambda: build_query_service(
+            feature_flag_service=feature_flag_service
+        ),
     )
 
 

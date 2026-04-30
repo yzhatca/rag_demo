@@ -42,8 +42,14 @@ but personal Gemini or ChatGPT subscription auth should not be stored there.
 Role-specific model selection is controlled through the worker command itself.
 For example:
 
-- planner: `python scripts/codex_wsl_worker.py --model gpt-5.4 --reasoning-effort xhigh`
-- generator: `python scripts/codex_wsl_worker.py --model gpt-5.4 --unsafe-write --reasoning-effort high`
+- planner: `python scripts/codex_wsl_worker.py --model gpt-5.5 --reasoning-effort xhigh`
+- generator: `python scripts/codex_wsl_worker.py --model gpt-5.5 --unsafe-write --reasoning-effort high`
+
+If `gpt-5.5` fails with a model-version compatibility error, upgrade the WSL Codex CLI from inside the WSL/NVM Node environment:
+
+```powershell
+wsl.exe -- bash -lc 'source "$HOME/.nvm/nvm.sh" && nvm use default && npm install -g @openai/codex@latest && codex --version'
+```
 - evaluator: `npx.cmd -y @google/gemini-cli --model gemini-3.1-pro-preview --output-format json --prompt " "`
 
 As of `2026-04-22`, Gemini CLI documentation describes the advanced Gemini 3.1 line as `gemini-3.1-pro-preview`, not a stable `gemini-3.1-pro` identifier.

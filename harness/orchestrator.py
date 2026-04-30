@@ -9,6 +9,7 @@ from typing import Any, Mapping, TextIO, TypedDict, cast
 from harness.contracts import get_contract_path, load_contract
 from harness.quality_gates import QualityGateRunner
 from harness.reporting import LoopStateStore, build_report_path, ensure_directory, now_utc_iso, write_json
+from harness.review_summary import build_review_summary_markdown
 from harness.workers.evaluator import EvaluatorWorker
 from harness.workers.generator import GeneratorWorker
 from harness.workers.planner import PlannerWorker
@@ -228,13 +229,25 @@ class HarnessGraphNodes:
             report_name="evaluator",
             payload=evaluator_output,
         )
+        report_updates = {"evaluator": str(report_path)}
+        if verdict == "FAIL":
+            summary_path = self.coordinator.write_review_summary(
+                story_id=state["story_id"],
+                contract=state["contract"],
+                planner_output=state.get("planner_output", {}),
+                generator_output=state.get("generator_output", {}),
+                quality_gate_output=state.get("quality_gate_output", {}),
+                evaluator_output=evaluator_output,
+                reports=self.coordinator.merge_reports(state, report_updates),
+            )
+            report_updates["review_summary"] = str(summary_path)
         partial = {
             "evaluator_output": evaluator_output,
             "evaluator_verdict": verdict,
             "human_review_required": verdict == "FAIL",
             "human_review_status": "pending" if verdict == "FAIL" else "not_required",
             "current_step": "maybe_run_evaluator",
-            "reports": self.coordinator.merge_reports(state, {"evaluator": str(report_path)}),
+            "reports": self.coordinator.merge_reports(state, report_updates),
         }
         self.coordinator.emit_progress(state["story_id"], f"Evaluator completed with verdict `{verdict}`.")
         return self.coordinator.persist_partial(
@@ -635,6 +648,48 @@ class HarnessCoordinator:
 
         report_path = build_report_path(self.reports_dir, story_id, report_name)
         write_json(report_path, payload)
+        return report_path
+
+    def write_review_summary(
+        self,
+        *,
+        story_id: str,
+        contract: Mapping[str, Any],
+        planner_output: Mapping[str, Any],
+        generator_output: Mapping[str, Any],
+        quality_gate_output: Mapping[str, Any],
+        evaluator_output: Mapping[str, Any],
+        reports: Mapping[str, str],
+    ) -> Path:
+        """Write a Markdown summary for a story that needs human review.
+
+        Args:
+            story_id: Story identifier such as ``S013``.
+            contract: Loaded story contract for the run.
+            planner_output: Structured planner worker output.
+            generator_output: Structured generator worker output.
+            quality_gate_output: Structured quality-gate output.
+            evaluator_output: Structured evaluator worker output.
+            reports: Report paths already written for the story.
+
+        Returns:
+            Path: The written Markdown summary path.
+        """
+
+        report_path = self.reports_dir / f"{story_id}-review-summary.md"
+        ensure_directory(report_path.parent)
+        report_path.write_text(
+            build_review_summary_markdown(
+                story_id=story_id,
+                contract=contract,
+                planner_output=planner_output,
+                generator_output=generator_output,
+                quality_gate_output=quality_gate_output,
+                evaluator_output=evaluator_output,
+                reports=reports,
+            ),
+            encoding="utf-8",
+        )
         return report_path
 
     def merge_reports(self, state: HarnessState, new_reports: dict[str, str]) -> dict[str, str]:
