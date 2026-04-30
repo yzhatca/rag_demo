@@ -1,5 +1,5 @@
 {
-  "active_story_id": "S013",
+  "active_story_id": "S014",
   "stories": {
     "S003": {
       "contract": {
@@ -3593,7 +3593,419 @@
       "round_number": 1,
       "status": "completed",
       "story_id": "S013"
+    },
+    "S014": {
+      "contract": {
+        "acceptance_criteria": [
+          "Users can submit product queries from the frontend through the FastAPI backend",
+          "The UI renders loading, success, no-evidence, and error states explicitly",
+          "Grounded answers expose route, confidence, trace summary, and citations",
+          "Citation and document drilldown use backend APIs only and preserve traceability"
+        ],
+        "design_inputs": [
+          "docs/product-spec.md",
+          "docs/architecture.md",
+          "docs/retrieval-design.md",
+          "docs/ui-spec.md"
+        ],
+        "external_dependencies": [
+          "React SPA frontend",
+          "FastAPI query APIs"
+        ],
+        "feature_flags": [
+          "enable_product_query_ui"
+        ],
+        "goal": "Provide the first end-user query experience over the backend APIs with grounded answers and evidence drilldown.",
+        "in_scope": [
+          "Implement the main product query page",
+          "Support loading, success, no-evidence, and error states",
+          "Render grounded answer details including route, confidence, trace summary, and citation count",
+          "Add citation drilldown and document result drilldown",
+          "Use backend APIs only for querying and evidence views"
+        ],
+        "merge_target": "phase/product-query-ui-and-frontend-integration",
+        "out_of_scope": [
+          "Operator console pages",
+          "Enterprise login",
+          "In-browser direct connector calls",
+          "Generative UI experiments outside the documented response shape"
+        ],
+        "phase_id": "PHASE-5",
+        "quality_gates": [
+          "retrieval tests",
+          "response contract tests",
+          "citation integrity tests",
+          "schema validation",
+          "evaluator review"
+        ],
+        "remote_sync_on_phase_completion": true,
+        "requires_evaluator": true,
+        "requires_phase_branch": true,
+        "runtime_defaults": {
+          "evidence_drilldown_mode": "backend_backed",
+          "query_ui_mode": "product_surface",
+          "ui_priority": "product_query_first"
+        },
+        "story_id": "S014",
+        "title": "Deliver product query UI",
+        "working_branch_pattern": "feature/<story-id>-<slug>"
+      },
+      "contract_path": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\contracts\\S014.json",
+      "current_step": "advance_story",
+      "evaluator_output": {
+        "command": [
+          "npx.cmd",
+          "-y",
+          "@google/gemini-cli",
+          "--model",
+          "gemini-3.1-pro-preview",
+          "--output-format",
+          "json",
+          "--prompt",
+          " "
+        ],
+        "description": "Google Gemini CLI evaluator using the Gemini 3.1 Pro Preview model when available.",
+        "exit_code": 0,
+        "input_mode": "stdin-prompt",
+        "mode": "command",
+        "output": {
+          "_worker_wrapper": {
+            "session_id": "3034e281-e6e3-4068-8b7e-9417b9257bab",
+            "stats": {
+              "files": {
+                "totalLinesAdded": 0,
+                "totalLinesRemoved": 0
+              },
+              "models": {
+                "gemini-3.1-pro-preview": {
+                  "api": {
+                    "totalErrors": 0,
+                    "totalLatencyMs": 12890,
+                    "totalRequests": 1
+                  },
+                  "roles": {
+                    "main": {
+                      "tokens": {
+                        "cached": 0,
+                        "candidates": 345,
+                        "input": 17014,
+                        "prompt": 17014,
+                        "thoughts": 1204,
+                        "tool": 0,
+                        "total": 18563
+                      },
+                      "totalErrors": 0,
+                      "totalLatencyMs": 12890,
+                      "totalRequests": 1
+                    }
+                  },
+                  "tokens": {
+                    "cached": 0,
+                    "candidates": 345,
+                    "input": 17014,
+                    "prompt": 17014,
+                    "thoughts": 1204,
+                    "tool": 0,
+                    "total": 18563
+                  }
+                }
+              },
+              "tools": {
+                "byName": {},
+                "totalCalls": 0,
+                "totalDecisions": {
+                  "accept": 0,
+                  "auto_accept": 0,
+                  "modify": 0,
+                  "reject": 0
+                },
+                "totalDurationMs": 0,
+                "totalFail": 0,
+                "totalSuccess": 0
+              }
+            }
+          },
+          "contract_acceptance_criteria": [
+            "Users can submit product queries from the frontend through the FastAPI backend",
+            "The UI renders loading, success, no-evidence, and error states explicitly",
+            "Grounded answers expose route, confidence, trace summary, and citations",
+            "Citation and document drilldown use backend APIs only and preserve traceability"
+          ],
+          "findings": [
+            "The generator successfully implemented the main product query UI within `ProductQueryShellPage.tsx` and updated global styles.",
+            "Explicit UI states for loading, grounded success, no-evidence refusal, and error envelopes were added in alignment with the design spec.",
+            "Grounded answer attributes such as route, confidence, trace summary, and citations are appropriately surfaced to the end-user.",
+            "Citation and document drilldowns accurately route through the backend APIs (POST /queries, GET /documents/{id}, etc.) to ensure traceability and preserve access constraints.",
+            "All relevant automated quality gates, including response contract tests and citation integrity tests, passed."
+          ],
+          "generator_summary": "Implemented the feature-flagged product query UI with backend-loaded access profiles, query submission to POST /queries, explicit loading/success/no-evidence/error states, grounded answer metadata, citation rendering, and backend-backed document/chunk drilldown.",
+          "risk_level": "low",
+          "skipped_gates": [
+            "evaluator review"
+          ],
+          "story_id": "S014",
+          "verdict": "PASS"
+        },
+        "output_mode": "json-in-text",
+        "status": "completed",
+        "stderr_tail": "Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.\nRipgrep is not available. Falling back to GrepTool.",
+        "stdout_tail": "    },\n    \"tools\": {\n      \"totalCalls\": 0,\n      \"totalSuccess\": 0,\n      \"totalFail\": 0,\n      \"totalDurationMs\": 0,\n      \"totalDecisions\": {\n        \"accept\": 0,\n        \"reject\": 0,\n        \"modify\": 0,\n        \"auto_accept\": 0\n      },\n      \"byName\": {}\n    },\n    \"files\": {\n      \"totalLinesAdded\": 0,\n      \"totalLinesRemoved\": 0\n    }\n  }\n}",
+        "summary": "Worker `gemini-evaluator` finished with exit code 0.",
+        "timestamp": "2026-04-29T17:44:19.803668+00:00",
+        "worker": "gemini-evaluator"
+      },
+      "evaluator_verdict": "PASS",
+      "generator_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.5",
+          "--unsafe-write",
+          "--reasoning-effort",
+          "high",
+          "You are the generator worker for a harness-driven software project.\nYou must directly edit repository files in the current workspace to implement the story before returning.\nStay within the contract, the required design inputs, and the listed implementation targets unless a closely related supporting file must also change.\nDo not only describe a plan. Make the code and test changes needed for this round, then report what you changed.\nRead AGENTS.md first, then read the required design inputs for this story before proposing implementation work.\nReturn only JSON.\nRequired JSON keys: story_id, generation_mode, implementation_targets, scope_summary, acceptance_focus, repair_findings, changed_files.\nOptional JSON keys: human_review_notes, tests_ran, remaining_risks.\nUse the planner output and repair context to determine what code to change in this round.\n\nStory ID: S014\nRequired design inputs:\n- docs/product-spec.md\n- docs/architecture.md\n- docs/retrieval-design.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/product-query-ui-and-frontend-integration\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Users can submit product queries from the frontend through the FastAPI backend\",\n    \"The UI renders loading, success, no-evidence, and error states explicitly\",\n    \"Grounded answers expose route, confidence, trace summary, and citations\",\n    \"Citation and document drilldown use backend APIs only and preserve traceability\"\n  ],\n  \"design_inputs\": [\n    \"docs/product-spec.md\",\n    \"docs/architecture.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"external_dependencies\": [\n    \"React SPA frontend\",\n    \"FastAPI query APIs\"\n  ],\n  \"feature_flags\": [\n    \"enable_product_query_ui\"\n  ],\n  \"goal\": \"Provide the first end-user query experience over the backend APIs with grounded answers and evidence drilldown.\",\n  \"in_scope\": [\n    \"Implement the main product query page\",\n    \"Support loading, success, no-evidence, and error states\",\n    \"Render grounded answer details including route, confidence, trace summary, and citation count\",\n    \"Add citation drilldown and document result drilldown\",\n    \"Use backend APIs only for querying and evidence views\"\n  ],\n  \"merge_target\": \"phase/product-query-ui-and-frontend-integration\",\n  \"out_of_scope\": [\n    \"Operator console pages\",\n    \"Enterprise login\",\n    \"In-browser direct connector calls\",\n    \"Generative UI experiments outside the documented response shape\"\n  ],\n  \"phase_id\": \"PHASE-5\",\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"response contract tests\",\n    \"citation integrity tests\",\n    \"schema validation\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"runtime_defaults\": {\n    \"evidence_drilldown_mode\": \"backend_backed\",\n    \"query_ui_mode\": \"product_surface\",\n    \"ui_priority\": \"product_query_first\"\n  },\n  \"story_id\": \"S014\",\n  \"title\": \"Deliver product query UI\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}\n\nPlanner output JSON:\n{\n  \"command\": [\n    \"python\",\n    \"scripts/codex_wsl_worker.py\",\n    \"--model\",\n    \"gpt-5.5\",\n    \"--reasoning-effort\",\n    \"xhigh\",\n    \"You are the planner worker for a harness-driven software project.\\nRead AGENTS.md first, then read the required design inputs for this story before planning.\\nRead the story contract below and return only JSON.\\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\\nDo not add prose outside the JSON object.\\n\\nStory ID: S014\\nRequired design inputs:\\n- docs/product-spec.md\\n- docs/architecture.md\\n- docs/retrieval-design.md\\n- docs/ui-spec.md\\n\\nRepository workflow:\\n- working_branch_pattern: feature/<story-id>-<slug>\\n- merge_target: phase/product-query-ui-and-frontend-integration\\n- requires_phase_branch: True\\n- remote_sync_on_phase_completion: True\\n- phase-complete work must be synchronized to origin after validation\\nContract JSON:\\n{\\n  \\\"acceptance_criteria\\\": [\\n    \\\"Users can submit product queries from the frontend through the FastAPI backend\\\",\\n    \\\"The UI renders loading, success, no-evidence, and error states explicitly\\\",\\n    \\\"Grounded answers expose route, confidence, trace summary, and citations\\\",\\n    \\\"Citation and document drilldown use backend APIs only and preserve traceability\\\"\\n  ],\\n  \\\"design_inputs\\\": [\\n    \\\"docs/product-spec.md\\\",\\n    \\\"docs/architecture.md\\\",\\n    \\\"docs/retrieval-design.md\\\",\\n    \\\"docs/ui-spec.md\\\"\\n  ],\\n  \\\"external_dependencies\\\": [\\n    \\\"React SPA frontend\\\",\\n    \\\"FastAPI query APIs\\\"\\n  ],\\n  \\\"feature_flags\\\": [\\n    \\\"enable_product_query_ui\\\"\\n  ],\\n  \\\"goal\\\": \\\"Provide the first end-user query experience over the backend APIs with grounded answers and evidence drilldown.\\\",\\n  \\\"in_scope\\\": [\\n    \\\"Implement the main product query page\\\",\\n    \\\"Support loading, success, no-evidence, and error states\\\",\\n    \\\"Render grounded answer details including route, confidence, trace summary, and citation count\\\",\\n    \\\"Add citation drilldown and document result drilldown\\\",\\n    \\\"Use backend APIs only for querying and evidence views\\\"\\n  ],\\n  \\\"merge_target\\\": \\\"phase/product-query-ui-and-frontend-integration\\\",\\n  \\\"out_of_scope\\\": [\\n    \\\"Operator console pages\\\",\\n    \\\"Enterprise login\\\",\\n    \\\"In-browser direct connector calls\\\",\\n    \\\"Generative UI experiments outside the documented response shape\\\"\\n  ],\\n  \\\"phase_id\\\": \\\"PHASE-5\\\",\\n  \\\"quality_gates\\\": [\\n    \\\"retrieval tests\\\",\\n    \\\"response contract tests\\\",\\n    \\\"citation integrity tests\\\",\\n    \\\"schema validation\\\",\\n    \\\"evaluator review\\\"\\n  ],\\n  \\\"remote_sync_on_phase_completion\\\": true,\\n  \\\"requires_evaluator\\\": true,\\n  \\\"requires_phase_branch\\\": true,\\n  \\\"runtime_defaults\\\": {\\n    \\\"evidence_drilldown_mode\\\": \\\"backend_backed\\\",\\n    \\\"query_ui_mode\\\": \\\"product_surface\\\",\\n    \\\"ui_priority\\\": \\\"product_query_first\\\"\\n  },\\n  \\\"story_id\\\": \\\"S014\\\",\\n  \\\"title\\\": \\\"Deliver product query UI\\\",\\n  \\\"working_branch_pattern\\\": \\\"feature/<story-id>-<slug>\\\"\\n}\"\n  ],\n  \"description\": \"OpenAI Codex planner using GPT-5.5 with xhigh reasoning effort through the WSL wrapper.\",\n  \"exit_code\": 0,\n  \"input_mode\": \"prompt-arg\",\n  \"mode\": \"command\",\n  \"output\": {\n    \"acceptance_criteria\": [\n      \"Users can submit product queries from the frontend through the FastAPI backend.\",\n      \"The UI renders loading, success, no-evidence, and error states explicitly.\",\n      \"Grounded answers expose route, confidence, trace summary, and citations.\",\n      \"Citation and document drilldown use backend APIs only and preserve traceability.\"\n    ],\n    \"goal\": \"Provide the first end-user query experience over the backend APIs with grounded answers and evidence drilldown.\",\n    \"phase_id\": \"PHASE-5\",\n    \"quality_gates\": [\n      \"retrieval tests\",\n      \"response contract tests\",\n      \"citation integrity tests\",\n      \"schema validation\",\n      \"evaluator review\"\n    ],\n    \"recommended_subtasks\": [\n      {\n        \"description\": \"Create `feature/S014-deliver-product-query-ui` from `phase/product-query-ui-and-frontend-integration`; keep the product query surface gated by `enable_product_query_ui`.\",\n        \"id\": \"S014.1\",\n        \"title\": \"Prepare branch and feature flag\"\n      },\n      {\n        \"description\": \"Inspect existing FastAPI query and document endpoints, then add or update frontend API client types for `POST /queries`, `GET /documents/{id}`, and `GET /documents/{id}/chunks` without direct database or connector access.\",\n        \"id\": \"S014.2\",\n        \"title\": \"Align frontend API contracts\"\n      },\n      {\n        \"description\": \"Build the end-user query page with question input, supported query mode controls, submit behavior, request validation, and backend-backed query execution.\",\n        \"id\": \"S014.3\",\n        \"title\": \"Implement main product query page\"\n      },\n      {\n        \"description\": \"Render loading, grounded success, no-evidence refusal, and AI-friendly error envelope states as first-class UI states.\",\n        \"id\": \"S014.4\",\n        \"title\": \"Render explicit query states\"\n      },\n      {\n        \"description\": \"Show answer text, route, confidence, trace summary, citation count, and cited evidence metadata from the backend response.\",\n        \"id\": \"S014.5\",\n        \"title\": \"Render grounded answer details\"\n      },\n      {\n        \"description\": \"Implement citation and document drilldown views using backend document and chunk APIs, preserving `document_id`, `chunk_id`, section/page/sheet references, and supporting snippets.\",\n        \"id\": \"S014.6\",\n        \"title\": \"Add evidence drilldown\"\n      },\n      {\n        \"description\": \"Add frontend contract/state tests and backend-integrated evidence tests covering successful grounded answers, no-evidence behavior, error envelopes, and citation traceability.\",\n        \"id\": \"S014.7\",\n        \"title\": \"Add focused validation coverage\"\n      }\n    ],\n    \"requires_evaluator\": true,\n    \"story_id\": \"S014\",\n    \"title\": \"Deliver product query UI\"\n  },\n  \"output_mode\": \"json\",\n  \"status\": \"completed\",\n  \"stderr_tail\": \"\",\n  \"stdout_tail\": \"{\\\"story_id\\\":\\\"S014\\\",\\\"phase_id\\\":\\\"PHASE-5\\\",\\\"title\\\":\\\"Deliver product query UI\\\",\\\"goal\\\":\\\"Provide the first end-user query experience over the backend APIs with grounded answers and evidence drilldown.\\\",\\\"recommended_subtasks\\\":[{\\\"id\\\":\\\"S014.1\\\",\\\"title\\\":\\\"Prepare branch and feature flag\\\",\\\"description\\\":\\\"Create `feature/S014-deliver-product-query-ui` from `phase/product-query-ui-and-frontend-integration`; keep the product query surface gated by `enable_product_query_ui`.\\\"},{\\\"id\\\":\\\"S014.2\\\",\\\"title\\\":\\\"Align frontend API contracts\\\",\\\"description\\\":\\\"Inspect existing FastAPI query and document endpoints, then add or update frontend API client types for `POST /queries`, `GET /documents/{id}`, and `GET /documents/{id}/chunks` without direct database or connector access.\\\"},{\\\"id\\\":\\\"S014.3\\\",\\\"title\\\":\\\"Implement main product query page\\\",\\\"description\\\":\\\"Build the end-user query page with question input, supported query mode controls, submit behavior, request validation, and backend-backed query execution.\\\"},{\\\"id\\\":\\\"S014.4\\\",\\\"title\\\":\\\"Render explicit query states\\\",\\\"description\\\":\\\"Render loading, grounded success, no-evidence refusal, and AI-friendly error envelope states as first-class UI states.\\\"},{\\\"id\\\":\\\"S014.5\\\",\\\"title\\\":\\\"Render grounded answer details\\\",\\\"description\\\":\\\"Show answer text, route, confidence, trace summary, citation count, and cited evidence metadata from the backend response.\\\"},{\\\"id\\\":\\\"S014.6\\\",\\\"title\\\":\\\"Add evidence drilldown\\\",\\\"description\\\":\\\"Implement citation and document drilldown views using backend document and chunk APIs, preserving `document_id`, `chunk_id`, section/page/sheet references, and supporting snippets.\\\"},{\\\"id\\\":\\\"S014.7\\\",\\\"title\\\":\\\"Add focused validation coverage\\\",\\\"description\\\":\\\"Add frontend contract/state tests and backend-integrated evidence tests covering successful grounded answers, no-evidence behavior, error envelopes, and citation traceability.\\\"}],\\\"acceptance_criteria\\\":[\\\"Users can submit product queries from the frontend through the FastAPI backend.\\\",\\\"The UI renders loading, success, no-evidence, and error states explicitly.\\\",\\\"Grounded answers expose route, confidence, trace summary, and citations.\\\",\\\"Citation and document drilldown use backend APIs only and preserve traceability.\\\"],\\\"quality_gates\\\":[\\\"retrieval tests\\\",\\\"response contract tests\\\",\\\"citation integrity tests\\\",\\\"schema validation\\\",\\\"evaluator review\\\"],\\\"requires_evaluator\\\":true}\",\n  \"summary\": \"Worker `codex-planner` finished with exit code 0.\",\n  \"timestamp\": \"2026-04-29T17:36:19.803018+00:00\",\n  \"worker\": \"codex-planner\"\n}\n\nRepair context JSON:\n{}"
+        ],
+        "description": "OpenAI Codex generator using GPT-5.5 with high reasoning effort through the WSL wrapper and direct-write mode for repository edits.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_focus": [
+            "Frontend submits product queries through the typed FastAPI client only.",
+            "UI renders loading, grounded success, no-evidence refusal, and error-envelope states explicitly.",
+            "Grounded answers expose answer text, route, confidence, trace summary, citation count, citation ids, section/page references, and retrieval scores.",
+            "Citation drilldown calls GET /documents/{id} and GET /documents/{id}/chunks with the selected access profile to preserve backend authorization and traceability."
+          ],
+          "changed_files": [
+            "apps/frontend/src/pages/ProductQueryShellPage.tsx",
+            "apps/frontend/src/styles/global.css"
+          ],
+          "generation_mode": "implementation",
+          "human_review_notes": [
+            "Created story branch feature/S014-deliver-product-query-ui from phase/product-query-ui-and-frontend-integration.",
+            "The workspace already had many unrelated modified files before this story; this implementation intentionally changed only the product query page and shared frontend styles.",
+            "The product query UI remains gated by enable_product_query_ui as required.",
+            "Evaluator review is still required by the S014 contract before merge."
+          ],
+          "implementation_targets": [
+            "apps/frontend/src/pages/ProductQueryShellPage.tsx",
+            "apps/frontend/src/styles/global.css"
+          ],
+          "remaining_risks": [
+            "npm install was needed to restore the missing Rollup Linux optional dependency in local node_modules before Vite could build.",
+            "npm audit reports 3 existing frontend dependency vulnerabilities; not addressed because dependency upgrades are outside this story scope."
+          ],
+          "repair_findings": [],
+          "scope_summary": "Implemented the feature-flagged product query UI with backend-loaded access profiles, query submission to POST /queries, explicit loading/success/no-evidence/error states, grounded answer metadata, citation rendering, and backend-backed document/chunk drilldown.",
+          "story_id": "S014",
+          "tests_ran": [
+            "npm run typecheck",
+            "npm run build",
+            "pytest tests/test_query_api.py tests/test_query_service.py",
+            "pytest tests/test_embedding_retrieval.py tests/test_query_graph.py tests/test_prd_contracts.py",
+            "git diff --check -- apps/frontend/src/pages/ProductQueryShellPage.tsx apps/frontend/src/styles/global.css"
+          ]
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "    \"apps/frontend/src/styles/global.css\"\n  ],\n  \"human_review_notes\": [\n    \"Created story branch feature/S014-deliver-product-query-ui from phase/product-query-ui-and-frontend-integration.\",\n    \"The workspace already had many unrelated modified files before this story; this implementation intentionally changed only the product query page and shared frontend styles.\",\n    \"The product query UI remains gated by enable_product_query_ui as required.\",\n    \"Evaluator review is still required by the S014 contract before merge.\"\n  ],\n  \"tests_ran\": [\n    \"npm run typecheck\",\n    \"npm run build\",\n    \"pytest tests/test_query_api.py tests/test_query_service.py\",\n    \"pytest tests/test_embedding_retrieval.py tests/test_query_graph.py tests/test_prd_contracts.py\",\n    \"git diff --check -- apps/frontend/src/pages/ProductQueryShellPage.tsx apps/frontend/src/styles/global.css\"\n  ],\n  \"remaining_risks\": [\n    \"npm install was needed to restore the missing Rollup Linux optional dependency in local node_modules before Vite could build.\",\n    \"npm audit reports 3 existing frontend dependency vulnerabilities; not addressed because dependency upgrades are outside this story scope.\"\n  ]\n}",
+        "summary": "Worker `codex-generator` finished with exit code 0.",
+        "timestamp": "2026-04-29T17:43:52.400328+00:00",
+        "worker": "codex-generator"
+      },
+      "history": [
+        {
+          "status": "completed",
+          "step": "advance_story",
+          "timestamp": "2026-04-29T17:44:19.866654+00:00"
+        }
+      ],
+      "human_review_output": {},
+      "human_review_required": false,
+      "human_review_status": "not_required",
+      "max_rounds": 2,
+      "planner_output": {
+        "command": [
+          "python",
+          "scripts/codex_wsl_worker.py",
+          "--model",
+          "gpt-5.5",
+          "--reasoning-effort",
+          "xhigh",
+          "You are the planner worker for a harness-driven software project.\nRead AGENTS.md first, then read the required design inputs for this story before planning.\nRead the story contract below and return only JSON.\nRequired JSON keys: story_id, phase_id, title, goal, recommended_subtasks, acceptance_criteria, quality_gates, requires_evaluator.\nDo not add prose outside the JSON object.\n\nStory ID: S014\nRequired design inputs:\n- docs/product-spec.md\n- docs/architecture.md\n- docs/retrieval-design.md\n- docs/ui-spec.md\n\nRepository workflow:\n- working_branch_pattern: feature/<story-id>-<slug>\n- merge_target: phase/product-query-ui-and-frontend-integration\n- requires_phase_branch: True\n- remote_sync_on_phase_completion: True\n- phase-complete work must be synchronized to origin after validation\nContract JSON:\n{\n  \"acceptance_criteria\": [\n    \"Users can submit product queries from the frontend through the FastAPI backend\",\n    \"The UI renders loading, success, no-evidence, and error states explicitly\",\n    \"Grounded answers expose route, confidence, trace summary, and citations\",\n    \"Citation and document drilldown use backend APIs only and preserve traceability\"\n  ],\n  \"design_inputs\": [\n    \"docs/product-spec.md\",\n    \"docs/architecture.md\",\n    \"docs/retrieval-design.md\",\n    \"docs/ui-spec.md\"\n  ],\n  \"external_dependencies\": [\n    \"React SPA frontend\",\n    \"FastAPI query APIs\"\n  ],\n  \"feature_flags\": [\n    \"enable_product_query_ui\"\n  ],\n  \"goal\": \"Provide the first end-user query experience over the backend APIs with grounded answers and evidence drilldown.\",\n  \"in_scope\": [\n    \"Implement the main product query page\",\n    \"Support loading, success, no-evidence, and error states\",\n    \"Render grounded answer details including route, confidence, trace summary, and citation count\",\n    \"Add citation drilldown and document result drilldown\",\n    \"Use backend APIs only for querying and evidence views\"\n  ],\n  \"merge_target\": \"phase/product-query-ui-and-frontend-integration\",\n  \"out_of_scope\": [\n    \"Operator console pages\",\n    \"Enterprise login\",\n    \"In-browser direct connector calls\",\n    \"Generative UI experiments outside the documented response shape\"\n  ],\n  \"phase_id\": \"PHASE-5\",\n  \"quality_gates\": [\n    \"retrieval tests\",\n    \"response contract tests\",\n    \"citation integrity tests\",\n    \"schema validation\",\n    \"evaluator review\"\n  ],\n  \"remote_sync_on_phase_completion\": true,\n  \"requires_evaluator\": true,\n  \"requires_phase_branch\": true,\n  \"runtime_defaults\": {\n    \"evidence_drilldown_mode\": \"backend_backed\",\n    \"query_ui_mode\": \"product_surface\",\n    \"ui_priority\": \"product_query_first\"\n  },\n  \"story_id\": \"S014\",\n  \"title\": \"Deliver product query UI\",\n  \"working_branch_pattern\": \"feature/<story-id>-<slug>\"\n}"
+        ],
+        "description": "OpenAI Codex planner using GPT-5.5 with xhigh reasoning effort through the WSL wrapper.",
+        "exit_code": 0,
+        "input_mode": "prompt-arg",
+        "mode": "command",
+        "output": {
+          "acceptance_criteria": [
+            "Users can submit product queries from the frontend through the FastAPI backend.",
+            "The UI renders loading, success, no-evidence, and error states explicitly.",
+            "Grounded answers expose route, confidence, trace summary, and citations.",
+            "Citation and document drilldown use backend APIs only and preserve traceability."
+          ],
+          "goal": "Provide the first end-user query experience over the backend APIs with grounded answers and evidence drilldown.",
+          "phase_id": "PHASE-5",
+          "quality_gates": [
+            "retrieval tests",
+            "response contract tests",
+            "citation integrity tests",
+            "schema validation",
+            "evaluator review"
+          ],
+          "recommended_subtasks": [
+            {
+              "description": "Create `feature/S014-deliver-product-query-ui` from `phase/product-query-ui-and-frontend-integration`; keep the product query surface gated by `enable_product_query_ui`.",
+              "id": "S014.1",
+              "title": "Prepare branch and feature flag"
+            },
+            {
+              "description": "Inspect existing FastAPI query and document endpoints, then add or update frontend API client types for `POST /queries`, `GET /documents/{id}`, and `GET /documents/{id}/chunks` without direct database or connector access.",
+              "id": "S014.2",
+              "title": "Align frontend API contracts"
+            },
+            {
+              "description": "Build the end-user query page with question input, supported query mode controls, submit behavior, request validation, and backend-backed query execution.",
+              "id": "S014.3",
+              "title": "Implement main product query page"
+            },
+            {
+              "description": "Render loading, grounded success, no-evidence refusal, and AI-friendly error envelope states as first-class UI states.",
+              "id": "S014.4",
+              "title": "Render explicit query states"
+            },
+            {
+              "description": "Show answer text, route, confidence, trace summary, citation count, and cited evidence metadata from the backend response.",
+              "id": "S014.5",
+              "title": "Render grounded answer details"
+            },
+            {
+              "description": "Implement citation and document drilldown views using backend document and chunk APIs, preserving `document_id`, `chunk_id`, section/page/sheet references, and supporting snippets.",
+              "id": "S014.6",
+              "title": "Add evidence drilldown"
+            },
+            {
+              "description": "Add frontend contract/state tests and backend-integrated evidence tests covering successful grounded answers, no-evidence behavior, error envelopes, and citation traceability.",
+              "id": "S014.7",
+              "title": "Add focused validation coverage"
+            }
+          ],
+          "requires_evaluator": true,
+          "story_id": "S014",
+          "title": "Deliver product query UI"
+        },
+        "output_mode": "json",
+        "status": "completed",
+        "stderr_tail": "",
+        "stdout_tail": "{\"story_id\":\"S014\",\"phase_id\":\"PHASE-5\",\"title\":\"Deliver product query UI\",\"goal\":\"Provide the first end-user query experience over the backend APIs with grounded answers and evidence drilldown.\",\"recommended_subtasks\":[{\"id\":\"S014.1\",\"title\":\"Prepare branch and feature flag\",\"description\":\"Create `feature/S014-deliver-product-query-ui` from `phase/product-query-ui-and-frontend-integration`; keep the product query surface gated by `enable_product_query_ui`.\"},{\"id\":\"S014.2\",\"title\":\"Align frontend API contracts\",\"description\":\"Inspect existing FastAPI query and document endpoints, then add or update frontend API client types for `POST /queries`, `GET /documents/{id}`, and `GET /documents/{id}/chunks` without direct database or connector access.\"},{\"id\":\"S014.3\",\"title\":\"Implement main product query page\",\"description\":\"Build the end-user query page with question input, supported query mode controls, submit behavior, request validation, and backend-backed query execution.\"},{\"id\":\"S014.4\",\"title\":\"Render explicit query states\",\"description\":\"Render loading, grounded success, no-evidence refusal, and AI-friendly error envelope states as first-class UI states.\"},{\"id\":\"S014.5\",\"title\":\"Render grounded answer details\",\"description\":\"Show answer text, route, confidence, trace summary, citation count, and cited evidence metadata from the backend response.\"},{\"id\":\"S014.6\",\"title\":\"Add evidence drilldown\",\"description\":\"Implement citation and document drilldown views using backend document and chunk APIs, preserving `document_id`, `chunk_id`, section/page/sheet references, and supporting snippets.\"},{\"id\":\"S014.7\",\"title\":\"Add focused validation coverage\",\"description\":\"Add frontend contract/state tests and backend-integrated evidence tests covering successful grounded answers, no-evidence behavior, error envelopes, and citation traceability.\"}],\"acceptance_criteria\":[\"Users can submit product queries from the frontend through the FastAPI backend.\",\"The UI renders loading, success, no-evidence, and error states explicitly.\",\"Grounded answers expose route, confidence, trace summary, and citations.\",\"Citation and document drilldown use backend APIs only and preserve traceability.\"],\"quality_gates\":[\"retrieval tests\",\"response contract tests\",\"citation integrity tests\",\"schema validation\",\"evaluator review\"],\"requires_evaluator\":true}",
+        "summary": "Worker `codex-planner` finished with exit code 0.",
+        "timestamp": "2026-04-29T17:36:19.803018+00:00",
+        "worker": "codex-planner"
+      },
+      "quality_gate_output": {
+        "gates": [
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "retrieval tests",
+            "status": "passed",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.137s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `retrieval tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "response contract tests",
+            "status": "passed",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.075s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `response contract tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-p",
+              "test_query_service.py",
+              "-v"
+            ],
+            "exit_code": 0,
+            "gate": "citation integrity tests",
+            "status": "passed",
+            "stderr_tail": "Ensure single-hop questions stay on the deterministic path. ... ok\ntest_stale_permissions_default_to_deny (test_query_service.QueryServiceTests.test_stale_permissions_default_to_deny)\nEnsure stale permission metadata produces a grounded refusal. ... ok\ntest_unauthorized_evidence_is_removed_before_answering (test_query_service.QueryServiceTests.test_unauthorized_evidence_is_removed_before_answering)\nEnsure unauthorized evidence does not appear in answers or citations. ... ok\ntest_assemble_citations_drops_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_assemble_citations_drops_unauthorized_evidence)\nEnsure citation assembly only keeps authorized verifiable evidence. ... ok\ntest_fetch_chunk_returns_none_for_unauthorized_evidence (test_query_service.RuntimeToolRegistryTests.test_fetch_chunk_returns_none_for_unauthorized_evidence)\nEnsure fetch_chunk denies restricted or stale chunks. ... ok\ntest_fetch_document_context_filters_unauthorized_neighbors (test_query_service.RuntimeToolRegistryTests.test_fetch_document_context_filters_unauthorized_neighbors)\nEnsure document context stays within authorized current-permission chunks. ... ok\ntest_filter_by_metadata_preserves_authorization_boundaries (test_query_service.RuntimeToolRegistryTests.test_filter_by_metadata_preserves_authorization_boundaries)\nEnsure metadata filtering cannot reintroduce unauthorized evidence. ... ok\ntest_search_documents_filters_unauthorized_results (test_query_service.RuntimeToolRegistryTests.test_search_documents_filters_unauthorized_results)\nEnsure search_documents only returns authorized current-permission evidence. ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 0.071s\n\nOK",
+            "stdout_tail": "",
+            "summary": "Gate `citation integrity tests` passed with exit code 0."
+          },
+          {
+            "command": [
+              "C:\\Python314\\python.exe",
+              "scripts/quality_gate.py"
+            ],
+            "exit_code": 0,
+            "gate": "schema validation",
+            "status": "passed",
+            "stderr_tail": "",
+            "stdout_tail": "[PASS] Repository quality gate completed successfully.",
+            "summary": "Gate `schema validation` passed with exit code 0."
+          },
+          {
+            "command": null,
+            "exit_code": null,
+            "gate": "evaluator review",
+            "status": "skipped",
+            "stderr_tail": "",
+            "stdout_tail": "",
+            "summary": "Evaluator review runs as a dedicated harness worker step."
+          }
+        ],
+        "passed": true,
+        "started_at": "2026-04-29T17:43:59.008426+00:00",
+        "status": "passed",
+        "summary": "Completed 5 quality gates: 4 passed, 0 failed, 1 skipped."
+      },
+      "quality_gate_passed": true,
+      "reports": {
+        "evaluator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S014-evaluator.json",
+        "generator": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S014-generator.json",
+        "planner": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S014-planner.json",
+        "quality_gates": "C:\\Users\\YuZh\\OneDrive - Government of Ontario\\Desktop\\knowledge_base_harness_engineering\\tasks\\reports\\S014-quality-gates.json"
+      },
+      "requires_evaluator": true,
+      "review_decision": null,
+      "review_history": [],
+      "review_notes": "",
+      "round_number": 1,
+      "status": "completed",
+      "story_id": "S014"
     }
   },
-  "updated_at": "2026-04-29T14:12:59.373637+00:00"
+  "updated_at": "2026-04-29T17:44:19.869931+00:00"
 }
