@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 from apps.backend.app.api.dependencies import build_query_service
 from apps.backend.app.models.domain import QueryInput, QueryRoute
 from apps.backend.app.services.feature_flags import FeatureFlagService
 from apps.backend.app.services.retrieval import PgvectorBackedRetriever
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FEATURE_FLAG_SEED_PATH = (
@@ -27,7 +26,10 @@ class FeatureFlagServiceTests(unittest.TestCase):
 
         self.temp_dir = tempfile.TemporaryDirectory()
         self.storage_path = Path(self.temp_dir.name) / "feature_flags.json"
-        self.storage_path.write_text(FEATURE_FLAG_SEED_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+        self.storage_path.write_text(
+            FEATURE_FLAG_SEED_PATH.read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
         self.service = FeatureFlagService(storage_path=self.storage_path)
 
     def tearDown(self) -> None:
@@ -119,6 +121,14 @@ class FeatureFlagServiceTests(unittest.TestCase):
         self.assertFalse(flag.default_enabled)
         self.assertFalse(flag.current_enabled)
 
+    def test_operator_console_ui_flag_defaults_off(self) -> None:
+        """Ensure the operator console stays dark until explicitly enabled."""
+
+        flag = self.service.get_flag("enable_operator_console_ui")
+        self.assertEqual(flag.owner, "operator-console")
+        self.assertFalse(flag.default_enabled)
+        self.assertFalse(flag.current_enabled)
+
     def test_live_connector_env_failures_are_returned_as_query_error_envelopes(self) -> None:
         """Ensure live-connector startup failures stay structured inside query results."""
 
@@ -128,7 +138,9 @@ class FeatureFlagServiceTests(unittest.TestCase):
                 flag_overrides={"enable_live_google_drive_connector": True},
             )
 
-        result = query_service.run_query(QueryInput(question="What document formats are supported?"))
+        result = query_service.run_query(
+            QueryInput(question="What document formats are supported?")
+        )
         self.assertEqual(result.errors[0].error_code, "google_drive.missing_folder_id")
 
 

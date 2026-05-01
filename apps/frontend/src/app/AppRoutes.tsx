@@ -4,7 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./AppShell";
 import type { BootstrapLoadState } from "./useBootstrap";
 import { NotFoundPage } from "../pages/NotFoundPage";
-import { OperatorConsolePlaceholderPage } from "../pages/OperatorConsolePlaceholderPage";
+import { OperatorConsolePage } from "../pages/OperatorConsolePage";
 import { ProductQueryShellPage } from "../pages/ProductQueryShellPage";
 
 /**
@@ -31,7 +31,10 @@ export function AppRoutes(props: AppRoutesProps): ReactElement {
           path="/product"
           element={<ProductQueryShellPage bootstrapState={bootstrapState} />}
         />
-        <Route path="/operator" element={<OperatorConsolePlaceholderPage />} />
+        <Route
+          path="/operator"
+          element={<OperatorConsolePage bootstrapState={bootstrapState} />}
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

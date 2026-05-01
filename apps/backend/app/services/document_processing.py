@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import io
 import re
 import zipfile
@@ -15,7 +16,6 @@ from xml.etree.ElementTree import ParseError
 from apps.backend.app.core.errors import raise_ai_friendly_error
 from apps.backend.app.interfaces.parsers import DocumentParser
 from apps.backend.app.services.query_processing import tokenize_text
-
 
 WORD_NAMESPACE = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 SPREADSHEET_NAMESPACE = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
@@ -289,7 +289,10 @@ class FormatAwareDocumentParser(DocumentParser):
                         text=sheet_text,
                         section_path=f"root/{self._slugify(sheet_name)}",
                         page_or_sheet_ref=f"sheet-{sheet_name}",
-                        metadata={"doc_type": metadata.get("doc_type", "xlsx"), "sheet": sheet_name},
+                        metadata={
+                            "doc_type": metadata.get("doc_type", "xlsx"),
+                            "sheet": sheet_name,
+                        },
                     )
                 )
         return sections
@@ -299,7 +302,7 @@ class FormatAwareDocumentParser(DocumentParser):
         content: bytes,
         metadata: dict[str, Any],
     ) -> list[ParsedSection]:
-        """Parse PDF-like content streams into readable page sections.
+        """Parse PDF content into readable page sections.
 
         Args:
             content: The source PDF bytes.
@@ -308,6 +311,10 @@ class FormatAwareDocumentParser(DocumentParser):
         Returns:
             list[ParsedSection]: One readable section per extracted page.
         """
+
+        pymupdf_sections = self._parse_pdf_with_pymupdf(content=content, metadata=metadata)
+        if pymupdf_sections:
+            return pymupdf_sections
 
         decoded_pdf = content.decode("latin-1", errors="ignore")
         page_segments = [
@@ -323,7 +330,7 @@ class FormatAwareDocumentParser(DocumentParser):
                 if fragment.strip()
             ]
             page_text = " ".join(text_fragments).strip()
-            if not page_text:
+            if not self._is_readable_text(page_text):
                 continue
             sections.append(
                 ParsedSection(
@@ -338,6 +345,49 @@ class FormatAwareDocumentParser(DocumentParser):
                 )
             )
         return sections
+
+    def _parse_pdf_with_pymupdf(
+        self,
+        content: bytes,
+        metadata: dict[str, Any],
+    ) -> list[ParsedSection]:
+        """Extract readable PDF text through PyMuPDF when it is available.
+
+        Args:
+            content: The source PDF bytes.
+            metadata: Source metadata used for default section references.
+
+        Returns:
+            list[ParsedSection]: Readable PDF page sections, or an empty list when
+            PyMuPDF cannot extract usable text.
+        """
+
+        try:
+            fitz = importlib.import_module("fitz")
+            pdf_document = fitz.open(stream=content, filetype="pdf")
+        except Exception:
+            return []
+        try:
+            sections: list[ParsedSection] = []
+            for page_index, page in enumerate(pdf_document, start=1):
+                page_text = " ".join(str(page.get_text("text")).split())
+                if not self._is_readable_text(page_text):
+                    continue
+                sections.append(
+                    ParsedSection(
+                        text=page_text,
+                        section_path=str(
+                            metadata.get("default_section_path", f"root/page-{page_index}")
+                        ),
+                        page_or_sheet_ref=str(
+                            metadata.get("default_page_or_sheet_ref", f"page-{page_index}")
+                        ),
+                        metadata={"doc_type": metadata.get("doc_type", "pdf")},
+                    )
+                )
+            return sections
+        finally:
+            pdf_document.close()
 
     def _build_single_section(self, text: str, metadata: dict[str, Any]) -> ParsedSection:
         """Wrap a single extracted text body into one section payload.
@@ -376,6 +426,30 @@ class FormatAwareDocumentParser(DocumentParser):
         except UnicodeDecodeError:
             return content.decode("latin-1", errors="ignore")
 
+    def _is_readable_text(self, text: str) -> bool:
+        """Determine whether extracted text is usable for indexing.
+
+        Args:
+            text: Candidate text extracted from a source document.
+
+        Returns:
+            bool: True when the text has enough readable characters and tokens.
+        """
+
+        normalized_text = " ".join(text.split())
+        if not normalized_text:
+            return False
+        printable_characters = sum(
+            1 for character in normalized_text if character.isprintable() or character.isspace()
+        )
+        ascii_letters = sum(
+            1 for character in normalized_text if character.isascii() and character.isalpha()
+        )
+        printable_ratio = printable_characters / max(1, len(normalized_text))
+        return printable_ratio >= 0.85 and (
+            ascii_letters >= 2 or len(tokenize_text(normalized_text)) >= 2
+        )
+
     def _read_shared_strings(self, archive: zipfile.ZipFile) -> list[str]:
         """Load XLSX shared strings when present.
 
@@ -392,8 +466,7 @@ class FormatAwareDocumentParser(DocumentParser):
         values: list[str] = []
         for node in xml_root.findall(".//s:si", SPREADSHEET_NAMESPACE):
             fragments = [
-                text_node.text or ""
-                for text_node in node.findall(".//s:t", SPREADSHEET_NAMESPACE)
+                text_node.text or "" for text_node in node.findall(".//s:t", SPREADSHEET_NAMESPACE)
             ]
             values.append("".join(fragments))
         return values
@@ -425,7 +498,9 @@ class FormatAwareDocumentParser(DocumentParser):
                 cell_text = value_node.text
                 if cell_node.attrib.get("t") == "s":
                     cell_index = int(cell_text)
-                    row_values.append(shared_strings[cell_index] if cell_index < len(shared_strings) else "")
+                    row_values.append(
+                        shared_strings[cell_index] if cell_index < len(shared_strings) else ""
+                    )
                 else:
                     row_values.append(cell_text)
             rows.append(row_values)

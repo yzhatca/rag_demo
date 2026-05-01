@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from dataclasses import asdict
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -19,9 +21,8 @@ from apps.backend.app.core.settings import ApiSettings
 from apps.backend.app.evals.service import EvalService
 from apps.backend.app.main import app, build_application
 from apps.backend.app.models.domain import ProviderReadiness
-from apps.backend.app.services.feature_flags import FeatureFlagService
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
+from apps.backend.app.services.access_profiles import AccessProfileService
+from apps.backend.app.services.feature_flags import DEFAULT_FEATURE_FLAGS, FeatureFlagService
 
 
 class QueryApiTests(unittest.TestCase):
@@ -33,9 +34,12 @@ class QueryApiTests(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.feature_flag_path = Path(self.temp_dir.name) / "feature_flags.json"
         self.feature_flag_path.write_text(
-            (
-                REPO_ROOT / "apps" / "backend" / "app" / "evals" / "data" / "feature_flags.json"
-            ).read_text(encoding="utf-8"),
+            json.dumps(
+                {"flags": [asdict(item) for item in DEFAULT_FEATURE_FLAGS]},
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
             encoding="utf-8",
         )
         self.eval_runs_path = Path(self.temp_dir.name) / "eval_runs.json"
@@ -116,6 +120,23 @@ class QueryApiTests(unittest.TestCase):
         self.assertNotIn("principal:", serialized_payload)
         self.assertNotIn("group:", serialized_payload)
         self.assertNotIn("token", serialized_payload.lower())
+
+    def test_local_operator_profile_can_map_configured_drive_principals(self) -> None:
+        """Ensure local POC profiles can represent real source permission principals."""
+
+        with patch.dict(
+            "os.environ",
+            {
+                "LOCAL_OPERATOR_SOURCE_PRINCIPALS": (
+                    "yzharsenal@example.com, principal:user:yzhatca@example.com"
+                )
+            },
+        ):
+            access_context = AccessProfileService.build_default().resolve_context("local-operator")
+
+        self.assertIn("principal:local-operator", access_context.source_principals)
+        self.assertIn("principal:user:yzharsenal@example.com", access_context.source_principals)
+        self.assertIn("principal:user:yzhatca@example.com", access_context.source_principals)
 
     def test_queries_endpoint_requires_valid_access_profile(self) -> None:
         """Ensure missing or invalid access profiles fail with AI-friendly envelopes."""

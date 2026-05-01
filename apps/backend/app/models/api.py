@@ -314,12 +314,15 @@ class IngestionDocumentModel(BaseModel):
     document_id: str
     external_id: str
     title: str
+    status: str
+    document_version: str
     source_path: str
     mime_type: str
     modified_time: str
     permissions_ref: str
     permissions_status: str
     metadata: dict[str, Any] = Field(default_factory=dict)
+    error: ErrorEnvelopeModel | None = None
 
     @classmethod
     def from_record(cls, record: IngestionDocumentRecord) -> IngestionDocumentModel:
@@ -336,12 +339,19 @@ class IngestionDocumentModel(BaseModel):
             document_id=record.document_id,
             external_id=record.external_id,
             title=record.title,
+            status=record.status,
+            document_version=record.document_version,
             source_path=record.source_path,
             mime_type=record.mime_type,
             modified_time=record.modified_time,
             permissions_ref=record.permissions_ref,
             permissions_status=record.permissions_status,
             metadata=record.metadata,
+            error=(
+                ErrorEnvelopeModel.from_domain(record.error)
+                if record.error is not None
+                else None
+            ),
         )
 
 
@@ -378,6 +388,12 @@ class IngestionJobStatusResponse(BaseModel):
             documents=[IngestionDocumentModel.from_record(item) for item in record.documents],
             errors=[ErrorEnvelopeModel.from_domain(item) for item in record.errors],
         )
+
+
+class IngestionJobListResponse(BaseModel):
+    """List response for operator ingestion jobs."""
+
+    jobs: list[IngestionJobStatusResponse]
 
 
 class DocumentResponse(BaseModel):

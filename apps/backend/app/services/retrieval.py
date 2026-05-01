@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Protocol, cast
+from typing import Any, Protocol, cast
 
 from apps.backend.app.connectors.google_drive import (
     GoogleDriveConnector,
@@ -20,6 +21,38 @@ from apps.backend.app.models.domain import ChunkEvidence, UserAccessContext
 from apps.backend.app.services.document_processing import FormatAwareDocumentParser
 from apps.backend.app.services.embeddings import BgeM3EmbeddingProvider
 from apps.backend.app.services.query_processing import tokenize_text
+
+TITLE_EXACT_MATCH_BONUS = 0.22
+TITLE_TOKEN_OVERLAP_BONUS = 0.12
+
+
+def title_match_bonus(query_text: str, title: str) -> float:
+    """Compute a ranking boost when the query explicitly names a document title.
+
+    Args:
+        query_text: The normalized retrieval query.
+        title: The candidate document or chunk title.
+
+    Returns:
+        float: A bounded score bonus for exact or strong title-token matches.
+    """
+
+    query_tokens = tokenize_text(query_text)
+    title_tokens = tokenize_text(title)
+    if not query_tokens or not title_tokens:
+        return 0.0
+    normalized_query = " ".join(query_tokens)
+    normalized_title = " ".join(title_tokens)
+    if normalized_title and normalized_title in normalized_query:
+        return TITLE_EXACT_MATCH_BONUS
+    title_token_set = set(title_tokens)
+    overlap_ratio = len(set(query_tokens).intersection(title_token_set)) / max(
+        1,
+        len(title_token_set),
+    )
+    if overlap_ratio >= 0.8:
+        return TITLE_TOKEN_OVERLAP_BONUS
+    return 0.0
 
 
 class Retriever(Protocol):
@@ -86,7 +119,7 @@ class ConnectorBackedRetriever:
     connector: RepositoryConnector
 
     @classmethod
-    def build_default(cls) -> "ConnectorBackedRetriever":
+    def build_default(cls) -> ConnectorBackedRetriever:
         """Build the default Google Drive-backed retriever.
 
         Returns:
@@ -141,7 +174,11 @@ class ConnectorBackedRetriever:
                     continue
                 lexical_score = overlap_score / max(1, len(query_tokens))
                 metadata_bonus = self._metadata_bonus(metadata=chunk_metadata, filters=filters)
-                adjusted_score = min(0.99, 0.45 + lexical_score * 0.45 + metadata_bonus)
+                title_bonus = title_match_bonus(query_text=query, title=chunk_title)
+                adjusted_score = min(
+                    0.99,
+                    0.45 + lexical_score * 0.45 + metadata_bonus + title_bonus,
+                )
                 results.append(
                     self._chunk_to_evidence(
                         document=document,
@@ -528,7 +565,10 @@ class InMemoryPgvectorStore:
         query_tokens = set(tokenize_text(query_text))
         candidates: list[ChunkEvidence] = []
         for chunk_id, chunk in self.chunks.items():
-            if not self._is_document_authorized(metadata=chunk.metadata, access_context=access_context):
+            if not self._is_document_authorized(
+                metadata=chunk.metadata,
+                access_context=access_context,
+            ):
                 continue
             if not self._matches_filters(metadata=chunk.metadata, filters=filters):
                 continue
@@ -546,7 +586,13 @@ class InMemoryPgvectorStore:
             if cosine_score <= 0 and lexical_score == 0:
                 continue
             normalized_score = round(
-                min(0.99, 0.35 + cosine_score * 0.3 + lexical_score * 0.34),
+                min(
+                    0.99,
+                    0.35
+                    + cosine_score * 0.3
+                    + lexical_score * 0.34
+                    + title_match_bonus(query_text=query_text, title=chunk.title),
+                ),
                 4,
             )
             candidates.append(self._chunk_to_evidence(chunk=chunk, score=normalized_score))
@@ -696,7 +742,9 @@ class InMemoryPgvectorStore:
 
         if len(left) != len(right):
             return 0.0
-        dot_product = sum(left_value * right_value for left_value, right_value in zip(left, right))
+        dot_product = sum(
+            left_value * right_value for left_value, right_value in zip(left, right, strict=True)
+        )
         left_magnitude = math.sqrt(sum(component * component for component in left))
         right_magnitude = math.sqrt(sum(component * component for component in right))
         if left_magnitude == 0 or right_magnitude == 0:
@@ -715,7 +763,7 @@ class PgvectorBackedRetriever:
     _indexed: bool = field(default=False, init=False, repr=False)
 
     @classmethod
-    def build_default(cls, connector: RepositoryConnector | None = None) -> "PgvectorBackedRetriever":
+    def build_default(cls, connector: RepositoryConnector | None = None) -> PgvectorBackedRetriever:
         """Build the default pgvector-style retriever for the local POC.
 
         Args:
@@ -845,7 +893,7 @@ class PgvectorBackedRetriever:
                 )
             except Exception as error:
                 self._raise_indexing_error(document_id=document_id, error=error)
-            for chunk_record, embedding in zip(chunk_records, embeddings):
+            for chunk_record, embedding in zip(chunk_records, embeddings, strict=True):
                 self.vector_store.upsert_chunk(
                     chunk=chunk_record,
                     embedding_record=ChunkEmbeddingRecord(
@@ -931,10 +979,20 @@ class PgvectorBackedRetriever:
             )
             chunk_records.append(
                 IndexedChunkRecord(
-                    chunk_id=str(chunk_descriptor.get("chunk_id", f"{document['document_id']}-chunk-{index + 1:03d}")),
+                    chunk_id=str(
+                        chunk_descriptor.get(
+                            "chunk_id",
+                            f"{document['document_id']}-chunk-{index + 1:03d}",
+                        )
+                    ),
                     document_id=str(document["document_id"]),
                     version_id=str(document.get("version_id", "v1")),
-                    title=str(chunk_descriptor.get("title", document.get("title", "Untitled document"))),
+                    title=str(
+                        chunk_descriptor.get(
+                            "title",
+                            document.get("title", "Untitled document"),
+                        )
+                    ),
                     text=str(parsed_section.get("text", "")),
                     source_system=str(document.get("source_system", "google_drive")),
                     section_path=str(
@@ -1107,7 +1165,12 @@ class InMemoryRetriever:
             if overlap_score == 0:
                 continue
             lexical_score = overlap_score / max(1, len(query_tokens))
-            adjusted_score = min(0.99, item.score + lexical_score * 0.2)
+            adjusted_score = min(
+                0.99,
+                item.score
+                + lexical_score * 0.2
+                + title_match_bonus(query_text=query, title=item.title),
+            )
             results.append(
                 ChunkEvidence(
                     document_id=item.document_id,

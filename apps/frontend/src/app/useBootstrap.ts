@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { ApiClientError } from "../api/client";
 import {
@@ -29,13 +29,11 @@ export function useAppBootstrap(): BootstrapLoadState {
   /**
    * Fetch and store the current backend bootstrap payload.
    */
-  const loadBootstrap = useEffectEvent(async (): Promise<void> => {
+  const loadBootstrap = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     try {
       const nextSnapshot = await loadAppBootstrap();
-      startTransition(() => {
-        setSnapshot(nextSnapshot);
-      });
+      setSnapshot(nextSnapshot);
       setErrorMessage(null);
     } catch (error) {
       const message =
@@ -46,7 +44,7 @@ export function useAppBootstrap(): BootstrapLoadState {
     } finally {
       setIsLoading(false);
     }
-  });
+  }, []);
 
   useEffect(() => {
     void loadBootstrap();

@@ -2,10 +2,70 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 
 from apps.backend.app.core.errors import raise_ai_friendly_error
 from apps.backend.app.models.domain import LocalAccessProfile, UserAccessContext
+
+DEFAULT_LOCAL_OPERATOR_SOURCE_PRINCIPALS = ["principal:local-operator"]
+DEFAULT_PROCUREMENT_REVIEWER_SOURCE_PRINCIPALS = ["principal:procurement-reviewer"]
+
+
+def _source_principals_from_env(env_key: str, defaults: list[str]) -> list[str]:
+    """Resolve local POC source principals from a comma-separated env var.
+
+    Args:
+        env_key: The environment variable containing source principals or emails.
+        defaults: Default principals that should always remain available.
+
+    Returns:
+        list[str]: Stable source principals for backend authorization checks.
+    """
+
+    raw_value = os.getenv(env_key, "")
+    configured_values = [
+        _normalize_source_principal(value)
+        for value in raw_value.replace(";", ",").split(",")
+        if value.strip()
+    ]
+    return _dedupe_principals([*defaults, *configured_values])
+
+
+def _normalize_source_principal(value: str) -> str:
+    """Normalize a local POC principal value into the source-authz shape.
+
+    Args:
+        value: A configured source principal or bare email address.
+
+    Returns:
+        str: A normalized principal compatible with Google Drive permission metadata.
+    """
+
+    normalized_value = value.strip().lower()
+    if "@" in normalized_value and ":" not in normalized_value:
+        return f"principal:user:{normalized_value}"
+    return normalized_value
+
+
+def _dedupe_principals(values: list[str]) -> list[str]:
+    """Deduplicate configured principals while preserving their declaration order.
+
+    Args:
+        values: Candidate principal values.
+
+    Returns:
+        list[str]: Unique non-empty principal values.
+    """
+
+    seen_values: set[str] = set()
+    deduped_values: list[str] = []
+    for value in values:
+        if not value or value in seen_values:
+            continue
+        seen_values.add(value)
+        deduped_values.append(value)
+    return deduped_values
 
 
 @dataclass(slots=True)
@@ -30,7 +90,10 @@ class AccessProfileService:
             source_systems=["google_drive"],
             access_context=UserAccessContext(
                 user_id="user:local-operator",
-                source_principals=["principal:local-operator"],
+                source_principals=_source_principals_from_env(
+                    env_key="LOCAL_OPERATOR_SOURCE_PRINCIPALS",
+                    defaults=DEFAULT_LOCAL_OPERATOR_SOURCE_PRINCIPALS,
+                ),
                 source_groups=["group:all-users"],
                 tenant_id="tenant:local-poc",
             ),
@@ -43,7 +106,10 @@ class AccessProfileService:
             source_systems=["google_drive"],
             access_context=UserAccessContext(
                 user_id="user:procurement-reviewer",
-                source_principals=["principal:procurement-reviewer"],
+                source_principals=_source_principals_from_env(
+                    env_key="PROCUREMENT_REVIEWER_SOURCE_PRINCIPALS",
+                    defaults=DEFAULT_PROCUREMENT_REVIEWER_SOURCE_PRINCIPALS,
+                ),
                 source_groups=["group:procurement"],
                 tenant_id="tenant:local-poc",
             ),

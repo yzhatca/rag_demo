@@ -119,6 +119,63 @@ export interface QueryResponse {
 }
 
 /**
+ * Request payload used to start an operator ingestion validation job.
+ */
+export interface IngestionJobCreateRequest {
+  connector: string;
+  mode: string;
+}
+
+/**
+ * Compact response returned when an ingestion job is created.
+ */
+export interface IngestionJobCreateResponse {
+  job_id: string;
+  status: string;
+  connector: string;
+  created_at: string;
+}
+
+/**
+ * Per-document ingestion outcome returned by the operator ingestion APIs.
+ */
+export interface IngestionDocumentResponse {
+  document_id: string;
+  external_id: string;
+  title: string;
+  status: string;
+  document_version: string;
+  source_path: string;
+  mime_type: string;
+  modified_time: string;
+  permissions_ref: string;
+  permissions_status: string;
+  metadata: Record<string, unknown>;
+  error: ErrorEnvelope | null;
+}
+
+/**
+ * Ingestion job status and outcome payload.
+ */
+export interface IngestionJobStatusResponse {
+  job_id: string;
+  status: string;
+  connector: string;
+  created_at: string;
+  source_cursor: string | null;
+  documents_seen: number;
+  documents: IngestionDocumentResponse[];
+  errors: ErrorEnvelope[];
+}
+
+/**
+ * List wrapper for operator ingestion jobs.
+ */
+export interface IngestionJobListResponse {
+  jobs: IngestionJobStatusResponse[];
+}
+
+/**
  * Document drilldown metadata returned by `/documents/{id}`.
  */
 export interface DocumentResponse {
