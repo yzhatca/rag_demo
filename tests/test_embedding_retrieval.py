@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import unittest
 from typing import cast
 
@@ -12,7 +13,12 @@ from apps.backend.app.services.answering import GroundedAnswerBuilder
 from apps.backend.app.services.document_processing import FormatAwareDocumentParser
 from apps.backend.app.services.embeddings import BgeM3EmbeddingProvider
 from apps.backend.app.services.query_service import QueryService
-from apps.backend.app.services.retrieval import InMemoryPgvectorStore, PgvectorBackedRetriever
+from apps.backend.app.services.retrieval import (
+    ChunkEmbeddingRecord,
+    IndexedChunkRecord,
+    InMemoryPgvectorStore,
+    PgvectorBackedRetriever,
+)
 from apps.backend.app.services.router import HybridQueryRouter
 
 
@@ -307,6 +313,37 @@ class EmbeddingRetrievalTests(unittest.TestCase):
             self.assertNotIn("<w:document", parsed_document["text"])
             self.assertNotIn("<worksheet", parsed_document["text"])
 
+    def test_real_pdf_text_is_extracted_without_binary_garbage(self) -> None:
+        """Ensure real PDF bytes are parsed through a text extractor when available."""
+
+        try:
+            fitz = importlib.import_module("fitz")
+        except Exception as error:
+            self.skipTest(f"PyMuPDF is not installed: {error}")
+        pdf_document = fitz.open()
+        try:
+            page = pdf_document.new_page()
+            page.insert_text(
+                (72, 72),
+                "University of Toronto course outline information sheet",
+            )
+            pdf_bytes = bytes(pdf_document.write())
+        finally:
+            pdf_document.close()
+
+        parsed_document = self.parser.parse(
+            content=pdf_bytes,
+            metadata={
+                "document_id": "doc-real-pdf",
+                "doc_type": "pdf",
+                "default_section_path": "root/page-1",
+                "default_page_or_sheet_ref": "page-1",
+            },
+        )
+
+        self.assertIn("University of Toronto course outline", parsed_document["text"])
+        self.assertNotIn("/B/E/G/N", parsed_document["text"])
+
     def test_pgvector_retrieval_returns_deterministic_top_k_from_stored_vectors(self) -> None:
         """Ensure stored vectors drive stable deterministic top-k retrieval."""
 
@@ -324,7 +361,9 @@ class EmbeddingRetrievalTests(unittest.TestCase):
             access_context=self.access_context,
         )
 
-        self.assertEqual([item.chunk_id for item in first_hits], [item.chunk_id for item in second_hits])
+        self.assertEqual(
+            [item.chunk_id for item in first_hits], [item.chunk_id for item in second_hits]
+        )
         self.assertEqual(first_hits[0].chunk_id, "chunk-001")
         self.assertEqual(first_hits[0].section_path, "root/supported-formats")
         self.assertEqual(first_hits[0].page_or_sheet_ref, "page-1")
@@ -338,6 +377,71 @@ class EmbeddingRetrievalTests(unittest.TestCase):
             )
         )
 
+    def test_pgvector_retrieval_boosts_explicit_title_matches(self) -> None:
+        """Ensure explicit filename queries prioritize matching document titles."""
+
+        vector_store = InMemoryPgvectorStore()
+        shared_metadata = {
+            "allowed_principals": ["user:tester"],
+            "permissions_status": "current",
+        }
+        vector_store.upsert_chunk(
+            chunk=IndexedChunkRecord(
+                chunk_id="chunk-course",
+                document_id="doc-course",
+                version_id="v1",
+                title="course-outline-template.docx",
+                text="Course outline policies and assignments.",
+                source_system="google_drive",
+                section_path="root/body",
+                page_or_sheet_ref=None,
+                token_count=5,
+                content_hash="course",
+                metadata=dict(shared_metadata),
+                order_index=0,
+            ),
+            embedding_record=ChunkEmbeddingRecord(
+                chunk_id="chunk-course",
+                embedding=[1.0, 0.0],
+                embedding_model="test",
+                vector_dimension=2,
+                backend_name="test",
+            ),
+        )
+        vector_store.upsert_chunk(
+            chunk=IndexedChunkRecord(
+                chunk_id="chunk-info",
+                document_id="doc-info",
+                version_id="v1",
+                title="infosheet.pdf",
+                text="Writing support details for CSC 301 assignments.",
+                source_system="google_drive",
+                section_path="root/body",
+                page_or_sheet_ref=None,
+                token_count=7,
+                content_hash="info",
+                metadata=dict(shared_metadata),
+                order_index=0,
+            ),
+            embedding_record=ChunkEmbeddingRecord(
+                chunk_id="chunk-info",
+                embedding=[0.92, 0.08],
+                embedding_model="test",
+                vector_dimension=2,
+                backend_name="test",
+            ),
+        )
+
+        results = vector_store.search(
+            query_text="please summarize infosheet.pdf",
+            query_embedding=[1.0, 0.0],
+            filters={},
+            top_k=2,
+            access_context=UserAccessContext(user_id="user:tester"),
+        )
+
+        self.assertEqual(results[0].title, "infosheet.pdf")
+
     def test_query_embeddings_use_the_same_provider_contract_as_chunk_embeddings(self) -> None:
         """Ensure query and chunk embeddings share the same provider and dimension."""
 
@@ -349,7 +453,9 @@ class EmbeddingRetrievalTests(unittest.TestCase):
             access_context=self.access_context,
         )
 
-        query_vector = retriever.embedding_provider.embed_query("What document formats are supported?")
+        query_vector = retriever.embedding_provider.embed_query(
+            "What document formats are supported?"
+        )
         stored_embedding = retriever.vector_store.chunk_embeddings["chunk-001"]
         self.assertEqual(len(query_vector), 1024)
         self.assertEqual(stored_embedding.vector_dimension, len(query_vector))
@@ -384,7 +490,9 @@ class EmbeddingRetrievalTests(unittest.TestCase):
             answer_builder=GroundedAnswerBuilder(),
         )
 
-        result = query_service.run_query(QueryInput(question="What document formats are supported?"))
+        result = query_service.run_query(
+            QueryInput(question="What document formats are supported?")
+        )
 
         self.assertEqual(result.errors[0].error_code, "embedding.count_mismatch")
         self.assertEqual(result.errors[0].context["document_id"], "doc-001")
@@ -423,7 +531,9 @@ class EmbeddingRetrievalTests(unittest.TestCase):
             answer_builder=GroundedAnswerBuilder(),
         )
 
-        result = query_service.run_query(QueryInput(question="What does the malformed document say?"))
+        result = query_service.run_query(
+            QueryInput(question="What does the malformed document say?")
+        )
         self.assertEqual(result.errors[0].error_code, "parsing.extraction_failed")
         self.assertEqual(result.errors[0].context["document_id"], "doc-malformed")
         self.assertEqual(result.errors[0].context["stage"], "run_deterministic_path")

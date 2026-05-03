@@ -20,6 +20,8 @@ export interface AppShellProps {
 export function AppShell(props: AppShellProps): ReactElement {
   const { bootstrapState } = props;
   const healthStatus = bootstrapState.snapshot?.health.status ?? "loading";
+  const isOperatorConsoleEnabled =
+    bootstrapState.snapshot?.isOperatorConsoleUiEnabled ?? false;
 
   return (
     <div className="app-shell">
@@ -39,12 +41,16 @@ export function AppShell(props: AppShellProps): ReactElement {
           >
             Product Surface
           </NavLink>
-          <NavLink
-            className={({ isActive }) => (isActive ? "nav-link nav-link-active" : "nav-link")}
-            to="/operator"
-          >
-            Operator Surface
-          </NavLink>
+          {isOperatorConsoleEnabled ? (
+            <NavLink
+              className={({ isActive }) =>
+                isActive ? "nav-link nav-link-active" : "nav-link"
+              }
+              to="/operator"
+            >
+              Operator Surface
+            </NavLink>
+          ) : null}
         </nav>
 
         <div className="status-card">

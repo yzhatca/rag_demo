@@ -8,6 +8,7 @@ export interface AppBootstrapSnapshot {
   health: HealthResponse;
   featureFlags: FeatureFlag[];
   isProductQueryUiEnabled: boolean;
+  isOperatorConsoleUiEnabled: boolean;
 }
 
 /**
@@ -28,6 +29,9 @@ export async function loadAppBootstrap(
     featureFlags: featureFlagList.flags,
     isProductQueryUiEnabled: featureFlagList.flags.some(
       (flag) => flag.flag_key === "enable_product_query_ui" && flag.current_enabled
+    ),
+    isOperatorConsoleUiEnabled: featureFlagList.flags.some(
+      (flag) => flag.flag_key === "enable_operator_console_ui" && flag.current_enabled
     )
   };
 }

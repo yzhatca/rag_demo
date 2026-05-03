@@ -298,6 +298,35 @@ class QueryServiceTests(unittest.TestCase):
         self.assertIn("Insufficient authorized evidence", result.answer)
         self.assertFalse(result.citations)
 
+    def test_low_relevance_evidence_returns_grounded_refusal(self) -> None:
+        """Ensure weak retrieval candidates are not promoted into answers."""
+
+        low_relevance_retriever = InMemoryRetriever(
+            corpus=[
+                ChunkEvidence(
+                    document_id="doc-weak",
+                    chunk_id="chunk-weak",
+                    title="Supported document formats",
+                    text="The platform supports PDF, DOCX, XLSX, Markdown, and TXT documents.",
+                    score=0.5,
+                    metadata={"permissions_status": "current"},
+                )
+            ]
+        )
+        query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=low_relevance_retriever,
+            answer_builder=GroundedAnswerBuilder(),
+        )
+
+        result = query_service.run_query(
+            QueryInput(question="Please describe the course outline for University of Toronto")
+        )
+
+        self.assertEqual(result.errors[0].error_code, "retrieval.no_evidence")
+        self.assertFalse(result.citations)
+        self.assertIn("dropped_low_relevance=1", result.trace_summary)
+
     def test_auto_mode_does_not_escalate_without_feature_flag(self) -> None:
         """Ensure deterministic mode remains the default baseline for simple requests."""
 
@@ -388,6 +417,45 @@ class QueryServiceTests(unittest.TestCase):
         self.assertIn("synthesis_model=llama-3.1-8b-instant", result.trace_summary)
         assert runtime_provider.recorded_calls is not None
         self.assertEqual(runtime_provider.recorded_calls[0][0], RuntimeLlmTask.SYNTHESIS)
+
+    def test_groq_synthesis_prompt_uses_bounded_evidence_excerpt(self) -> None:
+        """Ensure runtime synthesis does not send oversized chunks to the provider."""
+
+        runtime_provider = RecordingRuntimeProvider()
+        long_evidence = "University of Toronto course outline template details. " * 500
+        query_service = QueryService(
+            router=HybridQueryRouter(),
+            retriever=InMemoryRetriever(
+                corpus=[
+                    ChunkEvidence(
+                        document_id="doc-course",
+                        chunk_id="chunk-course",
+                        title="Course outline template",
+                        text=long_evidence,
+                        score=0.9,
+                        authorization_status="authorized",
+                        metadata={"permissions_status": "current"},
+                    )
+                ]
+            ),
+            answer_builder=GroundedAnswerBuilder(
+                llm_provider=runtime_provider,
+                enable_groq_runtime_answers=True,
+            ),
+            runtime_llm_provider=runtime_provider,
+            enable_groq_runtime_answers=True,
+        )
+
+        result = query_service.run_query(
+            QueryInput(question="Summarize the University of Toronto course outline template")
+        )
+
+        self.assertEqual(result.answer, "Grounded answer from Groq.")
+        assert runtime_provider.recorded_calls is not None
+        runtime_prompt = runtime_provider.recorded_calls[0][1]
+        self.assertLess(len(runtime_prompt), 2500)
+        self.assertIn("... [truncated]", runtime_prompt)
+        self.assertIn("University of Toronto course outline template", runtime_prompt)
 
     def test_agentic_reasoning_uses_default_reasoning_model(self) -> None:
         """Ensure bounded reasoning uses the default Groq reasoning model."""

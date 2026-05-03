@@ -4,6 +4,10 @@ import type {
   DocumentResponse,
   FeatureFlagListResponse,
   HealthResponse,
+  IngestionJobCreateRequest,
+  IngestionJobCreateResponse,
+  IngestionJobListResponse,
+  IngestionJobStatusResponse,
   QueryRequest,
   QueryResponse
 } from "./contracts";
@@ -87,6 +91,43 @@ export class BackendApiClient {
       },
       method: "POST"
     });
+  }
+
+  /**
+   * Load known operator ingestion jobs from the backend process.
+   *
+   * @returns The typed ingestion job list payload.
+   */
+  async listIngestionJobs(): Promise<IngestionJobListResponse> {
+    return this.request<IngestionJobListResponse>("ingestion/jobs");
+  }
+
+  /**
+   * Start a connector-backed ingestion validation job.
+   *
+   * @param payload The typed ingestion job creation request.
+   * @returns The compact created job payload.
+   */
+  async createIngestionJob(
+    payload: IngestionJobCreateRequest
+  ): Promise<IngestionJobCreateResponse> {
+    return this.request<IngestionJobCreateResponse>("ingestion/jobs", {
+      body: JSON.stringify(payload),
+      headers: {
+        "Content-Type": "application/json"
+      },
+      method: "POST"
+    });
+  }
+
+  /**
+   * Load one operator ingestion job status payload.
+   *
+   * @param jobId The ingestion job identifier.
+   * @returns The typed ingestion job status payload.
+   */
+  async getIngestionJob(jobId: string): Promise<IngestionJobStatusResponse> {
+    return this.request<IngestionJobStatusResponse>(`ingestion/jobs/${jobId}`);
   }
 
   /**
